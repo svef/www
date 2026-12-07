@@ -64,9 +64,10 @@ and the allowlist in place. Two consequences worth keeping in mind:
 
 - After the cutover **nothing exercises the landing path in normal operation**, so it can
   rot unnoticed and the first person to need it finds out the hard way. Keep a test on it.
-- The allowlist in `src/proxy.ts` decides what stays reachable while the flag is on. Today
-  that is the two forms. For a future blackout it would likely be a different set, so treat
-  it as configuration rather than a fixed list.
+- The allowlist in `src/proxy.ts` (`LANDING_PAGES`) decides what stays reachable while the
+  flag is on. Today that is the two forms (`/abendingar`, `/erindi`) and the awards
+  submissions page (`/innsendingar`). For a future blackout it would likely be a different
+  set, so treat it as configuration rather than a fixed list.
 
 ## Routing and language
 
@@ -89,8 +90,14 @@ and the allowlist in place. Two consequences worth keeping in mind:
   URL carrying the other language's slug redirects to the right one.
 - While `LANDING_ONLY` is set, `/is` and `/en` are rewritten to `/landing/<locale>`, an
   internal path reached only by that rewrite. A short allowlist in `src/proxy.ts` lets a
-  few real pages through alongside it — currently the two forms, which already live under
-  `(app)/[locale]`. The cutover drops the rewrite and the allowlist, not the pages.
+  few real pages through alongside it — currently the two forms and `/innsendingar`, which
+  already live under `(app)/[locale]`. The cutover drops the rewrite and the allowlist, not
+  the pages.
+- **Some built pages are switched off** with `HIDDEN_PAGES` in `src/lib/i18n/routes.ts`:
+  today the Web Awards page, the membership sign-up and the FAQ. A hidden page answers 404
+  in both languages, and the nav, footer, home page, sitemap and Open Graph cards drop it.
+  Build links with `localePath()` and pass lists through `withoutHiddenLinks()` so that
+  holds; un-hiding a page is removing its key there (a CMS switch is svef/www#111).
 - Payload uses field-level localization: `is` default, `en` with fallback.
 - Some content is Icelandic-only by decision: the awards winners archive, press, and the bylaws.
 - **Interface copy is Icelandic. Code, comments, commits, issues and PRs are English.**
@@ -170,8 +177,13 @@ service container so a page that reads Payload at build time works there too:
     Icelandic-only by decision — the awards winners archive, press, the bylaws. Returning
     the same list for both locales prerenders an `/en/…` page for every item that has no
     English; return the params for `is` and an empty array for `en`.
-  - **Ignore them when it doesn't.** News slugs are not localized, so `/frettir/[slug]`
-    returns one list and lets Next do the crossing.
+  - **Use them when the slug itself is localized**, too. Since svef/www#98 a document has
+    one slug per locale, so `/frettir/[slug]` and `/vidburdir/[slug]` pass the locale to
+    `listNewsSlugs` / `listEventSlugs` and return that language's slugs (an entry with no
+    English slug falls back to its Icelandic one). The page then redirects a slug from the
+    other language to the right one.
+  - **Ignore them only when the segment really is the same in both languages**: return
+    one list and let Next do the crossing.
 - **Pass `pagination: false` to the `payload.find()` behind `generateStaticParams`.**
   Payload's `find` defaults to `limit: 10`. Without it a collection of hundreds
   prerenders its first ten pages and serves the rest through `dynamicParams` — green
