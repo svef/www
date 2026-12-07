@@ -172,7 +172,7 @@ export const is = {
   },
   news: {
     title: 'Fréttir',
-    lead: 'Allt sem við tilkynnum birtist hér fyrst — samfélagsmiðlar vísa alltaf hingað.',
+    lead: 'Hvað er að frétta? Allt það nýjasta frá SVEF.',
     readArticle: 'Lesa fréttina',
     backToIndex: 'Fréttir',
     back: 'Til baka',

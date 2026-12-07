@@ -154,7 +154,7 @@ export const en = {
   },
   news: {
     title: 'News',
-    lead: 'Everything we announce appears here first — social posts always link back.',
+    lead: 'What’s new? Here is the latest from SVEF.',
     readArticle: 'Read the article',
     backToIndex: 'News',
     back: 'Back',
