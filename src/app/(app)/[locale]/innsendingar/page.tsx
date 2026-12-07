@@ -18,8 +18,8 @@ import { PORTAL } from '@/lib/portal/paths'
  * The page reads the awards database (the source of truth, so a price edit shows),
  * and one thing on it depends on the clock: whether intake has opened. A minute is
  * the window, shorter than the other pages' five because this flip is the point of the
- * page on 1 December. Revalidation is lazy, so the request that crosses the boundary
- * can still be served the stale "opens 1 December" page and only triggers the rebuild;
+ * page on 8 December. Revalidation is lazy, so the request that crosses the boundary
+ * can still be served the stale "opens 8 December" page and only triggers the rebuild;
  * the next one gets the open page. That is up to a minute plus one request, which is
  * the same staleness floor CLAUDE.md describes, and it is harmless in this direction:
  * the stale page makes no promise the sign-up pages do not keep, and a visitor who

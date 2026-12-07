@@ -647,7 +647,7 @@ export const homePage = {
   },
   eventsSection: {
     heading: 'Næstu viðburðir',
-    lead: 'Fyrirlestrar, vinnustofur og hátíðir fyrir fólkið í vefiðnaðinum. Félagar komast frítt á alla viðburði nema vefverðlaunin.',
+    lead: 'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
     linkLabel: 'Allir viðburðir',
   },
   newsSection: { heading: 'Fréttir', linkLabel: 'Allar fréttir' },
@@ -679,7 +679,7 @@ export const homePageEn = {
   },
   eventsSection: {
     heading: 'Upcoming events',
-    lead: 'Talks, workshops and celebrations for people in the web industry. Members get into every event for free, except the Web Awards.',
+    lead: 'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
     linkLabel: 'All events',
   },
   newsSection: { heading: 'News', linkLabel: 'All news' },

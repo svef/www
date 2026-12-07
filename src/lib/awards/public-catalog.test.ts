@@ -70,8 +70,8 @@ describe('buildChoices', () => {
 
 describe('intakePhase', () => {
   it('opens at the stored instant, inclusive', () => {
-    expect(intakePhase(EDITION_2026, '2026-11-30T23:59:59.999Z')).toBe('before')
-    expect(intakePhase(EDITION_2026, '2026-12-01T00:00:00Z')).toBe('open')
+    expect(intakePhase(EDITION_2026, '2026-12-07T23:59:59.999Z')).toBe('before')
+    expect(intakePhase(EDITION_2026, '2026-12-08T00:00:00Z')).toBe('open')
   })
 
   it('closes at the stored instant, exclusive', () => {

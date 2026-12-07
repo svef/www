@@ -258,7 +258,7 @@ describe.skipIf(!url)('submitting', () => {
     })
 
     it('is open from the opening moment (inclusive) to the closing moment (exclusive)', async () => {
-      const opens = new Date('2026-12-01T00:00:00Z')
+      const opens = new Date('2026-12-08T00:00:00Z')
       const before = new Date(opens.getTime() - 1)
       const closes = new Date('2027-02-02T00:00:00Z')
       const lastMs = new Date(closes.getTime() - 1)

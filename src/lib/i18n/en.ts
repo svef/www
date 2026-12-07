@@ -103,13 +103,13 @@ export const en = {
     awardsMeta: '19th of March 2026 · Harpa',
     // Where the export's 'Lesa meira' button sits. Not a link: the awards page is
     // hidden (#128), so the section teases the next date instead.
-    awardsTeaser: 'Submissions open 1 December 2026',
+    awardsTeaser: 'Submissions open 8 December 2026',
     // The teaser's link, once intake has opened (the edition row says when).
     awardsOpenCta: 'Send in a submission',
     eventsTitle: 'Upcoming events',
     pastEventsTitle: 'Past events',
     eventsLead:
-      'Talks, workshops and celebrations for people in the web industry. Members get into every event for free, except the Web Awards.',
+      'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
     allEvents: 'All events',
     aboutTitle: 'About SVEF',
     aboutText:

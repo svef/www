@@ -117,14 +117,14 @@ export const is = {
     awardsMeta: '19. mars 2026 · Harpa',
     // Where the export's 'Lesa meira' button sits. Not a link: the awards page is
     // hidden (#128), so the section teases the next date instead.
-    awardsTeaser: 'Opnað verður fyrir innsendingar 1. desember 2026',
+    awardsTeaser: 'Opnað verður fyrir innsendingar 8. desember 2026',
     // The teaser's link, once intake has opened (the edition row says when).
     awardsOpenCta: 'Senda inn verkefni',
     eventsTitle: 'Næstu viðburðir',
     // The same section when nothing is coming up: the latest events that have been.
     pastEventsTitle: 'Liðnir viðburðir',
     eventsLead:
-      'Fyrirlestrar, vinnustofur og hátíðir fyrir fólkið í vefiðnaðinum. Félagar komast frítt á alla viðburði nema vefverðlaunin.',
+      'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
     allEvents: 'Allir viðburðir',
     aboutTitle: 'Um SVEF',
     aboutText:

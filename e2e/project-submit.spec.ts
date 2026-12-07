@@ -10,20 +10,27 @@ import { goToStep } from './project-steps'
  * Submitting: the terms, what blocks the button, the early-bird note, the confirmation
  * dialog, the lock on submitted fields, the receipt in the local email outbox, and a
  * single-entry submit for a category added later. Signed in through the test-session
- * cookie, with the server clock moved into the intake window (intake opens on 1 December
- * and the suite runs before that). Every test makes its own verified user and project.
+ * cookie, with the server clock moved into the intake window (intake opens on 8 December;
+ * the "not open yet" case moves it before that instead). Every test makes its own
+ * verified user and project.
  */
 test.afterAll(closeAwardsPool)
 
 const OUTBOX = path.resolve(process.cwd(), '.awards-outbox')
 const baseURL = () => test.info().project.use.baseURL as string
 const INTAKE_CLOCK = () => Date.parse('2026-12-15T12:00:00Z') - Date.now()
+/** A moment before intake opens, so the "not open yet" case holds whatever day the suite runs. */
+const BEFORE_INTAKE_CLOCK = () => Date.parse('2026-11-15T12:00:00Z') - Date.now()
 const SAVED = /^Saved/
 
-async function person(browser: Browser, opts: { verified?: boolean; clock?: boolean } = {}) {
+async function person(
+  browser: Browser,
+  opts: { verified?: boolean; clock?: 'before' } = {},
+) {
   const context = await browser.newContext({ baseURL: baseURL() })
   const id = await createUser('Anna', opts.verified ?? true)
-  await actAs(context, baseURL(), id, opts.clock === false ? undefined : INTAKE_CLOCK())
+  const clock = opts.clock === 'before' ? BEFORE_INTAKE_CLOCK() : INTAKE_CLOCK()
+  await actAs(context, baseURL(), id, clock)
   return { context, id, page: await context.newPage() }
 }
 
@@ -43,9 +50,14 @@ async function fillApp(page: Page, title = 'The app') {
   await goToStep(page, 'The project')
   await page.locator('[data-field="title"] input').fill(title)
   await page.locator('[data-field="description"] textarea').fill('A fine app.')
-  await page.locator('[data-field="appLinks"] input').first().fill('https://example.is/app')
+  await page
+    .locator('[data-field="appLinks"] input')
+    .first()
+    .fill('https://example.is/app')
   await goToStep(page, 'People and credit')
-  const owner = page.locator('[data-field="owners"]').getByRole('group', { name: 'Owner 1' })
+  const owner = page
+    .locator('[data-field="owners"]')
+    .getByRole('group', { name: 'Owner 1' })
   await owner.getByLabel('Name').fill('Anna')
   await owner.getByLabel('Email').fill('anna@example.is')
   await page.locator('[data-field="publicCredit"] input').fill('Anna Ltd.')
@@ -105,7 +117,9 @@ test.describe('submit', () => {
     await expect(dialog(page)).toHaveCount(0)
     const blockers = panel.locator('[data-submit-blockers]')
     await expect(blockers).toBeFocused()
-    await expect(blockers.getByRole('link', { name: 'Accept the competition terms' })).toBeVisible()
+    await expect(
+      blockers.getByRole('link', { name: 'Accept the competition terms' }),
+    ).toBeVisible()
 
     await page.getByRole('checkbox', { name: /I accept the competition terms/ }).check()
     await expect(button).toHaveAttribute('aria-disabled', 'false')
@@ -151,12 +165,16 @@ test.describe('submit', () => {
     await expect(d.locator('[data-dialog-withdraw]')).toContainText(
       'withdrawing the entry, and that gives up the early-bird price',
     )
-    await expect(d.locator('[data-dialog-withdraw]')).toContainText('after 4 January 2027')
+    await expect(d.locator('[data-dialog-withdraw]')).toContainText(
+      'after 4 January 2027',
+    )
 
     // Focus stays in the dialog however far Tab goes.
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab')
-      expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true)
+      expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(
+        true,
+      )
     }
 
     const results = await new AxeBuilder({ page }).analyze()
@@ -200,10 +218,9 @@ test.describe('submit', () => {
     const title = page.locator('[data-field="title"]')
     await expect(title.locator('input')).toHaveAttribute('readonly', '')
     await expect(title).toContainText('Why can’t I edit this?')
-    await expect(page.locator('[data-field="appLinks"] input').first()).not.toHaveAttribute(
-      'readonly',
-      '',
-    )
+    await expect(
+      page.locator('[data-field="appLinks"] input').first(),
+    ).not.toHaveAttribute('readonly', '')
 
     // An editable field keeps autosaving, and the change is logged.
     await goToStep(page, 'People and credit')
@@ -224,7 +241,10 @@ test.describe('submit', () => {
     await page.reload()
     await expect(page.locator('[data-lock="held"]')).toBeVisible()
     await expect(page.locator('[data-entry-row="app"]')).toContainText('Submitted')
-    await expect(page.locator('[data-field="title"] input')).toHaveAttribute('readonly', '')
+    await expect(page.locator('[data-field="title"] input')).toHaveAttribute(
+      'readonly',
+      '',
+    )
     await context.close()
   })
 
@@ -244,7 +264,9 @@ test.describe('submit', () => {
     await page.getByRole('checkbox', { name: 'Marketing Website' }).check()
     await saved(page)
     await goToStep(page, 'Review and submit')
-    await expect(page.locator('[data-entry-row="marketing-website"]')).toContainText('Draft')
+    await expect(page.locator('[data-entry-row="marketing-website"]')).toContainText(
+      'Draft',
+    )
     const entryButton = page.locator('[data-submit-entry="marketing-website"]')
     await expect(entryButton).toHaveAttribute('aria-disabled', 'true')
     await entryButton.click({ force: true })
@@ -266,17 +288,23 @@ test.describe('submit', () => {
     await entryButton.click()
 
     const d = dialog(page)
-    await expect(d.locator('[data-dialog-price="marketing-website"]')).toContainText('18,900 kr.')
+    await expect(d.locator('[data-dialog-price="marketing-website"]')).toContainText(
+      '18,900 kr.',
+    )
     await expect(d.locator('[data-dialog-price]')).toHaveCount(1) // only this entry
     await d.locator('[data-confirm-submit]').click()
     await expect(page.locator('[data-submit-done]')).toContainText('1 entry submitted')
-    await expect(page.locator('[data-entry-row="marketing-website"]')).toContainText('Submitted')
+    await expect(page.locator('[data-entry-row="marketing-website"]')).toContainText(
+      'Submitted',
+    )
     await expect(page.locator('[data-entry-row="app"]')).toContainText('Submitted')
     await expect(page.locator('[data-submit-entry]')).toHaveCount(0)
     await context.close()
   })
 
-  test('asks an unverified account to verify, and can send the email again', async ({ browser }) => {
+  test('asks an unverified account to verify, and can send the email again', async ({
+    browser,
+  }) => {
     const { context, page, id } = await person(browser, { verified: false })
     await startProject(page)
     await fillApp(page)
@@ -284,22 +312,29 @@ test.describe('submit', () => {
     const notice = page.locator('[data-verify-notice]')
     await expect(notice).toContainText('Verify your email to submit')
     await expect(page.locator('[data-submit]')).toHaveAttribute('aria-disabled', 'true')
-    await expect(page.locator('[data-submit-blockers]')).toContainText('Verify your email to submit')
+    await expect(page.locator('[data-submit-blockers]')).toContainText(
+      'Verify your email to submit',
+    )
 
-    await notice.getByRole('button', { name: 'Send the confirmation email again' }).click()
+    await notice
+      .getByRole('button', { name: 'Send the confirmation email again' })
+      .click()
     await expect(notice.getByRole('status')).toHaveText('Sent. Check your inbox.')
-    const mail = await mailTo(await emailOf(id), /Confirm your email address|Staðfestu netfangið/)
+    const mail = await mailTo(
+      await emailOf(id),
+      /Confirm your email address|Staðfestu netfangið/,
+    )
     expect(mail.text).toMatch(/https?:\/\//)
     await context.close()
   })
 
   test('says when submissions have not opened yet', async ({ browser }) => {
-    const { context, page } = await person(browser, { clock: false })
+    const { context, page } = await person(browser, { clock: 'before' })
     await startProject(page)
     await fillApp(page)
     await page.getByRole('checkbox', { name: /I accept the competition terms/ }).check()
     await expect(page.locator('[data-submit-blockers]')).toContainText(
-      'Submissions open on 1 December 2026.',
+      'Submissions open on 8 December 2026.',
     )
     await expect(page.locator('[data-submit]')).toHaveAttribute('aria-disabled', 'true')
     await context.close()
