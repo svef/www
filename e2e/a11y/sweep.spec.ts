@@ -19,9 +19,10 @@ test.describe('label in name (WCAG 2.5.3)', () => {
         const name = await link.evaluate((el) => el.textContent ?? '')
         const target = locale === 'is' ? 'EN' : 'IS'
         expect(name.trimStart().startsWith(target)).toBe(true)
-        // What is drawn is IS and/or EN, in a node hidden from assistive technology.
+        // What is drawn is the target's code alone, at every width, in a node hidden
+        // from assistive technology.
         const drawn = await link.locator('[aria-hidden="true"]').allTextContents()
-        expect(drawn.join(' ')).toMatch(/\b(IS|EN)\b/)
+        expect(drawn.map((text) => text.trim())).toEqual([target])
       })
     }
   }

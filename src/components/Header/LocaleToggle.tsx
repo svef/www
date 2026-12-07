@@ -74,10 +74,11 @@ function useLocationSuffix(): string {
  * languages, so the current one does not need stating, and a lone word sits on
  * the nav's line instead of looking like a control dropped beside it.
  *
- * The hidden phrase begins with the letters drawn on the button (`IS` on the
- * desktop chip, `IS` and `EN` on the phone switch, so `IS/EN` covers both) and then
- * says what the link does, so the accessible name contains the visible label
- * (WCAG 2.5.3 Label in Name).
+ * The button shows the code of the language it leads to — `EN` on an Icelandic
+ * page, `IS` on an English one — at every width: a white chip in the desktop bar,
+ * a black one in the violet foot of the phone menu. The hidden phrase begins with
+ * those same letters and then says what the link does, so the accessible name
+ * contains the visible label (WCAG 2.5.3 Label in Name).
  *
  * The href preserves the page you are on, carrying the query and hash with it;
  * see `useLocationSuffix` above for why those are read from `window.location`.
@@ -96,12 +97,8 @@ export function LocaleToggle({ locale }: { locale: Locale }) {
     >
       {/* Decoration: the link's name is the hidden text below. */}
       {/* The chip names the language the link goes to, not the one you're in. */}
-      <span className={styles.langCurrent} aria-hidden="true">
+      <span className={styles.langTarget} aria-hidden="true">
         <GrowText className={styles.langText}>{target.toUpperCase()}</GrowText>
-      </span>
-      <span className={styles.langSeg} aria-hidden="true">
-        <b data-on={locale === 'is'}>IS</b>
-        <b data-on={locale === 'en'}>EN</b>
       </span>
       <VisuallyHidden>
         {/* Starts with what is drawn (WCAG 2.5.3): the chip shows the target's code. */}

@@ -9,7 +9,9 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('@mantine/core', () => ({
-  VisuallyHidden: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  VisuallyHidden: ({ children }: { children: React.ReactNode }) => (
+    <span>{children}</span>
+  ),
 }))
 
 vi.mock('next/link', () => ({
@@ -138,6 +140,22 @@ describe('LocaleToggle', () => {
     // jsdom's name computation joins the two text nodes without a separator,
     // where a browser inserts one; the assertion tolerates both.
     expect(link).toHaveAccessibleName(/^EN,\s*English\.\s*Skipta yfir í ensku$/)
+  })
+
+  it('draws only the target language, at every width (no IS | EN switch)', () => {
+    render(<LocaleToggle locale="is" />)
+    const drawn = Array.from(
+      screen.getByRole('link').querySelectorAll('[aria-hidden="true"]'),
+    )
+    expect(drawn).toHaveLength(1)
+    expect(drawn[0]).toHaveTextContent(/^EN$/)
+  })
+
+  it('draws IS on an English page', () => {
+    render(<LocaleToggle locale="en" />)
+    const drawn = screen.getByRole('link').querySelectorAll('[aria-hidden="true"]')
+    expect(drawn).toHaveLength(1)
+    expect(drawn[0]).toHaveTextContent(/^IS$/)
   })
 
   it('names the Icelandic page in Icelandic when read in English', () => {

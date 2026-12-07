@@ -239,10 +239,10 @@ $focus: 3px solid var(--focus-ring);
 }
 
 // ---------- language toggle ----------
-// One link to the other language, drawn as the export's `IS/EN` button: at desktop
-// width a white chip showing the language you are reading, on a phone the
-// two-segment switch. Which one is current is decoration; the link's name is the
-// hidden text, "IS/EN, English. Skipta yfir í ensku".
+// One link to the other language, drawn as the export's `IS/EN` button: a chip
+// showing the code of the language it leads to (EN on an Icelandic page), white in
+// the desktop bar and black in the violet foot of the phone menu. The chip is
+// decoration; the link's name is the hidden text, "EN, English. Skipta yfir í ensku".
 
 .langLink {
   display: inline-grid;
@@ -262,12 +262,8 @@ $focus: 3px solid var(--focus-ring);
   }
 }
 
-.langCurrent .langText {
+.langTarget .langText {
   @include mixins.grow-text(var(--stretch-normal), 700, var(--stretch-button), 850);
-}
-
-.langSeg {
-  display: none;
 }
 
 // ---------- the menu button ----------
@@ -621,38 +617,16 @@ $focus: 3px solid var(--focus-ring);
     color: var(--color-white);
   }
 
-  .langCurrent {
-    display: none;
-  }
-
-  .langSeg {
-    display: flex;
-    gap: 3px;
-    padding: 3px;
+  // The same chip, inverted for the violet block: black, the size the two-segment
+  // switch it replaced took up.
+  .langTarget {
+    display: grid;
+    place-items: center;
+    min-width: 48px;
+    height: 40px;
+    padding: 0 12px;
     background: var(--color-black);
-
-    b {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 34px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: rgba(252, 251, 254, 0.55);
-      transition:
-        background 0.25s,
-        color 0.25s,
-        font-stretch 0.3s;
-
-      &[data-on='true'] {
-        background: var(--color-white);
-        color: var(--color-black);
-      }
-    }
-  }
-
-  .langLink:hover .langSeg b {
-    font-stretch: var(--stretch-count);
+    font-size: 0.92rem;
   }
 
   // Very narrow screens let the labels wrap rather than push past the edge.
