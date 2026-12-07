@@ -133,7 +133,7 @@ export const is = {
   },
   events: {
     title: 'Viðburðir',
-    lead: 'Fyrirlestrar, vinnustofur og hátíðir fyrir fólkið í vefiðnaðinum. Félagar komast frítt á alla viðburði nema vefverðlaunin.',
+    lead: 'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
     nextEvent: 'Næsti viðburður',
     upcomingTitle: 'Framundan',
     pastTitle: 'Liðnir viðburðir',

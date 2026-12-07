@@ -118,7 +118,7 @@ export const en = {
   },
   events: {
     title: 'Events',
-    lead: 'Talks, workshops and celebrations for the web industry. Members attend all events free, except the Web Awards.',
+    lead: 'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
     nextEvent: 'Next event',
     upcomingTitle: 'Upcoming',
     pastTitle: 'Past events',
