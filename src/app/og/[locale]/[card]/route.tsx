@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { LOCALES, isLocale } from '@/lib/i18n'
-import { CARD_KEYS, isCardKey } from '@/lib/og/cards'
+import { CARD_KEYS, isCardKey, isHiddenCard } from '@/lib/og/cards'
 import { renderCard } from '@/lib/og/card'
 
 /**
@@ -18,13 +18,17 @@ import { renderCard } from '@/lib/og/card'
  * in either state of `LANDING_ONLY`, so the card reaches this handler untouched. That is
  * why the last segment carries the extension. `src/lib/og/og.test.ts` holds the matcher to it.
  *
- * Every card is prerendered at build time; anything else is a 404.
+ * Every card is prerendered at build time; anything else is a 404, and so is the card of a
+ * page switched off in `HIDDEN_PAGES`.
  */
 export const dynamicParams = false
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) =>
-    CARD_KEYS.map((key) => ({ locale, card: `${key}.png` })),
+    CARD_KEYS.filter((key) => !isHiddenCard(key)).map((key) => ({
+      locale,
+      card: `${key}.png`,
+    })),
   )
 }
 
@@ -34,6 +38,13 @@ export async function GET(
 ) {
   const { locale, card } = await params
   const key = card.replace(/\.png$/, '')
-  if (!isLocale(locale) || !card.endsWith('.png') || !isCardKey(key)) notFound()
+  if (
+    !isLocale(locale) ||
+    !card.endsWith('.png') ||
+    !isCardKey(key) ||
+    isHiddenCard(key)
+  ) {
+    notFound()
+  }
   return renderCard(key, locale)
 }

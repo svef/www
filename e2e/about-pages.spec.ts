@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LOCALES, PAGES, urlFor } from './pages'
+import { isHiddenPath } from '@/lib/i18n'
 
 /**
  * Content assertions for the four rebuilt "about" pages (#132): the route-level sweeps check a
@@ -80,6 +81,11 @@ for (const locale of LOCALES) {
     })
 
     test('faq: questions toggle by keyboard with the right aria', async ({ page }) => {
+      // Back in the sweep as soon as the FAQ leaves `HIDDEN_PAGES`.
+      test.skip(
+        isHiddenPath('/spurt-og-svarad'),
+        'the FAQ is switched off (HIDDEN_PAGES)',
+      )
       await page.goto(urlFor(locale, '/spurt-og-svarad'))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         h1Of('faq', locale),

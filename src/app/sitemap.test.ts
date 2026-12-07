@@ -78,7 +78,7 @@ describe('sitemap.xml', () => {
   it('leaves out pages that are switched off', async () => {
     const listed = await paths()
     expect(
-      listed.some((p) => /\/(vefverdlaunin|web-awards|skraning|membership)$/.test(p)),
+      listed.some((p) => /\/(vefverdlaunin|web-awards|skraning|membership|spurt-og-svarad|faq)$/.test(p)),
     ).toBe(false)
   })
 

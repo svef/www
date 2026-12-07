@@ -35,9 +35,9 @@ describe.each(locales)('navigation (%s)', (locale) => {
     }
   })
 
-  it('keeps the About submenu when only its siblings are hidden', () => {
+  it('keeps the About submenu, minus the FAQ while it is hidden', () => {
     const about = visibleNavItems(locale, t).find((i) => i.children)
-    expect(about?.children).toHaveLength(3)
+    expect(about?.children).toHaveLength(2)
   })
 
   it('drops hidden pages from the footer and never leaves an empty column', () => {

@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LOCALES } from '@/lib/i18n'
-import { CARD_KEYS, cardContent, cardPagePath, cardUrl, isCardKey } from './cards'
+import { CARD_KEYS, cardContent, cardPagePath, cardUrl, isCardKey, isHiddenCard } from './cards'
 import { cardMetadata, socialMetadata } from './metadata'
 
 const app = join(process.cwd(), 'src/app')
@@ -33,6 +33,14 @@ describe('which pages have a card', () => {
         for (const line of lines) expect(line.trim(), `${locale} ${key}`).not.toBe('')
       }
     }
+  })
+
+  it('switches off the card of a hidden page, and only that', () => {
+    expect(isHiddenCard('skraning')).toBe(true)
+    expect(isHiddenCard('spurt-og-svarad')).toBe(true)
+    expect(isHiddenCard('vidburdir')).toBe(false)
+    expect(isHiddenCard('forsida')).toBe(false)
+    expect(isHiddenCard('abendingar')).toBe(false)
   })
 
   it('names the page in the reader’s language', () => {

@@ -70,18 +70,21 @@ export const NESTED_SEGMENTS: Readonly<
  * Pages that are built but switched off: they answer 404, and every link,
  * nav item and sitemap entry that points at them is dropped.
  *
- * Both are on hold for more design work (svef/www#128). This is the one switch —
- * the pages, components, collections and forms all stay, so un-hiding a page is
- * a one-line change: remove its key here. Everything else (the 404 in the page,
- * the nav, footer, home page, sitemap and the e2e route sweep) follows from this
- * set, so nothing else needs touching.
+ * On hold for now: the Web Awards page for more design work (svef/www#128), the
+ * membership sign-up while membership is re-thought (svef/www#106), and the FAQ
+ * until it has questions worth answering. This is the one switch — the pages,
+ * components, collections and forms all stay, so un-hiding a page is a one-line
+ * change: remove its key here. Everything else (the 404 in the page, the nav,
+ * footer, home page, sitemap, Open Graph cards and the e2e route sweep) follows
+ * from this set, so nothing else needs touching.
  *
- * #111 may later move the membership switch into the CMS; if so this set is the
+ * svef/www#111 may later move this switch into the CMS; if so this set is the
  * place to read it from, and `isHiddenPage` stays the only thing callers use.
  */
 export const HIDDEN_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
   'vefverdlaunin',
   'skraning',
+  'spurt-og-svarad',
 ])
 
 /** Whether the page with this directory name is currently switched off. */

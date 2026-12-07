@@ -159,10 +159,11 @@ describe('nested routes', () => {
 })
 
 describe('hidden pages', () => {
-  it('hides the Web Awards and membership pages', () => {
-    expect([...HIDDEN_PAGES].sort()).toEqual(['skraning', 'vefverdlaunin'])
+  it('hides the Web Awards, membership and FAQ pages', () => {
+    expect([...HIDDEN_PAGES].sort()).toEqual(['skraning', 'spurt-og-svarad', 'vefverdlaunin'])
     expect(isHiddenPage('vefverdlaunin')).toBe(true)
     expect(isHiddenPage('skraning')).toBe(true)
+    expect(isHiddenPage('spurt-og-svarad')).toBe(true)
     expect(isHiddenPage('vidburdir')).toBe(false)
   })
 
@@ -175,6 +176,8 @@ describe('hidden pages', () => {
       '/is/skraning',
       '/en/membership',
       '/en/membership#umsokn',
+      '/is/spurt-og-svarad',
+      '/en/faq',
       '/en/web-awards?year=2025',
       '/is/vefverdlaunin/2025',
     ]) {

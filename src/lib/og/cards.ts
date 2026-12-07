@@ -1,5 +1,5 @@
 import { accountCopy } from '@/components/AccountForms/copy'
-import { getDictionary, localePath, type Locale } from '@/lib/i18n'
+import { getDictionary, isHiddenPath, localePath, type Locale } from '@/lib/i18n'
 import type { RouteKey } from '@/lib/i18n/routes'
 import type { ArtworkName } from '@/lib/stickers/artwork'
 import { STICKER_PLACEMENTS, type StickerPage } from '@/lib/stickers/placements'
@@ -85,6 +85,14 @@ export const CARD_KEYS = Object.keys(CARDS) as CardKey[]
 
 export function isCardKey(value: string): value is CardKey {
   return Object.hasOwn(CARDS, value)
+}
+
+/**
+ * Whether the card's page is switched off (`HIDDEN_PAGES`). Its card is then neither
+ * prerendered nor served, so a hidden page cannot be previewed through its card either.
+ */
+export function isHiddenCard(key: CardKey): boolean {
+  return isHiddenPath(cardPagePath(key, 'is'))
 }
 
 /** The card's public URL. It has a dot in it, which is what keeps `src/proxy.ts` off it. */

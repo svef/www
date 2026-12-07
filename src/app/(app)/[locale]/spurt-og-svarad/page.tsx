@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getDictionary, isLocale } from '@/lib/i18n'
+import { getDictionary, isHiddenPage, isLocale } from '@/lib/i18n'
 import { resolveContentLocale } from '@/lib/localized'
 import { getAboutContent } from '@/lib/content/about'
 import { TranslationNote } from '@/components/TranslationNote/TranslationNote'
@@ -32,6 +32,8 @@ export default async function FaqPage({
 }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
+  // Switched off while the page is on hold; see `HIDDEN_PAGES`.
+  if (isHiddenPage('spurt-og-svarad')) notFound()
 
   const t = getDictionary(locale)
   const about = await getAboutContent(locale)
