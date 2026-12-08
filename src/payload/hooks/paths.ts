@@ -86,6 +86,7 @@ export const NOT_PUBLIC: readonly (CollectionSlug | GlobalSlug)[] = [
   // What readers send in through the forms; read access is closed.
   'feedback',
   'talk-proposals',
+  'jury-nominations',
 ]
 
 /**

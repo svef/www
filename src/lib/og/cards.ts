@@ -49,6 +49,7 @@ export const CARDS: Readonly<Record<CardKey, CardSpec>> = {
   myndir: { lines: title((l) => t(l).photos.title) },
   'hafa-samband': { lines: title((l) => t(l).nav.contact), stickers: 'hafa-samband' },
   innsendingar: { lines: title((l) => t(l).submissions.title) },
+  domnefnd: { lines: title((l) => t(l).forms.jury.title) },
   abendingar: { lines: title((l) => t(l).forms.feedback.title) },
   erindi: { lines: title((l) => t(l).forms.talk.title), stickers: 'erindi' },
   // On hold (#128) and answering 404 for now; the cards exist so un-hiding a page is still

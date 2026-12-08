@@ -13,11 +13,12 @@
  * reports what happened and the caller logs it.
  */
 
-export type SlackChannel = 'feedback' | 'talks'
+export type SlackChannel = 'feedback' | 'talks' | 'jury'
 
 const WEBHOOK_ENV: Record<SlackChannel, string> = {
   feedback: 'SLACK_WEBHOOK_FEEDBACK',
   talks: 'SLACK_WEBHOOK_TALKS',
+  jury: 'SLACK_WEBHOOK_JURY',
 }
 
 export type SlackResult =

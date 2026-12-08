@@ -23,6 +23,8 @@ export const ROUTE_SEGMENTS = {
   skraning: { is: 'skraning', en: 'membership' },
   'hafa-samband': { is: 'hafa-samband', en: 'contact' },
   innsendingar: { is: 'innsendingar', en: 'submissions' },
+  // Nominating someone, or yourself, for the awards jury.
+  domnefnd: { is: 'domnefnd', en: 'jury' },
   // The signed-in portal: everyone's own pages, and the admin (Stjórnborð) for SVEF.
   'minar-sidur': { is: 'minar-sidur', en: 'my-pages' },
   stjornbord: { is: 'stjornbord', en: 'admin' },

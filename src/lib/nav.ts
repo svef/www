@@ -96,6 +96,7 @@ export function buildFooterColumns(
       links: [
         { href: localePath('/skraning', locale), label: t.nav.membership },
         { href: localePath('/erindi', locale), label: t.forms.talk.title },
+        { href: localePath('/domnefnd', locale), label: t.forms.jury.title },
         { href: localePath('/abendingar', locale), label: t.forms.feedback.title },
         { href: localePath('/hafa-samband', locale), label: t.nav.contact },
       ],
