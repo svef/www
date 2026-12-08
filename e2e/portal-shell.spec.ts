@@ -149,6 +149,7 @@ test.describe('desktop', () => {
       'Verkefni',
       'Beiðnir',
       'Notendur',
+      'Dómnefnd',
       'Verkfæri',
     ])
     await expect(n.getByRole('link', { name: 'Notendur' })).toHaveAttribute('aria-current', 'page')

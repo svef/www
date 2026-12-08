@@ -11,7 +11,6 @@ import { getTrustedOrigins } from '@/lib/site-url'
 
 import { Users } from './payload/collections/Users'
 import { Feedback, TalkProposals } from '@/payload/collections/Submissions'
-import { JuryNominations } from '@/payload/collections/JuryNominations'
 import { Media } from './payload/collections/Media'
 import { Events } from './payload/collections/Events'
 import { News } from './payload/collections/News'
@@ -82,7 +81,6 @@ export default buildConfig({
     // What readers send in. Append-only; see the file for why reads are closed.
     Feedback,
     TalkProposals,
-    JuryNominations,
     Media,
     Events,
     News,

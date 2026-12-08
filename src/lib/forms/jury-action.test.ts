@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const create = vi.fn()
 const postToSlack = vi.fn()
 
-vi.mock('@/lib/payload', () => ({ getPayload: async () => ({ create }) }))
+vi.mock('@/lib/awards/db/client', () => ({ getAwardsDb: () => 'db' }))
+vi.mock('@/lib/awards/jury/nominations', () => ({
+  createJuryNomination: (...args: unknown[]) => create(...args),
+}))
 vi.mock('./slack', () => ({ postToSlack: (...args: unknown[]) => postToSlack(...args) }))
 
 import { submitJuryNomination } from './jury-action'
@@ -66,7 +69,7 @@ describe('submitJuryNomination', () => {
     expect(result.errors).toEqual({ nomineeLink: 'invalidLink', reason: 'tooLong' })
   })
 
-  it('stores a self-nomination without nominator fields, then notifies', async () => {
+  it('stores a self-nomination in the awards database, then notifies', async () => {
     const result = await submitJuryNomination(
       EMPTY_STATE,
       form({
@@ -78,24 +81,22 @@ describe('submitJuryNomination', () => {
       }),
     )
     expect(result).toEqual({ status: 'success' })
-    expect(create).toHaveBeenCalledWith({
-      collection: 'jury-nominations',
-      data: expect.objectContaining({
+    expect(create).toHaveBeenCalledWith(
+      'db',
+      expect.objectContaining({
         kind: 'self',
         nomineeLink: 'https://linkedin.com/in/anna',
         expertise: ['accessibility'],
-        nominatorName: undefined,
-        nomineeInformed: undefined,
         locale: 'is',
       }),
-    })
+    )
     expect(postToSlack).toHaveBeenCalledWith('jury', expect.any(String), expect.any(Array))
   })
 
   it('stores a nomination for someone else with who sent it', async () => {
     const result = await submitJuryNomination(EMPTY_STATE, form({ ...other, nomineeInformed: 'on' }))
     expect(result).toEqual({ status: 'success' })
-    expect(create.mock.calls[0][0].data).toMatchObject({
+    expect(create.mock.calls[0][1]).toMatchObject({
       kind: 'other',
       nomineeEmail: undefined,
       nominatorName: 'Gunna',

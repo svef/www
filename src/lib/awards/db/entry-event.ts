@@ -1,5 +1,5 @@
 import type { AwardsDb } from './client'
-import { entryEvent, userEvent } from './schema'
+import { entryEvent, juryNominationEvent, userEvent } from './schema'
 
 export type NewEntryEvent = typeof entryEvent.$inferInsert
 
@@ -23,4 +23,14 @@ export async function appendUserEvent(
   event: NewUserEvent,
 ): Promise<void> {
   await db.insert(userEvent).values(event)
+}
+
+export type NewJuryNominationEvent = typeof juryNominationEvent.$inferInsert
+
+/** The only write path to `jury_nomination_event`, on the same terms as `appendEntryEvent`. */
+export async function appendJuryNominationEvent(
+  db: Pick<AwardsDb, 'insert'>,
+  event: NewJuryNominationEvent,
+): Promise<void> {
+  await db.insert(juryNominationEvent).values(event)
 }

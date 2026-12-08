@@ -27,6 +27,9 @@ export const ADMIN = {
   requests: '/stjornbord/beidnir',
   users: '/stjornbord/notendur',
   user: (userId: string) => `/stjornbord/notendur/${userId}`,
+  /** Nominations for the awards jury, from the public form at `/domnefnd`. */
+  jury: '/stjornbord/domnefnd',
+  juryNomination: (id: string) => `/stjornbord/domnefnd/${id}`,
   tools: '/stjornbord/verkfaeri',
 } as const
 

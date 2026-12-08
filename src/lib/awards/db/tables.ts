@@ -16,6 +16,11 @@ import {
 } from 'drizzle-orm/pg-core'
 import { user } from './auth-tables'
 import { auditTimestamps, bytea, id, localizedText, timestamps } from './columns'
+import {
+  JURY_EXPERTISE,
+  JURY_NOMINATION_KINDS,
+  JURY_NOMINATION_STATUSES,
+} from '../../forms/jury-options'
 
 /*
  * The awards submission schema. Conventions: UUIDv7 keys,
@@ -615,5 +620,93 @@ export const reminderLog = pgTable(
   (t) => [
     unique('reminder_log_user_edition_wave_key').on(t.userId, t.editionId, t.wave),
     check('reminder_log_wave_check', inList(t.wave, REMINDER_WAVES)),
+  ],
+)
+
+// ── Jury nominations ────────────────────────────────────────────────────────
+
+/**
+ * A nomination for the edition's jury, from the public form at `/domnefnd`: someone
+ * nominating themselves or someone else. Anyone can send one, so there is no account behind
+ * it; the nominator's own name and email are kept for a nomination of someone else (the
+ * nominee's email may be unknown then). The admin works through them in Stjórnborð →
+ * Dómnefnd, moving `status` along and keeping an internal `note`; both changes are logged
+ * in `jury_nomination_event`.
+ */
+export const juryNomination = pgTable(
+  'jury_nomination',
+  {
+    id: id(),
+    editionId: uuid('edition_id')
+      .notNull()
+      .references(() => edition.id),
+    kind: text('kind').notNull(),
+    nomineeName: text('nominee_name').notNull(),
+    nomineeEmail: text('nominee_email'),
+    nomineeWorkplace: text('nominee_workplace'),
+    nomineeLink: text('nominee_link'),
+    expertise: text('expertise')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    reason: text('reason').notNull(),
+    nominatorName: text('nominator_name'),
+    nominatorEmail: text('nominator_email'),
+    /** The nominator says the nominee knows. Null for a self-nomination, where it means nothing. */
+    nomineeInformed: boolean('nominee_informed'),
+    /** The language of the page it was sent from, so a reply can be written in it. */
+    locale: text('locale').notNull(),
+    status: text('status').notNull().default('new'),
+    /** For the admins only; never shown to the nominee or the nominator. */
+    note: text('note'),
+    ...timestamps,
+  },
+  (t) => [
+    check('jury_nomination_kind_check', inList(t.kind, JURY_NOMINATION_KINDS)),
+    check('jury_nomination_status_check', inList(t.status, JURY_NOMINATION_STATUSES)),
+    check('jury_nomination_locale_check', inList(t.locale, LOCALES)),
+    check(
+      'jury_nomination_expertise_check',
+      sql`${t.expertise} <@ array[${sql.join(
+        JURY_EXPERTISE.map((v) => sql.raw(`'${v}'`)),
+        sql`, `,
+      )}]::text[]`,
+    ),
+    // Someone else's nomination is only actionable if we know who sent it.
+    check(
+      'jury_nomination_nominator_check',
+      sql`${t.kind} = 'self' or (${t.nominatorName} is not null and ${t.nominatorEmail} is not null)`,
+    ),
+    // A self-nomination is the only way to reach the nominee, so it needs their email.
+    check(
+      'jury_nomination_self_email_check',
+      sql`${t.kind} = 'other' or ${t.nomineeEmail} is not null`,
+    ),
+    // The admin's list: an edition's nominations, newest first.
+    index('jury_nomination_edition_idx').on(t.editionId, t.createdAt),
+  ],
+)
+
+/**
+ * Append-only log of what the admins did with a nomination: a status change (`status_changed`,
+ * `{ from, to }` in `data`) or an edited note (`note_changed`). Same rules as `user_event`:
+ * the database refuses UPDATE, DELETE and TRUNCATE (trigger in the migration), and the code
+ * only inserts (`appendJuryNominationEvent`).
+ */
+export const juryNominationEvent = pgTable(
+  'jury_nomination_event',
+  {
+    id: id(),
+    nominationId: uuid('nomination_id')
+      .notNull()
+      .references(() => juryNomination.id),
+    actorUserId: userRef('actor_user_id'),
+    type: text('type').notNull(),
+    data: jsonb('data'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('jury_nomination_event_type_check', sql`length(${t.type}) > 0`),
+    index('jury_nomination_event_nomination_idx').on(t.nominationId, t.createdAt),
   ],
 )

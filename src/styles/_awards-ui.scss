@@ -170,17 +170,20 @@
 @mixin status-tones($attr: 'status') {
   &[data-#{$attr}='submitted'],
   &[data-#{$attr}='eligibility_pending'],
-  &[data-#{$attr}='open'] {
+  &[data-#{$attr}='open'],
+  &[data-#{$attr}='new'] {
     --tone: var(--color-violet-light);
   }
 
   &[data-#{$attr}='needs_clarification'],
-  &[data-#{$attr}='overdue'] {
+  &[data-#{$attr}='overdue'],
+  &[data-#{$attr}='contacted'] {
     --tone: var(--accent-yellow);
   }
 
   &[data-#{$attr}='eligible'],
-  &[data-#{$attr}='resolved'] {
+  &[data-#{$attr}='resolved'],
+  &[data-#{$attr}='accepted'] {
     --tone: #3ddc84;
   }
 

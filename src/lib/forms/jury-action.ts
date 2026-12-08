@@ -1,6 +1,7 @@
 'use server'
 
-import { getPayload } from '@/lib/payload'
+import { getAwardsDb } from '@/lib/awards/db/client'
+import { createJuryNomination } from '@/lib/awards/jury/nominations'
 import { postToSlack, type SlackField } from './slack'
 import { LIMITS } from './options'
 import { isJuryExpertise, isJuryNominationKind } from './jury-options'
@@ -9,7 +10,8 @@ import type { FieldErrors, FormState } from './state'
 
 /**
  * Submitting a jury nomination. Same order as the other forms (`actions.ts`): store, then
- * notify, and a Slack failure is logged rather than shown — the row is the record.
+ * notify, and a Slack failure is logged rather than shown — the row is the record. The row
+ * goes into the awards database, where the admins work through it (Stjórnborð → Dómnefnd).
  */
 export async function submitJuryNomination(
   _prev: FormState,
@@ -59,23 +61,19 @@ export async function submitJuryNomination(
 
   const self = kind === 'self'
   const locale = localeOf(data)
-  const payload = await getPayload()
-  await payload.create({
-    collection: 'jury-nominations',
-    data: {
-      kind,
-      nomineeName,
-      nomineeEmail,
-      nomineeWorkplace,
-      nomineeLink,
-      expertise,
-      reason,
-      // A self-nomination has no separate nominator; anything sent in those fields is dropped.
-      nominatorName: self ? undefined : nominatorName,
-      nominatorEmail: self ? undefined : nominatorEmail,
-      nomineeInformed: self ? undefined : nomineeInformed,
-      locale,
-    },
+  await createJuryNomination(getAwardsDb(), {
+    kind,
+    nomineeName,
+    nomineeEmail,
+    nomineeWorkplace,
+    nomineeLink,
+    expertise,
+    reason,
+    // A self-nomination has no separate nominator; the service drops those fields.
+    nominatorName,
+    nominatorEmail,
+    nomineeInformed,
+    locale: locale === 'en' ? 'en' : 'is',
   })
 
   const nominee = nomineeEmail ? `${nomineeName} <${nomineeEmail}>` : nomineeName

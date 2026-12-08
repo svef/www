@@ -64,6 +64,7 @@ export const NESTED_SEGMENTS: Readonly<
     verkefni: { is: 'verkefni', en: 'projects' },
     beidnir: { is: 'beidnir', en: 'requests' },
     notendur: { is: 'notendur', en: 'users' },
+    domnefnd: { is: 'domnefnd', en: 'jury' },
     verkfaeri: { is: 'verkfaeri', en: 'tools' },
   },
 }

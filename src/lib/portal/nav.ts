@@ -41,6 +41,7 @@ export function buildPortalNav(locale: Locale, isAdmin: boolean): PortalNavGroup
         { href: href(ADMIN.projects), label: c.items.adminProjects },
         { href: href(ADMIN.requests), label: c.items.adminRequests },
         { href: href(ADMIN.users), label: c.items.adminUsers },
+        { href: href(ADMIN.jury), label: c.items.adminJury },
         { href: href(ADMIN.tools), label: c.items.adminTools },
       ],
     })

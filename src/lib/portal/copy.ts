@@ -16,6 +16,7 @@ export type PortalCopy = {
     adminProjects: string
     adminRequests: string
     adminUsers: string
+    adminJury: string
     adminTools: string
   }
   account: string
@@ -42,6 +43,7 @@ const is: PortalCopy = {
     adminProjects: 'Verkefni',
     adminRequests: 'Beiðnir',
     adminUsers: 'Notendur',
+    adminJury: 'Dómnefnd',
     adminTools: 'Verkfæri',
   },
   account: 'Aðgangur',
@@ -67,6 +69,7 @@ const en: PortalCopy = {
     adminProjects: 'Projects',
     adminRequests: 'Requests',
     adminUsers: 'Users',
+    adminJury: 'Jury',
     adminTools: 'Tools',
   },
   account: 'Account',

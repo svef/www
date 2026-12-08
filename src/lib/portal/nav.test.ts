@@ -15,6 +15,7 @@ describe('buildPortalNav', () => {
       '/en/admin/projects',
       '/en/admin/requests',
       '/en/admin/users',
+      '/en/admin/jury',
       '/en/admin/tools',
     ])
     expect(buildPortalNav('is', false)[0].items.map((i) => i.label)).toEqual(['Yfirlit', 'Verkefnin mín', 'Nýtt verkefni'])

@@ -179,6 +179,7 @@ export const GATED_ROUTES: readonly { path: string; spec: string }[] = [
   { path: '/stjornbord/verkefni', spec: 'staff-export.spec.ts' },
   { path: '/stjornbord/beidnir', spec: 'requests.spec.ts' },
   { path: '/stjornbord/notendur', spec: 'admin.spec.ts' },
+  { path: '/stjornbord/domnefnd', spec: 'admin-jury.spec.ts' },
   { path: '/stjornbord/verkfaeri', spec: 'staff-export.spec.ts' },
 ]
 
@@ -222,6 +223,12 @@ export const DYNAMIC_ROUTES: readonly DynamicRoute[] = [
     pattern: '/stjornbord/notendur/[userId]',
     name: 'admin user page',
     matches: (path) => /^\/stjornbord\/(notendur|users)\/[^/]+$/.test(path),
+  },
+  // A jury nomination in the admin: covered by `admin-jury.spec.ts`.
+  {
+    pattern: '/stjornbord/domnefnd/[nominationId]',
+    name: 'admin jury nomination',
+    matches: (path) => /^\/stjornbord\/(domnefnd|jury)\/[^/]+$/.test(path),
   },
 ]
 

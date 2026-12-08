@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/awards/auth/viewer'
 import { getAwardsDb } from '@/lib/awards/db/client'
 import { edition as editionTable } from '@/lib/awards/db/schema'
 import { listStaffRequests } from '@/lib/awards/requests/queries'
+import { countJuryNominations } from '@/lib/awards/jury/nominations'
 import { serverNow } from '@/lib/awards/staff/clock'
 import { ENTRY_STATUSES, SUBMITTED_LIKE_STATUSES, type EntryStatus } from '@/lib/awards/types'
 import { lastDayBefore } from '@/lib/awards/public-catalog'
@@ -52,10 +53,11 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
   if (!ed) notFound()
 
   const now = serverNow()
-  const [counts, requests, activity] = await Promise.all([
+  const [counts, requests, activity, jury] = await Promise.all([
     countEdition(db, ed.id),
     listStaffRequests(db, { editionId: ed.id, now }),
     recentActivity(db, 12),
+    countJuryNominations(db, ed.id),
   ])
   const overdue = requests.filter((r) => r.status === 'overdue').length
   const submitted = SUBMITTED_LIKE_STATUSES.reduce((n, s) => n + counts.totals[s], 0)
@@ -98,6 +100,14 @@ export default async function AdminOverviewPage({ params }: { params: Promise<{ 
                 note: c.overdue(overdue),
                 href: requestsHref(overdue > 0 ? 'overdue' : undefined),
                 attention: overdue > 0,
+              },
+              {
+                key: 'jury',
+                label: c.stats.jury,
+                value: jury.all,
+                note: c.juryNew(jury.new),
+                href: `${localePath(ADMIN.jury, locale)}${jury.new > 0 ? '?status=new' : ''}`,
+                attention: jury.new > 0,
               },
             ].map((stat) => (
               <li key={stat.key}>

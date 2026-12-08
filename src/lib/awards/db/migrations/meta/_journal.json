@@ -64,6 +64,13 @@
       "when": 1795569064719,
       "tag": "0008_superadmin_role",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796749056423,
+      "tag": "0009_jury_nominations",
+      "breakpoints": true
     }
   ]
 }
