@@ -10,6 +10,7 @@ import { EventGrid } from '@/components/EventPoster/EventGrid'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import styles from './events.module.scss'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps, localesOf } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('vidburdir')
 
@@ -37,10 +38,13 @@ export default async function EventsPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const { upcoming, past } = await listEvents(locale)
+  const [{ upcoming, past }, text] = await Promise.all([listEvents(locale), getPageText(locale)])
 
   const contentLocale = resolveContentLocale(
-    [...upcoming, ...past].flatMap((event) => [event.contentLocale, event.metaLocale]),
+    [
+      ...localesOf(text.events.title, text.events.lead),
+      ...[...upcoming, ...past].flatMap((event) => [event.contentLocale, event.metaLocale]),
+    ],
     locale,
   )
   const lang = (l: string) => (l === locale ? undefined : l)
@@ -51,7 +55,7 @@ export default async function EventsPage({
   return (
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
-      <PageHead title={t.events.title} lede={t.events.lead} stickers="vidburdir" locale={locale} />
+      <PageHead {...headProps(text.events)} stickers="vidburdir" locale={locale} />
 
       <PageSection aria-labelledby="events-upcoming" last={past.length === 0}>
         <header className={styles.head}>

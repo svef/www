@@ -11,9 +11,12 @@ import styles from './Bylaws.module.scss'
  */
 export function BylawsNote({
   heading,
+  headingLang,
   children,
 }: {
   heading: string
+  /** `lang` of the heading, when it is not the page's. */
+  headingLang?: string
   children: ReactNode
 }) {
   return (
@@ -27,7 +30,9 @@ export function BylawsNote({
       aria-labelledby="bylaws-process"
     >
       <Notch corner="tl" className={styles.noteTitle}>
-        <h2 id="bylaws-process">{heading}</h2>
+        <h2 id="bylaws-process" lang={headingLang}>
+          {heading}
+        </h2>
       </Notch>
       {children}
     </Shape>

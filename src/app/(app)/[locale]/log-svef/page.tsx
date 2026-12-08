@@ -9,6 +9,7 @@ import { BylawsNote } from '@/components/Bylaws/BylawsNote'
 import { getSiteChrome } from '@/lib/content/site-settings'
 import styles from './bylaws.module.scss'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('log-svef')
 
@@ -36,8 +37,12 @@ export default async function BylawsPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const [bylaws, chrome] = await Promise.all([getBylaws(), getSiteChrome(locale)])
-  const p = t.about.bylawsProcess
+  const [bylaws, chrome, text] = await Promise.all([
+    getBylaws(),
+    getSiteChrome(locale),
+    getPageText(locale),
+  ])
+  const p = text.bylaws.process
 
   // The note is the first thing inside `<main>`, so the skip link lands on it
   // rather than past it.
@@ -55,7 +60,7 @@ export default async function BylawsPage({
         contentLocale={DEFAULT_LOCALE}
         reason="icelandic-by-design"
       />
-      <PageHead title={t.about.bylawsTitle} locale={locale} />
+      <PageHead {...headProps(text.bylaws)} locale={locale} />
 
       <PageSection>
         {bylaws.status === 'ok' ? (
@@ -80,16 +85,18 @@ export default async function BylawsPage({
         the association explaining its own process, not the legal text, and
         the Icelandic-only decision covers the latter.
       */}
-      <BylawsNote heading={p.heading}>
+      <BylawsNote heading={p.heading?.text ?? ''} headingLang={p.heading?.lang}>
         <p>
-          {p.repoLead} <a href={LAWS_REPO_URL}>{LAWS_REPO_URL.replace('https://', '')}</a>
+          {p.repoLead && <span lang={p.repoLead.lang}>{p.repoLead.text} </span>}
+          <a href={LAWS_REPO_URL}>{LAWS_REPO_URL.replace('https://', '')}</a>
         </p>
         <p>
-          {p.howTo} <a href={`mailto:${chrome.contactEmail}`}>{chrome.contactEmail}</a>{' '}
-          {p.howToEnd}
+          {p.howTo && <span lang={p.howTo.lang}>{p.howTo.text} </span>}
+          <a href={`mailto:${chrome.contactEmail}`}>{chrome.contactEmail}</a>
+          {p.howToEnd && <span lang={p.howToEnd.lang}> {p.howToEnd.text}</span>}
         </p>
-        <p>{p.meeting}</p>
-        <p>{p.article8}</p>
+        {p.meeting && <p lang={p.meeting.lang}>{p.meeting.text}</p>}
+        {p.article8 && <p lang={p.article8.lang}>{p.article8.text}</p>}
       </BylawsNote>
       <div className={styles.end} />
     </>

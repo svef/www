@@ -156,6 +156,12 @@ Treated as a requirement, not a pass at the end:
   (`npm run generate:types`, `npm run generate:importmap`). Regenerate them; never hand-edit.
 - If a field the design needs doesn't exist in the content model, extend the model or open an
   issue — don't approximate it in the UI.
+- **Page copy lives in the CMS and only there.** Headings, intros and running text come from
+  the globals: `home-page`, `about-page`, `page-text` (every other page's heading and intro),
+  `site-settings` (footer, site name and description). An empty field renders nothing — no
+  dictionary text stands in for it. The dictionaries (`src/lib/i18n`) hold the interface:
+  buttons, form labels and errors, screen-reader labels, empty states, and page *names* (menu,
+  footer links, browser tab, link-preview cards). `seed-dev.ts` fills the globals locally.
 
 ### Rendering: static plus ISR, not `force-dynamic`
 

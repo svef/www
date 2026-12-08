@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
+import { isLocale, type Locale } from '@/lib/i18n'
+import { getSiteChrome } from '@/lib/content/site-settings'
 import { CARDS, OG_SIZE, cardPagePath, cardUrl, type CardKey } from './cards'
 
 const OG_LOCALE: Record<Locale, string> = { is: 'is_IS', en: 'en_GB' }
@@ -12,7 +13,7 @@ const OG_LOCALE: Record<Locale, string> = { is: 'is_IS', en: 'en_GB' }
  * whole object rather than adding to it. Every field a preview needs is therefore set here
  * every time, not left to the layout.
  */
-export function socialMetadata({
+export async function socialMetadata({
   locale,
   card,
   title,
@@ -33,10 +34,11 @@ export function socialMetadata({
    * size is passed on only when known; scrapers measure the image otherwise.
    */
   image?: { url: string; alt: string; width?: number | null; height?: number | null }
-}): Pick<Metadata, 'openGraph' | 'twitter'> {
-  const meta = getDictionary(locale).meta
-  const ogTitle = title ? `${title} | SVEF` : meta.title
-  const ogDescription = description ?? meta.description
+}): Promise<Pick<Metadata, 'openGraph' | 'twitter'>> {
+  // The site's name and line are the `site-settings` global's ("SVEF" alone with none written).
+  const { meta } = await getSiteChrome(locale)
+  const ogTitle = title ? `${title} | SVEF` : (meta.title?.text ?? 'SVEF')
+  const ogDescription = description ?? meta.description?.text
   const picture = image
     ? {
         url: image.url,
@@ -83,7 +85,7 @@ export function cardMetadata(card: Exclude<CardKey, 'forsida'>) {
     const title = CARDS[card].lines(locale).join(' ')
     return {
       title,
-      ...socialMetadata({ locale, card, title, path: cardPagePath(card, locale) }),
+      ...(await socialMetadata({ locale, card, title, path: cardPagePath(card, locale) })),
     }
   }
 }

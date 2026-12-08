@@ -1,11 +1,6 @@
 // English UI microcopy. Mirrors the shape of `is.ts`.
 export const en = {
   languageName: 'English',
-  meta: {
-    title: 'SVEF — the Icelandic Web Industry Association',
-    description:
-      'SVEF is the professional association for the people who build the web in Iceland.',
-  },
   switchLanguage: 'Switch to Icelandic',
   skipToContent: 'Skip to content',
   close: 'Close',
@@ -27,8 +22,6 @@ export const en = {
       },
       feedback: {
         title: 'Feedback',
-        heading: 'Tell us',
-        lead: 'Have a suggestion, an idea or a question? We read everything that comes in.',
         subject: 'What is this about?',
         subjectPlaceholder: 'Choose a subject',
         subjectOther: 'What is it about?',
@@ -39,19 +32,9 @@ export const en = {
         submit: 'Send feedback',
         successTitle: 'Thank you!',
         successBody: 'We have it. If you left an email address we will be in touch if we need to be.',
-        subjects: {
-          general: 'SVEF in general',
-          awards: 'The Icelandic Web Awards',
-          'event-oct-8': 'Event on 8 October',
-          'event-oct-21': 'Event on 21 October',
-          other: 'Something else',
-        },
       },
       talk: {
         title: 'Propose a talk',
-        heading: 'Tell us about the talk',
-        intro: 'We read every proposal and will be in touch if the talk fits the programme.',
-        lead: 'Would you like to speak at an SVEF event? Tell us about it and we will be in touch.',
         name: 'Name',
         email: 'Email',
         topicsLegend: 'What does the talk touch on?',
@@ -92,33 +75,11 @@ export const en = {
     menu: 'Menu',
   },
   home: {
-    heroLines: ['The people who', 'build the web', 'in Iceland.'],
-    joinCta: 'Become a member',
-    eventsCta: 'See events',
-    intro:
-      'We are the people behind the web in Iceland. We meet at events, host the Icelandic Web Awards and learn from each other.',
-    // The Web Awards section: its headline, one entry per line as the export breaks it, and
-    // the date · venue line when no edition has a ceremony date in the CMS.
-    awardsLines: ['The Icelandic', 'Web Awards'],
-    awardsMeta: '19th of March 2026 · Harpa',
-    // Where the export's 'Lesa meira' button sits. Not a link: the awards page is
-    // hidden (#128), so the section teases the next date instead.
-    awardsTeaser: 'Submissions open 8 December 2026',
-    // The teaser's link, once intake has opened (the edition row says when).
-    awardsOpenCta: 'Send in a submission',
-    eventsTitle: 'Upcoming events',
+    cardLines: ['The people who', 'build the web', 'in Iceland.'],
     pastEventsTitle: 'Past events',
-    eventsLead:
-      'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
-    allEvents: 'All events',
-    aboutTitle: 'About SVEF',
-    aboutText:
-      'SVEF — the Icelandic Web Industry Association — is a community of people who work on the web in Iceland: developers, designers, marketers, project managers and UX people.',
-    moreAbout: 'More about SVEF',
   },
   events: {
     title: 'Events',
-    lead: 'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
     nextEvent: 'Next event',
     upcomingTitle: 'Upcoming',
     pastTitle: 'Past events',
@@ -154,7 +115,6 @@ export const en = {
   },
   news: {
     title: 'News',
-    lead: 'What’s new? Here is the latest from SVEF.',
     readArticle: 'Read the article',
     backToIndex: 'News',
     back: 'Back',
@@ -187,23 +147,8 @@ export const en = {
       body: 'Frequently asked questions appear here as they are added.',
     },
     bylawsTitle: 'Bylaws',
-    bylawsProcess: {
-      heading: 'Proposing a change',
-      repoLead: 'The bylaws are kept in a public GitHub repository:',
-      howTo: 'To propose a change, open a pull request there, or email us at',
-      howToEnd: 'if that suits you better.',
-      meeting:
-        'Proposals are considered at the next annual general meeting. If a change is urgent, an extraordinary general meeting can be called for it.',
-      article8:
-        'Article 8 requires a two-thirds majority, and proposals must be available for members to read before the meeting is held.',
-    },
     bylawsUnavailable:
       'The bylaws could not be loaded right now. They are unchanged and can be read in full at the source:',
-    stats: [
-      { value: '2005', label: 'Founded' },
-      { value: '300', label: 'Members' },
-      { value: '6', label: 'On the board' },
-    ],
     pressTitle: 'In the media',
     press: {
       empty: {
@@ -243,8 +188,6 @@ export const en = {
   },
   submissions: {
     title: 'Submissions',
-    lead: (year: number) =>
-      `Enter a project in the Icelandic Web Awards ${year}. Here are the categories, the prices and the dates.`,
     datesTitle: 'Key dates',
     dates: {
       opens: 'Submissions open',
@@ -253,8 +196,6 @@ export const en = {
       ceremony: 'The ceremony',
     },
     categoriesTitle: 'Categories and prices',
-    categoriesLead: (percent: number) =>
-      `A project can be entered in more than one category. The early-bird price is ${percent}% lower and applies when you submit before the early bird ends. Prices are in Icelandic krónur.`,
     categoriesLabel: 'Categories',
     earlyBird: 'Early bird',
     regular: 'Regular price',
@@ -262,18 +203,6 @@ export const en = {
     tiersTitle: 'Pick one size',
     tiersNote:
       'A project can be in only one of these categories. The turnover thresholds are a guide.',
-    needTitle: 'What you will need',
-    need: [
-      'Links to the project, a website or an app.',
-      'Login details, if the project needs a login.',
-      'An image of the project, 1080 × 1080 pixels, PNG or JPG.',
-      'A kennitala for the invoice. The invoice is sent after submissions close.',
-    ],
-    ctaTitle: 'Start a submission',
-    ctaOpen:
-      'You create an account or sign in, then start on your submission. Drafts save automatically.',
-    ctaBefore: (date: string) => `Submissions open on ${date}.`,
-    ctaClosed: (date: string) => `Submissions closed on ${date}.`,
     start: 'Start a submission',
     hasAccount: 'Already have an account?',
     signIn: 'Sign in',
@@ -304,7 +233,6 @@ export const en = {
   },
   photos: {
     title: 'Photos',
-    lead: 'Photo albums from SVEF events. Click a photo to enlarge — arrow keys move between photos, Esc closes.',
     viewPhoto: 'View photo',
     prevPhoto: 'Previous photo',
     nextPhoto: 'Next photo',
@@ -350,14 +278,8 @@ export const en = {
   },
   footer: {
     pages: 'Pages',
-    contactHeading: 'Get in touch',
-    programme: 'Programme',
-    about: 'About SVEF',
     aboutClub: 'The association',
-    involved: 'Get involved',
     rights: 'All rights reserved',
     trophy: 'The Icelandic Web Awards trophy',
-    blurb:
-      'SVEF is the association of people who build the web in Iceland. We share knowledge and raise professional standards in the field.',
   },
 }

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { BylawsText } from './BylawsText'
 import { BylawsNote } from './BylawsNote'
 import { is } from '@/lib/i18n/is'
+import { pageText } from '@/scripts/seed-data'
 
 const markdown = `# Lög Samtaka vefiðnaðarins
 
@@ -37,9 +38,9 @@ export const WithNote: Story = {
   render: (args) => (
     <>
       <BylawsText {...args} />
-      <BylawsNote heading={is.about.bylawsProcess.heading}>
-        <p>{is.about.bylawsProcess.meeting}</p>
-        <p>{is.about.bylawsProcess.article8}</p>
+      <BylawsNote heading={pageText.bylaws.process.heading}>
+        <p>{pageText.bylaws.process.meeting}</p>
+        <p>{pageText.bylaws.process.article8}</p>
       </BylawsNote>
     </>
   ),

@@ -4,6 +4,7 @@ import * as migration_20261117_161706_events_sponsors from './20261117_161706_ev
 import * as migration_20261117_185038_cms_fields_byline_stats_press from './20261117_185038_cms_fields_byline_stats_press'
 import * as migration_20261117_200331_home_page_copy from './20261117_200331_home_page_copy'
 import * as migration_20261117_200500_submissions_lock_rels from './20261117_200500_submissions_lock_rels'
+import * as migration_20261208_162100_page_text_cms_copy from './20261208_162100_page_text_cms_copy'
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261117_200500_submissions_lock_rels.up,
     down: migration_20261117_200500_submissions_lock_rels.down,
     name: '20261117_200500_submissions_lock_rels',
+  },
+  {
+    up: migration_20261208_162100_page_text_cms_copy.up,
+    down: migration_20261208_162100_page_text_cms_copy.down,
+    name: '20261208_162100_page_text_cms_copy',
   },
 ]

@@ -24,6 +24,7 @@ import { HomePage } from './payload/globals/pages/HomePage'
 import { AboutPage } from './payload/globals/pages/AboutPage'
 import { MembershipPage } from './payload/globals/pages/MembershipPage'
 import { AwardsPage } from './payload/globals/pages/AwardsPage'
+import { PageText } from './payload/globals/pages/PageText'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -51,7 +52,7 @@ export default buildConfig({
         { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
       ],
       collections: ['events', 'news'],
-      globals: ['home-page', 'about-page', 'membership-page', 'awards-page'],
+      globals: ['home-page', 'page-text', 'about-page', 'membership-page', 'awards-page'],
     },
   },
   // Bilingual, Icelandic-first. Fields marked `localized: true` carry per-locale
@@ -78,7 +79,7 @@ export default buildConfig({
     BoardMembers,
     Galleries,
   ],
-  globals: [SiteSettings, HomePage, AboutPage, MembershipPage, AwardsPage],
+  globals: [SiteSettings, HomePage, PageText, AboutPage, MembershipPage, AwardsPage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

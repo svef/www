@@ -45,19 +45,36 @@ export function visibleNavItems(locale: Locale, t: Dictionary): HeaderNavItem[] 
 
 export interface FooterColumn {
   heading: string
+  /** `lang` of the heading, when it is not the page's (CMS copy that fell back). */
+  headingLang?: string
   links: { href: string; label: string }[]
 }
 
+/** The column headings, from the `site-settings` global. Empty when not written. */
+export type FooterColumnHeadings = Record<
+  'programme' | 'about' | 'involved',
+  { text: string; lang?: string } | null
+>
+
 /**
  * The footer's link columns, before the hidden pages are dropped. Same source
- * of truth as the header: labels come from the dictionary and every href goes
- * through `localePath`. The export's fourth column, `Lagalegt`, is left out on
+ * of truth as the header: link labels come from the dictionary (they are the pages'
+ * names, as in the header) and every href goes through `localePath`. The column
+ * headings are the `site-settings` global's. The export's fourth column, `Lagalegt`, is left out on
  * purpose — the privacy and cookie pages are skipped for now (#121).
  */
-export function buildFooterColumns(locale: Locale, t: Dictionary): FooterColumn[] {
+export function buildFooterColumns(
+  locale: Locale,
+  t: Dictionary,
+  headings: FooterColumnHeadings,
+): FooterColumn[] {
+  const head = (h: FooterColumnHeadings[keyof FooterColumnHeadings]) => ({
+    heading: h?.text ?? '',
+    headingLang: h?.lang,
+  })
   return [
     {
-      heading: t.footer.programme,
+      ...head(headings.programme),
       links: [
         { href: localePath('/vidburdir', locale), label: t.nav.events },
         { href: localePath('/vefverdlaunin', locale), label: t.nav.awards },
@@ -66,7 +83,7 @@ export function buildFooterColumns(locale: Locale, t: Dictionary): FooterColumn[
       ],
     },
     {
-      heading: t.footer.about,
+      ...head(headings.about),
       links: [
         { href: localePath('/um-svef', locale), label: t.footer.aboutClub },
         { href: localePath('/stjorn', locale), label: t.about.boardTitle },
@@ -75,7 +92,7 @@ export function buildFooterColumns(locale: Locale, t: Dictionary): FooterColumn[
       ],
     },
     {
-      heading: t.footer.involved,
+      ...head(headings.involved),
       links: [
         { href: localePath('/skraning', locale), label: t.nav.membership },
         { href: localePath('/erindi', locale), label: t.forms.talk.title },
@@ -87,8 +104,12 @@ export function buildFooterColumns(locale: Locale, t: Dictionary): FooterColumn[
 }
 
 /** `buildFooterColumns` minus links to hidden pages, and any column left empty. */
-export function visibleFooterColumns(locale: Locale, t: Dictionary): FooterColumn[] {
-  return buildFooterColumns(locale, t)
+export function visibleFooterColumns(
+  locale: Locale,
+  t: Dictionary,
+  headings: FooterColumnHeadings,
+): FooterColumn[] {
+  return buildFooterColumns(locale, t, headings)
     .map((column) => ({ ...column, links: withoutHiddenLinks(column.links) }))
     .filter((column) => column.links.length > 0)
 }

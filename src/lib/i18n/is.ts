@@ -2,11 +2,6 @@
 // only the chrome the app renders itself.
 export const is = {
   languageName: 'Íslenska',
-  // The site's name and one-line description, for search results and link previews.
-  meta: {
-    title: 'SVEF — Samtök vefiðnaðarins',
-    description: 'Samtök vefiðnaðarins — fagfélag fólksins sem býr til vefinn á Íslandi.',
-  },
   // Sits on the language toggle, which is shown in the current locale and names
   // the locale it switches to.
   switchLanguage: 'Skipta yfir í ensku',
@@ -31,8 +26,6 @@ export const is = {
       },
       feedback: {
         title: 'Ábendingar',
-        heading: 'Segðu okkur',
-        lead: 'Hefurðu ábendingu, hugmynd eða spurningu? Við lesum allt sem kemur inn.',
         subject: 'Hvað snýst þetta um?',
         subjectPlaceholder: 'Veldu efni',
         subjectOther: 'Um hvað snýst þetta?',
@@ -43,19 +36,9 @@ export const is = {
         submit: 'Senda ábendingu',
         successTitle: 'Takk fyrir ábendinguna!',
         successBody: 'Við höfum fengið hana. Ef þú skildir eftir netfang heyrum við í þér ef þörf krefur.',
-        subjects: {
-          general: 'Almennt um SVEF',
-          awards: 'Íslensku vefverðlaunin',
-          'event-oct-8': 'Viðburður 8. október',
-          'event-oct-21': 'Viðburður 21. október',
-          other: 'Annað',
-        },
       },
       talk: {
         title: 'Bjóða fram erindi',
-        heading: 'Segðu okkur frá erindinu',
-        intro: 'Við förum yfir allar tillögur og höfum samband ef erindið passar inn í dagskrána.',
-        lead: 'Viltu halda erindi á viðburði hjá SVEF? Segðu okkur frá því. Við höfum samband.',
         name: 'Nafn',
         email: 'Netfang',
         topicsLegend: 'Hvaða efni snertir erindið?',
@@ -102,38 +85,16 @@ export const is = {
     menu: 'Valmynd',
   },
   home: {
-    // What the home page says when an editor has not written the copy in the `home-page`
-    // global: the export's own copy, so a database with nothing in it (production, for
-    // now) still shows the designed page.
-    /** The headline, one entry per line, broken as the export breaks it. */
-    heroLines: ['Félag fólksins', 'sem býr til', 'vefinn á Íslandi.'],
-    joinCta: 'Gerast félagi',
-    eventsCta: 'Sjá viðburði',
-    intro:
-      'Við erum fólkið á bak við vefinn á Íslandi. Við hittumst á viðburðum, veitum Íslensku vefverðlaunin og lærum hvert af öðru.',
-    // The Web Awards section: its headline, one entry per line as the export breaks it, and
-    // the date · venue line when no edition has a ceremony date in the CMS.
-    awardsLines: ['Íslensku', 'vefverðlaunin'],
-    awardsMeta: '19. mars 2026 · Harpa',
-    // Where the export's 'Lesa meira' button sits. Not a link: the awards page is
-    // hidden (#128), so the section teases the next date instead.
-    awardsTeaser: 'Opnað verður fyrir innsendingar 8. desember 2026',
-    // The teaser's link, once intake has opened (the edition row says when).
-    awardsOpenCta: 'Senda inn verkefni',
-    eventsTitle: 'Næstu viðburðir',
+    /**
+     * The headline on the front page's link-preview card, one entry per line. Not the page's
+     * own headline (that is the `home-page` global's): the cards are drawn at build time.
+     */
+    cardLines: ['Félag fólksins', 'sem býr til', 'vefinn á Íslandi.'],
     // The same section when nothing is coming up: the latest events that have been.
     pastEventsTitle: 'Liðnir viðburðir',
-    eventsLead:
-      'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
-    allEvents: 'Allir viðburðir',
-    aboutTitle: 'Um SVEF',
-    aboutText:
-      'SVEF — Samtök vefiðnaðarins — er félag fólks sem starfar við vefinn á Íslandi: forritarar, hönnuðir, markaðsfólk, verkefnastjórar og UX-fólk.',
-    moreAbout: 'Meira um SVEF',
   },
   events: {
     title: 'Viðburðir',
-    lead: 'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
     nextEvent: 'Næsti viðburður',
     upcomingTitle: 'Framundan',
     pastTitle: 'Liðnir viðburðir',
@@ -172,7 +133,6 @@ export const is = {
   },
   news: {
     title: 'Fréttir',
-    lead: 'Hvað er að frétta? Allt það nýjasta frá SVEF.',
     readArticle: 'Lesa fréttina',
     backToIndex: 'Fréttir',
     back: 'Til baka',
@@ -212,29 +172,8 @@ export const is = {
       body: 'Algengar spurningar birtast hér um leið og þær hafa verið skráðar.',
     },
     bylawsTitle: 'Lög SVEF',
-    bylawsProcess: {
-      heading: 'Að leggja til breytingu',
-      /** Followed by a link to the repository. */
-      repoLead: 'Lögin eru geymd í opnu GitHub-safni:',
-      /** Between the repository link and the email address. */
-      howTo:
-        'Viltu leggja til breytingu? Opnaðu pull request þar, eða sendu okkur tölvupóst á',
-      /** Follows the email address. */
-      howToEnd: 'ef það hentar betur.',
-      meeting:
-        'Tillögur eru teknar fyrir á næsta aðalfundi. Sé breytingin brýn má boða til aukaaðalfundar um hana.',
-      /** The substance of article 8, which the page renders in full above. */
-      article8:
-        'Samkvæmt 8. gr. þarf samþykki 2/3 hluta atkvæða, og tillögur þurfa að liggja fyrir til skoðunar fyrir félagsmenn áður en fundurinn er haldinn.',
-    },
     bylawsUnavailable:
       'Ekki tókst að sækja lög SVEF að svo stöddu. Lögin eru óbreytt og má lesa í heild sinni hjá upprunanum:',
-    // The figures row when the CMS has none: the export's own.
-    stats: [
-      { value: '2005', label: 'Stofnað' },
-      { value: '300', label: 'Félagar' },
-      { value: '6', label: 'Í stjórn' },
-    ],
     pressTitle: 'Fjölmiðlar',
     press: {
       // svef/www#76: split into title/body so this renders through the same
@@ -282,8 +221,6 @@ export const is = {
   },
   submissions: {
     title: 'Innsendingar',
-    lead: (year: number) =>
-      `Sendu verkefni í Íslensku vefverðlaunin ${year}. Hér eru flokkarnir, verðin og tímasetningarnar.`,
     datesTitle: 'Tímasetningar',
     dates: {
       opens: 'Opnað fyrir innsendingar',
@@ -292,8 +229,6 @@ export const is = {
       ceremony: 'Verðlaunahátíðin',
     },
     categoriesTitle: 'Flokkar og verð',
-    categoriesLead: (percent: number) =>
-      `Hægt er að senda sama verkefni í fleiri en einn flokk. Snemmskráningarverð er ${percent}% lægra og fæst með því að senda inn fyrir lok snemmskráningar. Verð eru í íslenskum krónum.`,
     categoriesLabel: 'Flokkar',
     earlyBird: 'Snemmskráning',
     regular: 'Almennt verð',
@@ -301,18 +236,6 @@ export const is = {
     tiersTitle: 'Veldu eina stærð',
     tiersNote:
       'Verkefni getur aðeins verið í einum af þessum flokkum. Veltumörkin eru til viðmiðunar.',
-    needTitle: 'Þetta þarftu að hafa við höndina',
-    need: [
-      'Tengla á verkefnið, vef eða app.',
-      'Innskráningarupplýsingar ef verkefnið krefst innskráningar.',
-      'Mynd af verkefninu, 1080 × 1080 punktar, PNG eða JPG.',
-      'Kennitölu fyrir reikning. Reikningur er sendur eftir að innsendingum lýkur.',
-    ],
-    ctaTitle: 'Senda inn verkefni',
-    ctaOpen:
-      'Þú býrð til aðgang eða skráir þig inn og byrjar svo á innsendingunni. Drög vistast sjálfkrafa.',
-    ctaBefore: (date: string) => `Opnað verður fyrir innsendingar ${date}.`,
-    ctaClosed: (date: string) => `Innsendingum lauk ${date}.`,
     start: 'Hefja innsendingu',
     hasAccount: 'Ertu með aðgang?',
     signIn: 'Skrá inn',
@@ -355,9 +278,6 @@ export const is = {
   },
   photos: {
     title: 'Myndir',
-    // The hint is the design's, and it is the only place the keyboard shortcuts
-    // are announced — without it the arrow keys and Esc are undiscoverable.
-    lead: 'Myndasöfn frá viðburðum SVEF. Smelltu á mynd til að stækka — örvatakkar fletta, ESC lokar.',
     // Accessible-name prefix for a thumbnail: "Skoða mynd 3", or
     // "Skoða mynd: <myndatexti>" once the album has real photos.
     viewPhoto: 'Skoða mynd',
@@ -420,14 +340,8 @@ export const is = {
   footer: {
     // Accessible name of the footer's page columns, which are a `<nav>`.
     pages: 'Síður',
-    contactHeading: 'Hafðu samband',
-    programme: 'Dagskrá',
-    about: 'Um SVEF',
     aboutClub: 'Um félagið',
-    involved: 'Taktu þátt',
     rights: 'Öll réttindi áskilin',
     trophy: 'Verðlaunagripur Íslensku vefverðlaunanna',
-    blurb:
-      'SVEF er félag fólks sem starfar við vefinn á Íslandi. Við miðlum þekkingu og eflum fagleg vinnubrögð í greininni.',
   },
 }

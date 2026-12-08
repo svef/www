@@ -6,25 +6,19 @@ import { FormHead } from '@/components/FormParts/FormParts'
 import { ContactForm, type ContactFormLabels } from '@/components/ContactForm/ContactForm'
 import { SocialIcon } from '@/components/SocialIcon/SocialIcon'
 import { getSiteChrome } from '@/lib/content/site-settings'
+import { getPageText, headProps } from '@/lib/content/page-text'
 import styles from './contact.module.scss'
 import page from '../form-page.module.scss'
 import { cardMetadata } from '@/lib/og/metadata'
 
 export const generateMetadata = cardMetadata('hafa-samband')
 
-const content: Record<
-  Locale,
-  {
-    title: string
-    lead: string
-    reachUs: string
-    labels: ContactFormLabels
-  }
-> = {
+/**
+ * The form's labels. The page's heading, intro and the heading over the address are the
+ * `page-text` global's.
+ */
+const content: Record<Locale, { labels: ContactFormLabels }> = {
   is: {
-    title: 'Hafa samband',
-    lead: 'Spurningar um félagsaðild, viðburði eða vefverðlaunin? Sendu okkur línu.',
-    reachUs: 'Beint samband',
     labels: {
       name: 'Nafn',
       email: 'Netfang',
@@ -36,9 +30,6 @@ const content: Record<
     },
   },
   en: {
-    title: 'Contact',
-    lead: 'Questions about membership, events or the Web Awards? Drop us a line.',
-    reachUs: 'Reach us directly',
     labels: {
       name: 'Name',
       email: 'Email',
@@ -59,17 +50,18 @@ export default async function ContactPage({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const c = content[locale]
-  const chrome = await getSiteChrome(locale)
+  const [chrome, text] = await Promise.all([getSiteChrome(locale), getPageText(locale)])
+  const direct = text.contact.directHeading
 
   return (
     <>
-      <PageHead title={c.title} lede={c.lead} stickers="hafa-samband" locale={locale} />
+      <PageHead {...headProps(text.contact)} stickers="hafa-samband" locale={locale} />
       <PageSection last>
         <div className={page.page}>
-          <FormHead id="c-heading" title={c.reachUs}>
+          <FormHead id="c-heading" title={direct?.text ?? ''}>
             <div className={styles.direct}>
-              <h2 id="c-heading" className={styles.title}>
-                {c.reachUs}
+              <h2 id="c-heading" className={styles.title} lang={direct?.lang}>
+                {direct?.text}
               </h2>
               <a href={`mailto:${chrome.contactEmail}`} className={styles.email}>
                 {chrome.contactEmail}

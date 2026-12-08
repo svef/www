@@ -14,6 +14,8 @@ export type FooterSocial = SocialLink
 
 export interface FooterColumn {
   heading: string
+  /** `lang` of the heading, when it is not the page's. */
+  headingLang?: string
   links: { href: string; label: string }[]
 }
 
@@ -30,13 +32,15 @@ export function Footer({
   blurbLang,
   email,
   contactHeading,
+  contactHeadingLang,
   columns,
   columnsLabel,
   socials,
   locale,
   trophyLabel,
 }: {
-  blurb: string
+  /** The `site-settings` global's blurb; left out when none is written. */
+  blurb?: string
   /**
    * Set only when `blurb` is not in the page's language — an English page
    * whose blurb has not been translated yet. Marking it is the same rule the
@@ -45,8 +49,9 @@ export function Footer({
    */
   blurbLang?: string
   email: string
-  /** The small label above the address. */
-  contactHeading: string
+  /** The small label above the address, from the `site-settings` global. */
+  contactHeading?: string
+  contactHeadingLang?: string
   /**
    * The link columns, in the export's order. Links to hidden pages are dropped
    * here whatever the caller passed (see `HIDDEN_PAGES`), and so is a column left
@@ -103,13 +108,19 @@ export function Footer({
               {blurb}
             </Notch>
           ) : (
-            <Notch corner="tl" as="p" className={styles.about} lang={blurbLang}>
-              {blurb}
-            </Notch>
+            blurb && (
+              <Notch corner="tl" as="p" className={styles.about} lang={blurbLang}>
+                {blurb}
+              </Notch>
+            )
           )}
 
           <div className={styles.contact}>
-            <p className={styles.chip}>{contactHeading}</p>
+            {contactHeading && (
+              <p className={styles.chip} lang={contactHeadingLang}>
+                {contactHeading}
+              </p>
+            )}
             <a href={`mailto:${email}`} className={styles.mail}>
               <GrowText className={styles.mailText}>{email}</GrowText>
             </a>
@@ -118,9 +129,11 @@ export function Footer({
           <div className={styles.right}>
             {visible.length > 0 && (
               <nav className={styles.cols} aria-label={columnsLabel}>
-                {visible.map((column) => (
-                  <div key={column.heading} className={styles.col}>
-                    <h2 className={styles.chip}>{column.heading}</h2>
+                {visible.map((column, i) => (
+                  <div key={i} className={styles.col}>
+                    <h2 className={styles.chip} lang={column.headingLang}>
+                      {column.heading}
+                    </h2>
                     <ul>
                       {column.links.map((link) => (
                         <li key={link.href}>

@@ -47,8 +47,11 @@ export interface RevalidationTarget {
 /** The public routes with a dynamic segment, as they sit on disk. */
 type DetailRoute = 'frettir/[slug]' | 'vidburdir/[slug]'
 
+/** The two forms, named the same in both languages, so not in the route map. */
+type FormRoute = 'abendingar' | 'erindi'
+
 /** A page with no dynamic segment of its own, in every locale, under its directory name. */
-function page(route: RouteKey | 'home'): RevalidationTarget[] {
+function page(route: RouteKey | FormRoute | 'home'): RevalidationTarget[] {
   return LOCALES.map((locale) => ({
     path: route === 'home' ? `/${locale}` : `/${locale}/${route}`,
   }))
@@ -123,6 +126,19 @@ export const REVALIDATE = {
   'home-page': page('home'),
   'about-page': [...page('um-svef'), ...page('spurt-og-svarad'), ...page('stjorn')],
   'awards-page': page('vefverdlaunin'),
+  // The heading and intro of most pages, and the running text on some.
+  'page-text': [
+    ...page('vidburdir'),
+    ...page('frettir'),
+    ...page('myndir'),
+    ...page('um-svef'),
+    ...page('stjorn'),
+    ...page('log-svef'),
+    ...page('hafa-samband'),
+    ...page('innsendingar'),
+    ...page('abendingar'),
+    ...page('erindi'),
+  ],
   'membership-page': page('skraning'),
 } as const satisfies Partial<
   Record<CollectionSlug | GlobalSlug, readonly RevalidationTarget[]>

@@ -12,6 +12,7 @@ import { PhotoAlbum } from '@/components/PhotoAlbum/PhotoAlbum'
 import Link from 'next/link'
 import styles from './photos.module.scss'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps, localesOf } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('myndir')
 
@@ -45,16 +46,20 @@ export default async function PhotosPage({
   const c = t.photos
   // An album with no photos yet is left off the page: a grid of placeholder tiles reads as a
   // broken page, and an album an editor has not filled in is not ready to be shown.
-  const albums = (await listGalleries(locale)).filter((album) => album.photos.length > 0)
+  const [galleries, text] = await Promise.all([listGalleries(locale), getPageText(locale)])
+  const albums = galleries.filter((album) => album.photos.length > 0)
   const contentLocale = resolveContentLocale(
-    albums.flatMap((a) => [a.contentLocale, a.venueLocale]),
+    [
+      ...localesOf(text.photos.title, text.photos.lead),
+      ...albums.flatMap((a) => [a.contentLocale, a.venueLocale]),
+    ],
     locale,
   )
 
   return (
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
-      <PageHead title={c.title} lede={c.lead} locale={locale} />
+      <PageHead {...headProps(text.photos)} locale={locale} />
       <PageSection last>
         {albums.length === 0 ? (
           <EmptyState title={c.empty.title} body={c.empty.body} />

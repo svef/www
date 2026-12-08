@@ -601,7 +601,16 @@ export const awardWinners: AwardWinnerFixture[] = [
 // ---------------------------------------------------------------------------
 
 export const siteSettings = {
-  tagline: 'Samtök vefiðnaðarins · síðan 2005',
+  meta: {
+    title: 'SVEF — Samtök vefiðnaðarins',
+    description: 'Samtök vefiðnaðarins — fagfélag fólksins sem býr til vefinn á Íslandi.',
+  },
+  footer: {
+    contactHeading: 'Hafðu samband',
+    programmeHeading: 'Dagskrá',
+    aboutHeading: 'Um SVEF',
+    involvedHeading: 'Taktu þátt',
+  },
   footerBlurb:
     'SVEF er félag fólks sem starfar við vefinn á Íslandi. Við miðlum þekkingu og eflum fagleg vinnubrögð í greininni.',
   contactEmail: 'svef@svef.is',
@@ -628,6 +637,17 @@ export const siteSettings = {
  * field-level fallback applies and the footer behaves like every other surface.
  */
 export const siteSettingsEn = {
+  meta: {
+    title: 'SVEF — the Icelandic Web Industry Association',
+    description:
+      'SVEF is the professional association for the people who build the web in Iceland.',
+  },
+  footer: {
+    contactHeading: 'Get in touch',
+    programmeHeading: 'Programme',
+    aboutHeading: 'About SVEF',
+    involvedHeading: 'Get involved',
+  },
   footerBlurb:
     'SVEF is the association of people who build the web in Iceland. We share knowledge and raise professional standards in the field.',
 }
@@ -649,6 +669,12 @@ export const homePage = {
     heading: 'Næstu viðburðir',
     lead: 'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
     linkLabel: 'Allir viðburðir',
+  },
+  awardsSection: {
+    lines: [{ text: 'Íslensku' }, { text: 'vefverðlaunin' }],
+    meta: '19. mars 2026 · Harpa',
+    teaser: 'Opnað verður fyrir innsendingar 8. desember 2026',
+    openLinkLabel: 'Senda inn verkefni',
   },
   newsSection: { heading: 'Fréttir', linkLabel: 'Allar fréttir' },
   aboutSection: {
@@ -682,11 +708,161 @@ export const homePageEn = {
     lead: 'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
     linkLabel: 'All events',
   },
+  awardsSection: {
+    lines: [{ text: 'The Icelandic' }, { text: 'Web Awards' }],
+    meta: '19th of March 2026 · Harpa',
+    teaser: 'Submissions open 8 December 2026',
+    openLinkLabel: 'Send in a submission',
+  },
   newsSection: { heading: 'News', linkLabel: 'All news' },
   aboutSection: {
     heading: 'About SVEF',
     text: 'SVEF — the Icelandic Web Industry Association — is a community of people who work on the web in Iceland: developers, designers, marketers, project managers and UX people.',
     linkLabel: 'More about SVEF',
+  },
+}
+
+/**
+ * The `page-text` global: the heading and intro of the pages without a global of their
+ * own, and the running text on some. `{year}`, `{percent}` and `{date}` are filled in by
+ * the submissions page. The feedback subjects are one row each, labelled per language
+ * (`seed-dev.ts` writes the English labels onto the Icelandic rows).
+ */
+export const pageText = {
+  events: {
+    title: 'Viðburðir',
+    lead: 'Fyrirlestrar, tengslamyndun og fleira fyrir fólkið í vefbransanum. Við auglýsum alla viðburði SVEF hér og á samfélagsmiðlum okkar.',
+  },
+  news: { title: 'Fréttir', lead: 'Hvað er að frétta? Allt það nýjasta frá SVEF.' },
+  photos: {
+    title: 'Myndir',
+    lead: 'Myndasöfn frá viðburðum SVEF. Smelltu á mynd til að stækka — örvatakkar fletta, ESC lokar.',
+  },
+  about: { title: 'Um SVEF' },
+  board: { title: 'Stjórn SVEF' },
+  bylaws: {
+    title: 'Lög SVEF',
+    process: {
+      heading: 'Að leggja til breytingu',
+      repoLead: 'Lögin eru geymd í opnu GitHub-safni:',
+      howTo:
+        'Viltu leggja til breytingu? Opnaðu pull request þar, eða sendu okkur tölvupóst á',
+      howToEnd: 'ef það hentar betur.',
+      meeting:
+        'Tillögur eru teknar fyrir á næsta aðalfundi. Sé breytingin brýn má boða til aukaaðalfundar um hana.',
+      article8:
+        'Samkvæmt 8. gr. þarf samþykki 2/3 hluta atkvæða, og tillögur þurfa að liggja fyrir til skoðunar fyrir félagsmenn áður en fundurinn er haldinn.',
+    },
+  },
+  contact: {
+    title: 'Hafa samband',
+    lead: 'Spurningar um félagsaðild, viðburði eða vefverðlaunin? Sendu okkur línu.',
+    directHeading: 'Beint samband',
+  },
+  submissions: {
+    title: 'Innsendingar',
+    lead: 'Sendu verkefni í Íslensku vefverðlaunin {year}. Hér eru flokkarnir, verðin og tímasetningarnar.',
+    categoriesLead:
+      'Hægt er að senda sama verkefni í fleiri en einn flokk. Snemmskráningarverð er {percent}% lægra og fæst með því að senda inn fyrir lok snemmskráningar. Verð eru í íslenskum krónum.',
+    needTitle: 'Þetta þarftu að hafa við höndina',
+    need: [
+      { item: 'Tengla á verkefnið, vef eða app.' },
+      { item: 'Innskráningarupplýsingar ef verkefnið krefst innskráningar.' },
+      { item: 'Mynd af verkefninu, 1080 × 1080 punktar, PNG eða JPG.' },
+      {
+        item: 'Kennitölu fyrir reikning. Reikningur er sendur eftir að innsendingum lýkur.',
+      },
+    ],
+    ctaTitle: 'Senda inn verkefni',
+    ctaOpen:
+      'Þú býrð til aðgang eða skráir þig inn og byrjar svo á innsendingunni. Drög vistast sjálfkrafa.',
+    ctaBefore: 'Opnað verður fyrir innsendingar {date}.',
+    ctaClosed: 'Innsendingum lauk {date}.',
+  },
+  feedback: {
+    title: 'Ábendingar',
+    lead: 'Hefurðu ábendingu, hugmynd eða spurningu? Við lesum allt sem kemur inn.',
+    heading: 'Segðu okkur',
+    subjects: [
+      { subject: 'general', label: 'Almennt um SVEF' },
+      { subject: 'awards', label: 'Íslensku vefverðlaunin' },
+      { subject: 'other', label: 'Annað' },
+    ],
+  },
+  talk: {
+    title: 'Bjóða fram erindi',
+    lead: 'Viltu halda erindi á viðburði hjá SVEF? Segðu okkur frá því. Við höfum samband.',
+    heading: 'Segðu okkur frá erindinu',
+    intro:
+      'Við förum yfir allar tillögur og höfum samband ef erindið passar inn í dagskrána.',
+  },
+}
+
+export const pageTextEn = {
+  events: {
+    title: 'Events',
+    lead: 'Talks, networking and more for people in the web industry. Events are announced here and on our socials.',
+  },
+  news: { title: 'News', lead: 'What’s new? Here is the latest from SVEF.' },
+  photos: {
+    title: 'Photos',
+    lead: 'Photo albums from SVEF events. Click a photo to enlarge — arrow keys move between photos, Esc closes.',
+  },
+  about: { title: 'About SVEF' },
+  board: { title: 'The board' },
+  bylaws: {
+    title: 'Bylaws',
+    process: {
+      heading: 'Proposing a change',
+      repoLead: 'The bylaws are kept in a public GitHub repository:',
+      howTo: 'To propose a change, open a pull request there, or email us at',
+      howToEnd: 'if that suits you better.',
+      meeting:
+        'Proposals are considered at the next annual general meeting. If a change is urgent, an extraordinary general meeting can be called for it.',
+      article8:
+        'Article 8 requires a two-thirds majority, and proposals must be available for members to read before the meeting is held.',
+    },
+  },
+  contact: {
+    title: 'Contact',
+    lead: 'Questions about membership, events or the Web Awards? Drop us a line.',
+    directHeading: 'Reach us directly',
+  },
+  submissions: {
+    title: 'Submissions',
+    lead: 'Enter a project in the Icelandic Web Awards {year}. Here are the categories, the prices and the dates.',
+    categoriesLead:
+      'A project can be entered in more than one category. The early-bird price is {percent}% lower and applies when you submit before the early bird ends. Prices are in Icelandic krónur.',
+    needTitle: 'What you will need',
+    need: [
+      { item: 'Links to the project, a website or an app.' },
+      { item: 'Login details, if the project needs a login.' },
+      { item: 'An image of the project, 1080 × 1080 pixels, PNG or JPG.' },
+      {
+        item: 'A kennitala for the invoice. The invoice is sent after submissions close.',
+      },
+    ],
+    ctaTitle: 'Start a submission',
+    ctaOpen:
+      'You create an account or sign in, then start on your submission. Drafts save automatically.',
+    ctaBefore: 'Submissions open on {date}.',
+    ctaClosed: 'Submissions closed on {date}.',
+  },
+  feedback: {
+    title: 'Feedback',
+    lead: 'Have a suggestion, an idea or a question? We read everything that comes in.',
+    heading: 'Tell us',
+    subjects: [
+      { subject: 'general', label: 'SVEF in general' },
+      { subject: 'awards', label: 'The Icelandic Web Awards' },
+      { subject: 'other', label: 'Something else' },
+    ],
+  },
+  talk: {
+    title: 'Propose a talk',
+    lead: 'Would you like to speak at an SVEF event? Tell us about it and we will be in touch.',
+    heading: 'Tell us about the talk',
+    intro: 'We read every proposal and will be in touch if the talk fits the programme.',
   },
 }
 

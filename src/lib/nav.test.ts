@@ -7,6 +7,13 @@ import {
   visibleNavItems,
 } from './nav'
 
+/** The column headings are the CMS's; any text will do here. */
+const headings = {
+  programme: { text: 'Dagskrá' },
+  about: { text: 'Um SVEF' },
+  involved: { text: 'Taktu þátt' },
+}
+
 const locales: Locale[] = ['is', 'en']
 
 describe.each(locales)('navigation (%s)', (locale) => {
@@ -15,7 +22,7 @@ describe.each(locales)('navigation (%s)', (locale) => {
   it('prefixes every link with the locale', () => {
     const hrefs = [
       ...buildNavItems(locale, t).flatMap((i) => [i.href, ...(i.children ?? []).map((c) => c.href)]),
-      ...buildFooterColumns(locale, t).flatMap((c) => c.links.map((l) => l.href)),
+      ...buildFooterColumns(locale, t, headings).flatMap((c) => c.links.map((l) => l.href)),
     ]
     expect(hrefs.length).toBeGreaterThan(10)
     for (const href of hrefs) expect(href.startsWith(`/${locale}/`)).toBe(true)
@@ -41,7 +48,7 @@ describe.each(locales)('navigation (%s)', (locale) => {
   })
 
   it('drops hidden pages from the footer and never leaves an empty column', () => {
-    const columns = visibleFooterColumns(locale, t)
+    const columns = visibleFooterColumns(locale, t, headings)
     for (const column of columns) {
       expect(column.links.length).toBeGreaterThan(0)
       for (const link of column.links) expect(isHiddenPath(link.href)).toBe(false)
@@ -55,7 +62,7 @@ describe('hidden pages', () => {
     const t = getDictionary('is')
     const hrefs = [
       ...buildNavItems('is', t).map((i) => i.href),
-      ...buildFooterColumns('is', t).flatMap((c) => c.links.map((l) => l.href)),
+      ...buildFooterColumns('is', t, headings).flatMap((c) => c.links.map((l) => l.href)),
     ]
     for (const key of HIDDEN_PAGES) expect(hrefs).toContain(`/is/${key}`)
   })

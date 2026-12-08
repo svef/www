@@ -1,7 +1,8 @@
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n'
+import type { Locale } from '@/lib/i18n'
 import { formatLongDate } from '@/lib/dates'
-import { pickLocalized, type AllLocales } from '@/lib/localized'
+import type { AllLocales } from '@/lib/localized'
 import type { HomePage } from '@/payload-types'
+import { localesOf, toCopy, toLines, type Copy } from './page-text-mapping'
 
 /**
  * Shaping the `home-page` global.
@@ -10,11 +11,14 @@ import type { HomePage } from '@/payload-types'
  * and calls in here, so the re-typing a `locale: 'all'` read forces happens in one place
  * and what an unsaved global means is unit tested without a database.
  *
- * Every piece of copy falls back to the dictionary, which carries the export's own copy:
- * a global nobody has filled in (production, for now) shows the page as designed.
+ * The global is the only source of the page's copy. A field empty in both languages is
+ * `null` (an empty list for the line-by-line headings), and the page leaves it out.
  */
 
+export type { Copy } from './page-text-mapping'
+
 type Group<T> = { [K in keyof T]?: AllLocales<string> } | null | undefined
+type Rows = AllLocales<{ id?: string | null; text?: string | null }[]>
 
 /** The `home-page` global as a `locale: 'all'` read actually returns it. */
 export type HomePageAllLocales = Omit<
@@ -23,150 +27,117 @@ export type HomePageAllLocales = Omit<
   | 'heroPrimaryLabel'
   | 'heroSecondaryLabel'
   | 'introBand'
+  | 'awardsSection'
   | 'eventsSection'
   | 'aboutSection'
 > & {
-  heroLines?: Partial<Record<Locale, { id?: string | null; text: string }[] | null>> | null
+  heroLines?: Rows
   heroPrimaryLabel?: AllLocales<string>
   heroSecondaryLabel?: AllLocales<string>
   introBand?: Group<{ text: string }>
+  awardsSection?:
+    | (Group<{ meta: string; teaser: string; openLinkLabel: string }> & { lines?: Rows })
+    | null
   eventsSection?: Group<{ heading: string; lead: string; linkLabel: string }>
   aboutSection?: Group<{ heading: string; text: string; linkLabel: string }>
 }
 
-/** A piece of copy and the language it is written in. */
-export type Copy = {
-  text: string
-  /** `lang` for the element, or undefined when it is the page's own language. */
-  lang: Locale | undefined
-  locale: Locale
-}
-
-/** The dictionary's copy (`t.home`), for whatever an editor has not written. */
-export type HomeFallbacks = {
-  heroLines: readonly string[]
-  primaryLabel: string
-  secondaryLabel: string
-  intro: string
-  eventsHeading: string
-  eventsLead: string
-  eventsLinkLabel: string
-  aboutHeading: string
-  aboutText: string
-  aboutLinkLabel: string
-}
+/** A heading set one line per row, and the language it is in. */
+export type Lines = { lines: string[]; locale: Locale; lang: Locale | undefined }
 
 export type HomeSettings = {
-  /** The headline, one entry per line. Never empty. */
-  heroLines: string[]
-  /** The language the headline is written in. */
-  heroLocale: Locale
-  primaryLabel: Copy
-  secondaryLabel: Copy
+  /** The headline, one entry per line. Empty when nothing is written. */
+  hero: Lines
+  primaryLabel: Copy | null
+  secondaryLabel: Copy | null
   /** The statement in the intro band. */
-  introText: Copy
+  introText: Copy | null
+  awardsLines: Lines
+  /** The date · venue line for when no edition has a ceremony date. */
+  awardsMeta: Copy | null
+  awardsTeaser: Copy | null
+  awardsOpenLabel: Copy | null
   showUpcomingEvents: boolean
-  eventsHeading: Copy
-  eventsLead: Copy
-  eventsLinkLabel: Copy
-  aboutHeading: Copy
-  aboutText: Copy
-  aboutLinkLabel: Copy
+  eventsHeading: Copy | null
+  eventsLead: Copy | null
+  eventsLinkLabel: Copy | null
+  aboutHeading: Copy | null
+  aboutText: Copy | null
+  aboutLinkLabel: Copy | null
   /** Every language the copy above is actually in, for the translation note. */
   locales: Locale[]
 }
 
-function toCopy(field: AllLocales<string>, locale: Locale, fallback: string): Copy {
-  const picked = pickLocalized(field, locale)
-  if (picked.value !== null) {
-    return {
-      text: picked.value,
-      locale: picked.locale,
-      lang: picked.locale === locale ? undefined : picked.locale,
-    }
-  }
-  // The dictionary's copy: written in the page's own language by definition.
-  return { text: fallback, locale, lang: undefined }
-}
-
 /**
- * Hero lines for a locale: the locale's own rows, else Icelandic's, else the dictionary's.
- * A row that is blank is dropped.
+ * The global, resolved for a locale.
  *
- * The old one-sentence `heroSentence` is deliberately not in the chain: the headline is
- * set on separate lines, and one long line is what ran off the screen (#129).
- */
-function toHeroLines(
-  doc: HomePageAllLocales,
-  locale: Locale,
-  fallback: readonly string[],
-): { lines: string[]; locale: Locale } {
-  const rows = (l: Locale) =>
-    (doc.heroLines?.[l] ?? []).map((r) => r.text.trim()).filter(Boolean)
-  const own = rows(locale)
-  if (own.length > 0) return { lines: own, locale }
-  const is = rows(DEFAULT_LOCALE)
-  if (is.length > 0) return { lines: is, locale: DEFAULT_LOCALE }
-  return { lines: [...fallback], locale }
-}
-
-/**
- * The global's defaults, applied here rather than trusted from Payload.
+ * The old one-sentence `heroSentence` is deliberately not read: the headline is set on
+ * separate lines, and one long line is what ran off the screen (#129).
  *
+ * The section switch's default is applied here rather than trusted from Payload:
  * `defaultValue` on a global field applies when a document is *created*, so a `home-page`
- * that no editor has ever opened comes back almost empty and every flag reads `undefined`.
- * Showing a section is the default and hiding one is the deliberate act.
+ * that no editor has ever opened comes back with every flag `undefined`. Showing a section
+ * is the default and hiding one is the deliberate act.
  */
-export function toHomeSettings(
-  doc: HomePageAllLocales,
-  locale: Locale,
-  fb: HomeFallbacks,
-): HomeSettings {
-  const hero = toHeroLines(doc, locale, fb.heroLines)
-  const copy = (field: AllLocales<string>, fallback: string) => toCopy(field, locale, fallback)
-
+export function toHomeSettings(doc: HomePageAllLocales, locale: Locale): HomeSettings {
+  const c = (field: AllLocales<string>) => toCopy(field, locale)
   const settings = {
-    heroLines: hero.lines,
-    heroLocale: hero.locale,
-    primaryLabel: copy(doc.heroPrimaryLabel, fb.primaryLabel),
-    secondaryLabel: copy(doc.heroSecondaryLabel, fb.secondaryLabel),
-    introText: copy(doc.introBand?.text, fb.intro),
+    hero: toLines(doc.heroLines, 'text', locale),
+    primaryLabel: c(doc.heroPrimaryLabel),
+    secondaryLabel: c(doc.heroSecondaryLabel),
+    introText: c(doc.introBand?.text),
+    awardsLines: toLines(doc.awardsSection?.lines, 'text', locale),
+    awardsMeta: c(doc.awardsSection?.meta),
+    awardsTeaser: c(doc.awardsSection?.teaser),
+    awardsOpenLabel: c(doc.awardsSection?.openLinkLabel),
     showUpcomingEvents: doc.showUpcomingEvents ?? true,
-    eventsHeading: copy(doc.eventsSection?.heading, fb.eventsHeading),
-    eventsLead: copy(doc.eventsSection?.lead, fb.eventsLead),
-    eventsLinkLabel: copy(doc.eventsSection?.linkLabel, fb.eventsLinkLabel),
-    aboutHeading: copy(doc.aboutSection?.heading, fb.aboutHeading),
-    aboutText: copy(doc.aboutSection?.text, fb.aboutText),
-    aboutLinkLabel: copy(doc.aboutSection?.linkLabel, fb.aboutLinkLabel),
+    eventsHeading: c(doc.eventsSection?.heading),
+    eventsLead: c(doc.eventsSection?.lead),
+    eventsLinkLabel: c(doc.eventsSection?.linkLabel),
+    aboutHeading: c(doc.aboutSection?.heading),
+    aboutText: c(doc.aboutSection?.text),
+    aboutLinkLabel: c(doc.aboutSection?.linkLabel),
   }
 
-  const copies = [
-    settings.primaryLabel,
-    settings.secondaryLabel,
-    settings.introText,
-    settings.eventsHeading,
-    settings.eventsLead,
-    settings.eventsLinkLabel,
-    settings.aboutHeading,
-    settings.aboutText,
-    settings.aboutLinkLabel,
-  ]
-  return { ...settings, locales: [hero.locale, ...copies.map((c) => c.locale)] }
+  const lines = [settings.hero, settings.awardsLines].filter((l) => l.lines.length > 0)
+  return {
+    ...settings,
+    locales: [
+      ...lines.map((l) => l.locale),
+      ...localesOf(
+        settings.primaryLabel,
+        settings.secondaryLabel,
+        settings.introText,
+        settings.awardsMeta,
+        settings.awardsTeaser,
+        settings.awardsOpenLabel,
+        settings.eventsHeading,
+        settings.eventsLead,
+        settings.eventsLinkLabel,
+        settings.aboutHeading,
+        settings.aboutText,
+        settings.aboutLinkLabel,
+      ),
+    ],
+  }
 }
 
 /**
  * The date · venue line of the Web Awards section.
  *
  * The ceremony the awards page is about (`getCeremony`) supplies it: its date, and its venue
- * when one is set. With no such edition (production's CMS, for now) it is the dictionary's,
- * the export's own line.
+ * when one is set. With no such edition it is the editor's line from the global, or nothing.
  */
 export function toAwardsMeta(
   ceremony: { ceremonyDate: string; venue: string | null } | null,
   locale: Locale,
-  fallback: string,
-): string {
+  written: Copy | null,
+): Copy | null {
   const date = ceremony ? formatLongDate(ceremony.ceremonyDate, locale) : ''
-  if (!ceremony || !date) return fallback
-  return [date, ceremony.venue?.trim()].filter(Boolean).join(' · ')
+  if (!ceremony || !date) return written
+  return {
+    text: [date, ceremony.venue?.trim()].filter(Boolean).join(' · '),
+    locale,
+    lang: undefined,
+  }
 }

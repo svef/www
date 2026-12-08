@@ -42,6 +42,8 @@ import {
   galleries,
   homePage,
   homePageEn,
+  pageText,
+  pageTextEn,
   membership,
   membershipEn,
   news,
@@ -420,6 +422,32 @@ async function seed(payload: Payload): Promise<void> {
     slug: 'home-page',
   })
 
+  // The page headings and intros. The feedback subjects are not localized as rows, only
+  // their labels are, so the English pass writes onto the Icelandic rows by id.
+  await payload.updateGlobal({
+    context: SEED_CONTEXT,
+    data: pageText as never,
+    locale: 'is',
+    slug: 'page-text',
+  })
+  const pageTextIs = await payload.findGlobal({ slug: 'page-text', locale: 'is', depth: 0 })
+  await payload.updateGlobal({
+    context: SEED_CONTEXT,
+    data: {
+      ...pageTextEn,
+      feedback: {
+        ...pageTextEn.feedback,
+        subjects: (pageTextIs.feedback?.subjects ?? []).map((row, index) => ({
+          id: row.id,
+          subject: row.subject,
+          label: pageTextEn.feedback.subjects[index]?.label ?? row.label,
+        })),
+      },
+    } as never,
+    locale: 'en',
+    slug: 'page-text',
+  })
+
   await payload.updateGlobal({
     context: SEED_CONTEXT,
     data: {
@@ -534,7 +562,7 @@ payload.logger.info('Seeding DEVELOPMENT FIXTURES (not real content) …')
 await seed(payload)
 payload.logger.info('Seeded. Row counts:')
 await reportCounts(payload)
-payload.logger.info('Globals updated: site-settings, home-page, about-page, membership-page, awards-page')
+payload.logger.info('Globals updated: site-settings, home-page, page-text, about-page, membership-page, awards-page')
 
 await payload.destroy()
 process.exit(0)

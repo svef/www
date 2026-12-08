@@ -47,11 +47,11 @@ export async function generateMetadata({
     // The front page's card, at `/og/<locale>/forsida.png`. Not the `opengraph-image` file
     // convention, which would put it under `/landing/<locale>/`, an internal path the proxy
     // redirects away (see `src/app/og/[locale]/[card]/route.tsx`).
-    ...socialMetadata({
+    ...(await socialMetadata({
       locale,
       card: 'forsida',
       path: `/${locale}`,
-    }),
+    })),
   }
 }
 

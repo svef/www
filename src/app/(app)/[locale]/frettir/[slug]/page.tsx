@@ -96,14 +96,14 @@ export async function generateMetadata({
     title: article.title,
     description,
     // The article's cover when it has one; otherwise the news page's card.
-    ...socialMetadata({
+    ...(await socialMetadata({
       locale,
       card: 'frettir',
       title: article.title,
       description,
       path: article.href,
       image: article.cover ?? undefined,
-    }),
+    })),
   }
 }
 

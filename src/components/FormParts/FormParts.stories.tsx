@@ -2,6 +2,7 @@ import { createRef, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { is } from '@/lib/i18n/is'
 import { en } from '@/lib/i18n/en'
+import { pageText } from '@/scripts/seed-data'
 import {
   Chip,
   Chips,
@@ -40,7 +41,7 @@ function Demo({
   const msg = (key: string | undefined) => (key ? copy.errors[key as 'required'] : undefined)
   return (
     <div style={{ width: 'min(760px, 100%)' }}>
-      <FormHead id="demo-title" title={f.heading} intro={f.lead} />
+      <FormHead id="demo-title" title={pageText.feedback.heading} intro={pageText.feedback.lead} />
       {Object.keys(errors).length > 0 && (
         <ErrorSummary
           copy={copy}
@@ -56,7 +57,7 @@ function Demo({
       <FormRoot labelledBy="demo-title" noValidate onSubmit={(e) => e.preventDefault()}>
         <Step num="01" title={f.subject} titleId="demo-subject">
           <Chips role="radiogroup" labelledBy="demo-subject" invalid={!!errors.subject}>
-            {Object.entries(f.subjects).map(([v, label]) => (
+            {pageText.feedback.subjects.map(({ subject: v, label }) => (
               <Chip key={v} id={`demo-${v}`} type="radio" name="subject" value={v} label={label} checked={subject === v} onChange={() => setSubject(v)} />
             ))}
           </Chips>

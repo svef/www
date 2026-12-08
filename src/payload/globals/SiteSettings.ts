@@ -9,8 +9,70 @@ export const SiteSettings: GlobalConfig = {
   // the whole site; see `hooks/paths.ts`.
   hooks: revalidateGlobal('site-settings'),
   fields: [
-    { name: 'tagline', type: 'text', localized: true },
-    { name: 'footerBlurb', type: 'textarea', localized: true },
+    {
+      name: 'meta',
+      type: 'group',
+      label: 'Search and link previews',
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          localized: true,
+          admin: {
+            description:
+              'The site name in search results, browser tabs and link previews. A page adds its own name in front: "Viðburðir | SVEF".',
+          },
+        },
+        {
+          name: 'description',
+          type: 'textarea',
+          localized: true,
+          admin: {
+            description: 'The line under the site name in search results and link previews.',
+          },
+        },
+      ],
+    },
+    {
+      name: 'footerBlurb',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'The paragraph in the footer, beside the logo.' },
+    },
+    {
+      name: 'footer',
+      type: 'group',
+      label: 'Footer headings',
+      fields: [
+        {
+          name: 'contactHeading',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Above the email address.' },
+        },
+        {
+          name: 'programmeHeading',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Above the events, news and photos links.' },
+        },
+        {
+          name: 'aboutHeading',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Above the About, board and bylaws links.' },
+        },
+        {
+          name: 'involvedHeading',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Above the talk proposal, feedback and contact links.' },
+        },
+      ],
+    },
+    // Read by nothing since the redesign. Hidden rather than dropped: `main` still declares
+    // it and shares this database, so the column goes at the cutover (#35).
+    { name: 'tagline', type: 'text', localized: true, admin: { hidden: true } },
     { name: 'contactEmail', type: 'text', defaultValue: 'svef@svef.is' },
     {
       name: 'social',

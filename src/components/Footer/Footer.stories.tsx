@@ -3,16 +3,23 @@ import { Footer } from './Footer'
 import { is } from '@/lib/i18n/is'
 import { en } from '@/lib/i18n/en'
 import { visibleFooterColumns } from '@/lib/nav'
+import { siteSettings, siteSettingsEn } from '@/scripts/seed-data'
+
+const headings = (s: typeof siteSettings | typeof siteSettingsEn) => ({
+  programme: { text: s.footer.programmeHeading },
+  about: { text: s.footer.aboutHeading },
+  involved: { text: s.footer.involvedHeading },
+})
 
 const meta: Meta<typeof Footer> = {
   title: 'Chrome/Footer',
   component: Footer,
   parameters: { layout: 'fullscreen' },
   args: {
-    blurb: is.footer.blurb,
+    blurb: siteSettings.footerBlurb,
     email: 'svef@svef.is',
-    contactHeading: is.footer.contactHeading,
-    columns: visibleFooterColumns('is', is),
+    contactHeading: siteSettings.footer.contactHeading,
+    columns: visibleFooterColumns('is', is, headings(siteSettings)),
     columnsLabel: is.footer.pages,
     socials: [],
   },
@@ -51,9 +58,9 @@ export const SomeSocials: Story = {
 
 export const English: Story = {
   args: {
-    blurb: en.footer.blurb,
-    contactHeading: en.footer.contactHeading,
-    columns: visibleFooterColumns('en', en),
+    blurb: siteSettingsEn.footerBlurb,
+    contactHeading: siteSettingsEn.footer.contactHeading,
+    columns: visibleFooterColumns('en', en, headings(siteSettingsEn)),
     columnsLabel: en.footer.pages,
   },
 }

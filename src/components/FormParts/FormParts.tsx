@@ -34,11 +34,16 @@ export function FormHead({
   id,
   title,
   intro,
+  titleLang,
+  introLang,
   children,
 }: {
   id: string
   title: string
   intro?: string
+  /** `lang` of the title or intro, when it is not the page's (CMS copy that fell back). */
+  titleLang?: string
+  introLang?: string
   /** Anything beside the heading, e.g. the contact page's address and socials. */
   children?: ReactNode
 }) {
@@ -46,8 +51,10 @@ export function FormHead({
     <div className={styles.head}>
       {children ?? (
         <>
-          <h2 id={id}>{title}</h2>
-          {intro && <p>{intro}</p>}
+          <h2 id={id} lang={titleLang}>
+            {title}
+          </h2>
+          {intro && <p lang={introLang}>{intro}</p>}
         </>
       )}
     </div>
@@ -260,6 +267,7 @@ export function Chip({
   name,
   value,
   label,
+  lang,
   checked,
   invalid,
   onChange,
@@ -269,6 +277,8 @@ export function Chip({
   name: string
   value: string
   label: string
+  /** `lang` of the label, when it is not the page's. */
+  lang?: string
   checked: boolean
   invalid?: boolean
   onChange: (checked: boolean) => void
@@ -285,7 +295,7 @@ export function Chip({
         aria-invalid={invalid ? true : undefined}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <label htmlFor={id} className={styles.chipLabel}>
+      <label htmlFor={id} className={styles.chipLabel} lang={lang}>
         <span className={styles.chipText} data-text={label}>
           {label}
         </span>

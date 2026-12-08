@@ -202,7 +202,7 @@ export default async function LandingPage({
       </main>
 
       <Footer
-        blurb={chrome.footerBlurb ?? t.footer.blurb}
+        blurb={chrome.footerBlurb ?? undefined}
         blurbLang={
           chrome.footerBlurb && chrome.footerBlurbLocale !== locale
             ? chrome.footerBlurbLocale
@@ -210,7 +210,8 @@ export default async function LandingPage({
         }
         email={chrome.contactEmail}
         socials={chrome.socials}
-        contactHeading={t.footer.contactHeading}
+        contactHeading={chrome.footerHeadings.contact?.text}
+        contactHeadingLang={chrome.footerHeadings.contact?.lang}
         columnsLabel={t.footer.pages}
         columns={[
           {

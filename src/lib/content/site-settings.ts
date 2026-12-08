@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { getPayload, publicReadArgs } from '@/lib/payload'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n'
 import { pickLocalized, type AllLocales } from '@/lib/localized'
+import { toCopy, type Copy } from './page-text-mapping'
 import type { SiteSetting } from '@/payload-types'
 
 /**
@@ -19,9 +20,24 @@ import type { SiteSetting } from '@/payload-types'
  */
 
 /** The `site-settings` global as a `locale: 'all'` read actually returns it. */
-type SiteSettingsAllLocales = Omit<SiteSetting, 'tagline' | 'footerBlurb'> & {
+type SiteSettingsAllLocales = Omit<SiteSetting, 'tagline' | 'footerBlurb' | 'meta' | 'footer'> & {
   tagline: AllLocales<string>
   footerBlurb: AllLocales<string>
+  meta?: { title?: AllLocales<string>; description?: AllLocales<string> } | null
+  footer?: {
+    contactHeading?: AllLocales<string>
+    programmeHeading?: AllLocales<string>
+    aboutHeading?: AllLocales<string>
+    involvedHeading?: AllLocales<string>
+  } | null
+}
+
+/** The footer's headings, from the global. */
+export interface FooterHeadings {
+  contact: Copy | null
+  programme: Copy | null
+  about: Copy | null
+  involved: Copy | null
 }
 
 export type SocialIcon = 'facebook' | 'instagram' | 'linkedin' | 'messenger'
@@ -46,8 +62,8 @@ export interface SiteChrome {
    * source file no editor can open would mean rewriting the blurb in the admin
    * changed every Icelandic page and silently changed nothing in English.
    *
-   * `null` is the empty-database case only, and the caller substitutes the
-   * dictionary's sentence so a fresh checkout still renders a footer.
+   * `null` when the global has none: the footer then shows no blurb. Nothing in
+   * the code stands in for it.
    */
   footerBlurb: string | null
   /**
@@ -62,6 +78,9 @@ export interface SiteChrome {
   contactEmail: string
   /** Only the networks that have a real URL; see `toSocialLink`. */
   socials: SocialLink[]
+  footerHeadings: FooterHeadings
+  /** The site's name and description for search results and link previews. */
+  meta: { title: Copy | null; description: Copy | null }
 }
 
 const NETWORKS = [
@@ -126,5 +145,15 @@ export const getSiteChrome = cache(async function getSiteChrome(
     socials: NETWORKS.map((network) =>
       toSocialLink(network, settings.social?.[network.field]),
     ).filter((link): link is SocialLink => link !== null),
+    footerHeadings: {
+      contact: toCopy(settings.footer?.contactHeading, locale),
+      programme: toCopy(settings.footer?.programmeHeading, locale),
+      about: toCopy(settings.footer?.aboutHeading, locale),
+      involved: toCopy(settings.footer?.involvedHeading, locale),
+    },
+    meta: {
+      title: toCopy(settings.meta?.title, locale),
+      description: toCopy(settings.meta?.description, locale),
+    },
   }
 })

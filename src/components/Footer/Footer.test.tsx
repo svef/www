@@ -5,6 +5,13 @@ import { Footer } from './Footer'
 import { is } from '@/lib/i18n/is'
 import { visibleFooterColumns } from '@/lib/nav'
 import type { SocialLink } from '@/lib/content/site-settings'
+import { siteSettings } from '@/scripts/seed-data'
+
+const headings = (s: typeof siteSettings) => ({
+  programme: { text: s.footer.programmeHeading },
+  about: { text: s.footer.aboutHeading },
+  involved: { text: s.footer.involvedHeading },
+})
 
 const socials: SocialLink[] = [
   { icon: 'facebook', name: 'Facebook', href: 'https://www.facebook.com/vefidnadurinn' },
@@ -15,10 +22,10 @@ function renderFooter(overrides: Partial<Parameters<typeof Footer>[0]> = {}) {
   return render(
     <MantineProvider forceColorScheme="dark">
       <Footer
-        blurb={is.footer.blurb}
+        blurb={siteSettings.footerBlurb}
         email="svef@svef.is"
-        contactHeading={is.footer.contactHeading}
-        columns={visibleFooterColumns('is', is)}
+        contactHeading={siteSettings.footer.contactHeading}
+        columns={visibleFooterColumns('is', is, headings(siteSettings))}
         columnsLabel={is.footer.pages}
         socials={[]}
         {...overrides}
@@ -75,7 +82,8 @@ describe('Footer', () => {
   it('renders the page columns as a named navigation, headings and all', () => {
     renderFooter()
     const nav = screen.getByRole('navigation', { name: is.footer.pages })
-    for (const heading of [is.footer.programme, is.footer.about, is.footer.involved]) {
+    const { programmeHeading, aboutHeading, involvedHeading } = siteSettings.footer
+    for (const heading of [programmeHeading, aboutHeading, involvedHeading]) {
       expect(within(nav).getByRole('heading', { name: heading })).toBeInTheDocument()
     }
     expect(within(nav).getByRole('link', { name: is.nav.contact })).toHaveAttribute(

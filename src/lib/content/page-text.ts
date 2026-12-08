@@ -1,0 +1,165 @@
+import { cache } from 'react'
+import { getPayload, publicReadArgs } from '@/lib/payload'
+import type { Locale } from '@/lib/i18n'
+import type { AllLocales } from '@/lib/localized'
+import {
+  toCopy,
+  toFeedbackSubjects,
+  toLines,
+  type Copy,
+  type FeedbackSubjectRow,
+} from './page-text-mapping'
+
+export type { Copy, FeedbackSubjectRow } from './page-text-mapping'
+export { fill, fillCopy, localesOf } from './page-text-mapping'
+
+/**
+ * Reading the `page-text` global: the heading and intro of the pages that have no global
+ * of their own, and the running text on some of them.
+ *
+ * Every value is the CMS's or `null`; nothing in the code stands in for an empty field.
+ */
+
+type Text = AllLocales<string>
+
+/** The global as a `locale: 'all'` read returns it (Payload types the single-locale shape). */
+type PageTextAllLocales = {
+  events?: { title?: Text; lead?: Text } | null
+  news?: { title?: Text; lead?: Text } | null
+  photos?: { title?: Text; lead?: Text } | null
+  about?: { title?: Text } | null
+  board?: { title?: Text } | null
+  bylaws?: {
+    title?: Text
+    process?: {
+      heading?: Text
+      repoLead?: Text
+      howTo?: Text
+      howToEnd?: Text
+      meeting?: Text
+      article8?: Text
+    } | null
+  } | null
+  contact?: { title?: Text; lead?: Text; directHeading?: Text } | null
+  submissions?: {
+    title?: Text
+    lead?: Text
+    categoriesLead?: Text
+    needTitle?: Text
+    need?: AllLocales<{ item?: string | null }[]>
+    ctaTitle?: Text
+    ctaOpen?: Text
+    ctaBefore?: Text
+    ctaClosed?: Text
+  } | null
+  feedback?: {
+    title?: Text
+    lead?: Text
+    heading?: Text
+    subjects?: { subject?: string | null; label?: Text }[] | null
+  } | null
+  talk?: { title?: Text; lead?: Text; heading?: Text; intro?: Text } | null
+}
+
+export type PageHeadCopy = { title: Copy | null; lead: Copy | null }
+
+export type PageText = {
+  events: PageHeadCopy
+  news: PageHeadCopy
+  photos: PageHeadCopy
+  about: { title: Copy | null }
+  board: { title: Copy | null }
+  bylaws: {
+    title: Copy | null
+    process: {
+      heading: Copy | null
+      repoLead: Copy | null
+      howTo: Copy | null
+      howToEnd: Copy | null
+      meeting: Copy | null
+      article8: Copy | null
+    }
+  }
+  contact: PageHeadCopy & { directHeading: Copy | null }
+  submissions: PageHeadCopy & {
+    categoriesLead: Copy | null
+    needTitle: Copy | null
+    need: { lines: string[]; locale: Locale; lang: Locale | undefined }
+    ctaTitle: Copy | null
+    ctaOpen: Copy | null
+    ctaBefore: Copy | null
+    ctaClosed: Copy | null
+  }
+  feedback: PageHeadCopy & { heading: Copy | null; subjects: FeedbackSubjectRow[] }
+  talk: PageHeadCopy & { heading: Copy | null; intro: Copy | null }
+}
+
+export function toPageText(doc: PageTextAllLocales | null | undefined, locale: Locale): PageText {
+  const c = (field: Text) => toCopy(field, locale)
+  const head = (g?: { title?: Text; lead?: Text } | null): PageHeadCopy => ({
+    title: c(g?.title),
+    lead: c(g?.lead),
+  })
+  const p = doc?.bylaws?.process
+  const s = doc?.submissions
+  return {
+    events: head(doc?.events),
+    news: head(doc?.news),
+    photos: head(doc?.photos),
+    about: { title: c(doc?.about?.title) },
+    board: { title: c(doc?.board?.title) },
+    bylaws: {
+      title: c(doc?.bylaws?.title),
+      process: {
+        heading: c(p?.heading),
+        repoLead: c(p?.repoLead),
+        howTo: c(p?.howTo),
+        howToEnd: c(p?.howToEnd),
+        meeting: c(p?.meeting),
+        article8: c(p?.article8),
+      },
+    },
+    contact: { ...head(doc?.contact), directHeading: c(doc?.contact?.directHeading) },
+    submissions: {
+      ...head(s),
+      categoriesLead: c(s?.categoriesLead),
+      needTitle: c(s?.needTitle),
+      need: toLines(s?.need, 'item', locale),
+      ctaTitle: c(s?.ctaTitle),
+      ctaOpen: c(s?.ctaOpen),
+      ctaBefore: c(s?.ctaBefore),
+      ctaClosed: c(s?.ctaClosed),
+    },
+    feedback: {
+      ...head(doc?.feedback),
+      heading: c(doc?.feedback?.heading),
+      subjects: toFeedbackSubjects(doc?.feedback?.subjects, locale),
+    },
+    talk: {
+      ...head(doc?.talk),
+      heading: c(doc?.talk?.heading),
+      intro: c(doc?.talk?.intro),
+    },
+  }
+}
+
+/** The `page-text` global for a locale, cached per request. */
+export const getPageText = cache(async function getPageText(locale: Locale): Promise<PageText> {
+  const payload = await getPayload()
+  const doc = (await payload.findGlobal({
+    slug: 'page-text',
+    ...publicReadArgs,
+    depth: 0,
+  })) as unknown as PageTextAllLocales
+  return toPageText(doc, locale)
+})
+
+/** The `PageHead` props for a page's heading and intro. An empty title renders an empty `<h1>`. */
+export function headProps(head: { title: Copy | null; lead?: Copy | null }) {
+  return {
+    title: head.title?.text ?? '',
+    titleLang: head.title?.lang,
+    lede: head.lead?.text,
+    ledeLang: head.lead?.lang,
+  }
+}

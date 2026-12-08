@@ -5,8 +5,8 @@ import { revalidateGlobal } from '@/payload/hooks/revalidate'
  * The home page's copy and switches.
  *
  * Redesign (#129): the page is the export's `forsida` — hero, intro band, events, about.
- * Every piece of copy here is optional: what is left empty shows the export's own copy
- * from the dictionary (`t.home`).
+ * The copy here is the only source of the home page's text: a field left empty shows
+ * nothing on the page, and nothing in the code stands in for it.
  *
  * The fields marked "unused" below are hidden from the admin: the one-sentence headline
  * and the news section (the export's home has no news), and what belonged to the page
@@ -28,7 +28,7 @@ export const HomePage: GlobalConfig = {
       labels: { singular: 'Line', plural: 'Hero lines' },
       admin: {
         description:
-          'The headline, one row per line as it is broken on the page. Each word animates on its own, so keep a line short. Empty: the designed headline.',
+          'The headline, one row per line as it is broken on the page. Each word animates on its own, so keep a line short.',
       },
       fields: [{ name: 'text', type: 'text', required: true }],
     },
@@ -53,6 +53,45 @@ export const HomePage: GlobalConfig = {
           type: 'textarea',
           localized: true,
           admin: { description: 'The statement in the violet band under the hero.' },
+        },
+      ],
+    },
+    {
+      name: 'awardsSection',
+      type: 'group',
+      admin: { description: 'The Web Awards band, under the intro.' },
+      fields: [
+        {
+          name: 'lines',
+          type: 'array',
+          localized: true,
+          labels: { singular: 'Line', plural: 'Heading lines' },
+          admin: { description: 'The heading, one row per line as it is broken on the page.' },
+          fields: [{ name: 'text', type: 'text', required: true }],
+        },
+        {
+          name: 'meta',
+          type: 'text',
+          localized: true,
+          admin: {
+            description:
+              'The date · venue line above the heading, used while no award edition has a ceremony date. Once one does, the site writes the line from the edition.',
+          },
+        },
+        {
+          name: 'teaser',
+          type: 'text',
+          localized: true,
+          admin: { description: 'The line under the heading until submissions open.' },
+        },
+        {
+          name: 'openLinkLabel',
+          type: 'text',
+          localized: true,
+          admin: {
+            description:
+              'The link under the heading while submissions are open (to the submissions page).',
+          },
         },
       ],
     },

@@ -1,0 +1,79 @@
+import { describe, it, expect } from 'vitest'
+import { fill, fillCopy, toCopy, toFeedbackSubjects, toLines } from './page-text-mapping'
+import { toPageText } from './page-text'
+
+describe('toCopy', () => {
+  it('is null when neither language has it: nothing in the code stands in', () => {
+    expect(toCopy(null, 'en')).toBeNull()
+    expect(toCopy({ is: '  ', en: '' }, 'en')).toBeNull()
+  })
+
+  it('marks Icelandic on an English page', () => {
+    expect(toCopy({ is: 'Viðburðir' }, 'en')).toEqual({ text: 'Viðburðir', locale: 'is', lang: 'is' })
+    expect(toCopy({ is: 'Viðburðir', en: 'Events' }, 'en')).toEqual({
+      text: 'Events',
+      locale: 'en',
+      lang: undefined,
+    })
+  })
+})
+
+describe('toLines', () => {
+  it('takes the locale’s rows, else Icelandic’s, else none', () => {
+    const rows = (...t: string[]) => t.map((text) => ({ text }))
+    expect(toLines({ is: rows('a'), en: rows('b') }, 'text', 'en').lines).toEqual(['b'])
+    expect(toLines({ is: rows('a', ' ') }, 'text', 'en')).toEqual({ lines: ['a'], locale: 'is', lang: 'is' })
+    expect(toLines(null, 'text', 'en')).toEqual({ lines: [], locale: 'en', lang: undefined })
+  })
+})
+
+describe('fill', () => {
+  it('fills the placeholders it is given and leaves the rest as written', () => {
+    expect(fill('Opnað {date}. {year} {nope}', { date: '8. desember', year: 2026 })).toBe(
+      'Opnað 8. desember. 2026 {nope}',
+    )
+    expect(fillCopy(null, { date: 'x' })).toBeNull()
+  })
+})
+
+describe('toFeedbackSubjects', () => {
+  it('keeps the editor’s order and drops unknown, repeated and unlabelled rows', () => {
+    const out = toFeedbackSubjects(
+      [
+        { subject: 'other', label: { is: 'Annað' } },
+        { subject: 'nonsense', label: { is: 'X' } },
+        { subject: 'general', label: { is: 'Almennt', en: 'General' } },
+        { subject: 'other', label: { is: 'Annað aftur' } },
+        { subject: 'awards', label: { is: ' ' } },
+      ],
+      'en',
+    )
+    expect(out.map((s) => [s.value, s.label.text])).toEqual([
+      ['other', 'Annað'],
+      ['general', 'General'],
+    ])
+  })
+})
+
+describe('toPageText', () => {
+  it('reads an empty global as all empty', () => {
+    const t = toPageText(null, 'is')
+    expect(t.events).toEqual({ title: null, lead: null })
+    expect(t.submissions.need.lines).toEqual([])
+    expect(t.feedback.subjects).toEqual([])
+  })
+
+  it('reads a group per page', () => {
+    const t = toPageText(
+      {
+        events: { title: { is: 'Viðburðir', en: 'Events' }, lead: { is: 'Fyrirlestrar.' } },
+        submissions: { need: { is: [{ item: 'Tengla.' }] }, ctaBefore: { is: 'Opnað {date}.' } },
+      },
+      'en',
+    )
+    expect(t.events.title?.text).toBe('Events')
+    expect(t.events.lead?.lang).toBe('is')
+    expect(t.submissions.need.lines).toEqual(['Tengla.'])
+    expect(fillCopy(t.submissions.ctaBefore, { date: '8 December' })?.text).toBe('Opnað 8 December.')
+  })
+})

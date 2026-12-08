@@ -6,6 +6,16 @@ import { LOCALES } from '@/lib/i18n'
 import { CARD_KEYS, cardContent, cardPagePath, cardUrl, isCardKey, isHiddenCard } from './cards'
 import { cardMetadata, socialMetadata } from './metadata'
 
+// The site's name and line come from the `site-settings` global; no database here.
+vi.mock('@/lib/content/site-settings', () => ({
+  getSiteChrome: async () => ({
+    meta: {
+      title: { text: 'SVEF — Samtök vefiðnaðarins', locale: 'is', lang: undefined },
+      description: { text: 'Samtök vefiðnaðarins.', locale: 'is', lang: undefined },
+    },
+  }),
+}))
+
 const app = join(process.cwd(), 'src/app')
 /** The page directories directly under a route group's `[locale]`, dynamic ones left out. */
 const pagesIn = (group: string) =>
@@ -79,8 +89,8 @@ describe('the proxy leaves the cards alone', () => {
 })
 
 describe('the metadata', () => {
-  it('points the preview at the card, at its real size', () => {
-    const { openGraph, twitter } = socialMetadata({
+  it('points the preview at the card, at its real size', async () => {
+    const { openGraph, twitter } = await socialMetadata({
       locale: 'en',
       card: 'frettir',
       title: 'News',
@@ -93,8 +103,8 @@ describe('the metadata', () => {
     expect(twitter).toMatchObject({ card: 'summary_large_image' })
   })
 
-  it('uses a picture of the page’s own instead when it has one', () => {
-    const { openGraph } = socialMetadata({
+  it('uses a picture of the page’s own instead when it has one', async () => {
+    const { openGraph } = await socialMetadata({
       locale: 'is',
       card: 'frettir',
       image: { url: '/api/media/file/a.jpg', alt: '', width: 1600, height: 900 },

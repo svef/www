@@ -25,7 +25,7 @@ export function SubmissionCta({ phase, title, message, actions, headingId }: Sub
       <h2 id={headingId} className={styles.title}>
         {title}
       </h2>
-      <p className={styles.message}>{message}</p>
+      {message && <p className={styles.message}>{message}</p>}
       {phase === 'open' && actions && (
         <div className={styles.actions}>
           <ButtonLink href={actions.startHref} size="large">

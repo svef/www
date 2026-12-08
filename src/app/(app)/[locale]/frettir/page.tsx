@@ -10,6 +10,7 @@ import { NewsGrid } from '@/components/NewsGrid/NewsGrid'
 import { NewsCard } from '@/components/NewsCard/NewsCard'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps, localesOf } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('frettir')
 
@@ -43,9 +44,12 @@ export default async function NewsPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const articles = await listNews(locale)
+  const [articles, text] = await Promise.all([listNews(locale), getPageText(locale)])
   const contentLocale = resolveContentLocale(
-    articles.flatMap((a) => [a.contentLocale, a.excerptLocale]),
+    [
+      ...localesOf(text.news.title, text.news.lead),
+      ...articles.flatMap((a) => [a.contentLocale, a.excerptLocale]),
+    ],
     locale,
   )
 
@@ -56,8 +60,7 @@ export default async function NewsPage({
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
       <PageHead
-        title={t.news.title}
-        lede={t.news.lead}
+        {...headProps(text.news)}
         stickers="frettir"
         locale={locale}
       />

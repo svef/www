@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { BoardCard, type Accent } from '@/components/BoardCard/BoardCard'
 import { BoardGrid } from '@/components/BoardCard/BoardGrid'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps, localesOf } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('stjorn')
 
@@ -37,10 +38,15 @@ export default async function BoardPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const [board, about] = await Promise.all([listBoardMembers(locale), getAboutContent(locale)])
+  const [board, about, text] = await Promise.all([
+    listBoardMembers(locale),
+    getAboutContent(locale),
+    getPageText(locale),
+  ])
 
   const contentLocale = resolveContentLocale(
     [
+      ...localesOf(text.board.title),
       ...board.map((member) => member.roleLocale),
       ...(about.boardIntro ? [about.boardIntroLocale] : []),
     ],
@@ -65,7 +71,8 @@ export default async function BoardPage({
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
       <PageHead
-        title={t.about.boardTitle}
+        title={text.board.title?.text ?? ''}
+        titleLang={text.board.title?.lang}
         lede={about.boardIntro ?? undefined}
         ledeLang={about.boardIntro ? langOf(about.boardIntroLocale) : undefined}
         stickers="stjorn"

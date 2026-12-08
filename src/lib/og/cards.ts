@@ -36,7 +36,7 @@ const t = getDictionary
 const title = (pick: (locale: Locale) => string) => (locale: Locale) => [pick(locale)]
 
 export const CARDS: Readonly<Record<CardKey, CardSpec>> = {
-  forsida: { lines: (l) => t(l).home.heroLines, stickers: 'forsida' },
+  forsida: { lines: (l) => t(l).home.cardLines, stickers: 'forsida' },
   vidburdir: { lines: title((l) => t(l).events.title), stickers: 'vidburdir' },
   frettir: { lines: title((l) => t(l).news.title), stickers: 'frettir' },
   'um-svef': { lines: title((l) => t(l).about.title), stickers: 'um-svef' },

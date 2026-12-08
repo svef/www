@@ -91,13 +91,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: event.title,
     description,
-    ...socialMetadata({
+    ...(await socialMetadata({
       locale,
       card: 'vidburdir',
       title: event.title,
       description,
       path: event.href,
-    }),
+    })),
   }
 }
 

@@ -11,6 +11,7 @@ import { SubmissionCategories } from '@/components/SubmissionCategories/Submissi
 import { SubmissionCta } from '@/components/SubmissionCta/SubmissionCta'
 import styles from './submissions.module.scss'
 import { PORTAL } from '@/lib/portal/paths'
+import { fillCopy, getPageText, headProps } from '@/lib/content/page-text'
 
 /**
  * Prerendered and revalidated, not `force-dynamic` (CLAUDE.md, "Rendering").
@@ -43,7 +44,8 @@ export default async function SubmissionsPage({
   const t = getDictionary(locale)
   const s = t.submissions
 
-  const catalog = await getPublicCatalog()
+  const [catalog, text] = await Promise.all([getPublicCatalog(), getPageText(locale)])
+  const p = text.submissions
   if (!catalog) throw new Error('The awards database has no edition to show.')
   const { edition, choices } = catalog
 
@@ -69,16 +71,18 @@ export default async function SubmissionsPage({
     signInHref: `${localePath('/innskraning', locale)}?next=${next}`,
   }
 
+  // The editor's text, with {date} filled in from the awards database.
   const message =
     phase === 'before'
-      ? s.ctaBefore(date(edition.intakeOpensAt))
+      ? fillCopy(p.ctaBefore, { date: date(edition.intakeOpensAt) })
       : phase === 'closed'
-        ? s.ctaClosed(date(lastDayBefore(edition.intakeClosesBefore)))
-        : s.ctaOpen
+        ? fillCopy(p.ctaClosed, { date: date(lastDayBefore(edition.intakeClosesBefore)) })
+        : p.ctaOpen
+  const categoriesLead = fillCopy(p.categoriesLead, { percent: edition.earlyBirdDiscountPercent })
 
   return (
     <>
-      <PageHead title={s.title} lede={s.lead(edition.year)} locale={locale} />
+      <PageHead {...headProps({ title: p.title, lead: fillCopy(p.lead, { year: edition.year }) })} locale={locale} />
 
       <PageSection aria-labelledby="submissions-dates">
         <SectionHead id="submissions-dates" title={s.datesTitle} />
@@ -96,7 +100,11 @@ export default async function SubmissionsPage({
 
       <PageSection aria-labelledby="submissions-categories">
         <SectionHead id="submissions-categories" title={s.categoriesTitle} />
-        <p className={styles.lead}>{s.categoriesLead(edition.earlyBirdDiscountPercent)}</p>
+        {categoriesLead && (
+          <p className={styles.lead} lang={categoriesLead.lang}>
+            {categoriesLead.text}
+          </p>
+        )}
         <SubmissionCategories
           choices={choices}
           locale={locale}
@@ -111,21 +119,23 @@ export default async function SubmissionsPage({
         />
       </PageSection>
 
-      <PageSection aria-labelledby="submissions-need">
-        <SectionHead id="submissions-need" title={s.needTitle} />
-        <ul className={styles.need}>
-          {s.need.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </PageSection>
+      {p.need.lines.length > 0 && (
+        <PageSection aria-labelledby="submissions-need">
+          <SectionHead id="submissions-need" title={p.needTitle?.text ?? ''} />
+          <ul className={styles.need} lang={p.need.lang}>
+            {p.need.lines.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </PageSection>
+      )}
 
       <PageSection aria-labelledby="submissions-start" last>
         <SubmissionCta
           headingId="submissions-start"
           phase={phase}
-          title={s.ctaTitle}
-          message={message}
+          title={p.ctaTitle?.text ?? ''}
+          message={message?.text ?? ''}
           actions={actions}
         />
       </PageSection>

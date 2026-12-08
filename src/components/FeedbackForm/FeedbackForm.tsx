@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { submitFeedback } from '@/lib/forms/actions'
 import { EMPTY_STATE } from '@/lib/forms/state'
-import { FEEDBACK_SUBJECTS } from '@/lib/forms/options'
 import type { Locale } from '@/lib/i18n'
+import type { Copy, FeedbackSubjectRow } from '@/lib/content/page-text-mapping'
 import { useAutoGrow } from '@/lib/use-auto-grow'
 import {
   Chip,
@@ -29,15 +29,31 @@ import {
   type FormsCopy,
 } from '@/components/FormParts/FormParts'
 
-export function FeedbackForm({ locale, copy }: { locale: Locale; copy: FormsCopy }) {
+export function FeedbackForm({
+  locale,
+  copy,
+  heading,
+  subjects,
+}: {
+  locale: Locale
+  copy: FormsCopy
+  /** The heading beside the form, from the `page-text` global. */
+  heading: Copy | null
+  /**
+   * The subjects to offer, in order, from the `page-text` global. Each value is one the
+   * `feedback` collection accepts, which is also what the server action checks.
+   */
+  subjects: FeedbackSubjectRow[]
+}) {
   const t = copy.feedback
   const [state, formAction, pending] = useActionState(submitFeedback, EMPTY_STATE)
 
   // Controlled, because React resets a form after its action finishes and we do
   // not want a failed submit to wipe what somebody just wrote.
-  // "General" is pre-selected, as in the export: most feedback is general, and a chosen
-  // chip means the "required" error for the subject can no longer be reached from here.
-  const [subject, setSubject] = useState<string>('general')
+  // The first subject is pre-selected, as in the export (where it is "general"): most
+  // feedback is general, and a chosen chip means the "required" error for the subject can
+  // no longer be reached from here.
+  const [subject, setSubject] = useState<string>(subjects[0]?.value ?? '')
   const [subjectOther, setSubjectOther] = useState('')
   const [message, setMessage] = useState('')
   const [name, setName] = useState('')
@@ -64,7 +80,12 @@ export function FeedbackForm({ locale, copy }: { locale: Locale; copy: FormsCopy
 
   return (
     <>
-      <FormHead id="fb-heading" title={t.heading} intro={t.contactHint} />
+      <FormHead
+        id="fb-heading"
+        title={heading?.text ?? ''}
+        titleLang={heading?.lang}
+        intro={t.contactHint}
+      />
       <FormRoot labelledBy="fb-heading" action={formAction} noValidate>
         <input type="hidden" name="locale" value={locale} />
         <Honeypot />
@@ -75,7 +96,7 @@ export function FeedbackForm({ locale, copy }: { locale: Locale; copy: FormsCopy
             errors={errors}
             summaryRef={summaryRef}
             labels={[
-              ['subject', `fb-choice-${FEEDBACK_SUBJECTS[0]}`, t.subject],
+              ['subject', `fb-choice-${subjects[0]?.value ?? ''}`, t.subject],
               ['subjectOther', 'fb-subject-other', t.subjectOther],
               ['message', 'fb-message', t.message],
               ['name', 'fb-name', t.name],
@@ -91,14 +112,15 @@ export function FeedbackForm({ locale, copy }: { locale: Locale; copy: FormsCopy
             describedBy={err('subject') ? 'fb-subject-error' : undefined}
             invalid={Boolean(err('subject'))}
           >
-            {FEEDBACK_SUBJECTS.map((value) => (
+            {subjects.map(({ value, label }) => (
               <Chip
                 key={value}
                 id={`fb-choice-${value}`}
                 type="radio"
                 name="subject"
                 value={value}
-                label={t.subjects[value]}
+                label={label.text}
+                lang={label.lang}
                 checked={subject === value}
                 invalid={Boolean(err('subject'))}
                 onChange={(on) => on && setSubject(value)}

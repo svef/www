@@ -1,11 +1,11 @@
 import { cache } from 'react'
 import { getPayload, publicReadArgs } from '@/lib/payload'
-import { getDictionary, type Locale } from '@/lib/i18n'
+import type { Locale } from '@/lib/i18n'
 import { getCeremony } from './awards'
 import {
   toAwardsMeta,
   toHomeSettings,
-  type HomeFallbacks,
+  type Copy,
   type HomePageAllLocales,
   type HomeSettings,
 } from './home-mapping'
@@ -18,17 +18,16 @@ import {
  * turns off costs no query at all.
  */
 
-export type { Copy, HomeFallbacks, HomeSettings } from './home-mapping'
+export type { Copy, HomeSettings, Lines } from './home-mapping'
 
 /** How many posters the events zig-zag draws, at most (the export's grid holds four). */
 export const HOME_EVENT_COUNT = 4
 
 /**
- * The copy on the home page, resolved for a locale.
+ * The copy on the home page, resolved for a locale. The global is the only source: what
+ * an editor has not written is `null`.
  *
- * What an editor has not written falls back to the interface dictionary (`t.home`).
- * Cached per request so the page body and a future `generateMetadata` can each ask without
- * a second round trip. `depth: 0`: nothing on the global is a relationship that the page
+ * Cached per request. `depth: 0`: nothing on the global is a relationship that the page
  * still reads.
  */
 export const getHomeSettings = cache(async function getHomeSettings(
@@ -40,27 +39,16 @@ export const getHomeSettings = cache(async function getHomeSettings(
     ...publicReadArgs,
     depth: 0,
   })) as unknown as HomePageAllLocales
-  const c = getDictionary(locale).home
-  const fallbacks: HomeFallbacks = {
-    heroLines: c.heroLines,
-    primaryLabel: c.joinCta,
-    secondaryLabel: c.eventsCta,
-    intro: c.intro,
-    eventsHeading: c.eventsTitle,
-    eventsLead: c.eventsLead,
-    eventsLinkLabel: c.allEvents,
-    aboutHeading: c.aboutTitle,
-    aboutText: c.aboutText,
-    aboutLinkLabel: c.moreAbout,
-  }
-  return toHomeSettings(doc, locale, fallbacks)
+  return toHomeSettings(doc, locale)
 })
 
 /**
  * The date · venue line of the Web Awards section: the ceremony the awards page announces
- * when the CMS has one, else the export's own line.
+ * when the CMS has one, else the line written in the global.
  */
-export const getAwardsMeta = cache(async function getAwardsMeta(locale: Locale): Promise<string> {
-  const ceremony = await getCeremony(locale)
-  return toAwardsMeta(ceremony, locale, getDictionary(locale).home.awardsMeta)
+export const getAwardsMeta = cache(async function getAwardsMeta(
+  locale: Locale,
+): Promise<Copy | null> {
+  const [ceremony, settings] = await Promise.all([getCeremony(locale), getHomeSettings(locale)])
+  return toAwardsMeta(ceremony, locale, settings.awardsMeta)
 })

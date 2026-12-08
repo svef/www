@@ -35,15 +35,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const meta = getDictionary(locale).meta
+  const { meta } = await getSiteChrome(locale)
   return {
-    title: { default: meta.title, template: '%s | SVEF' },
-    description: meta.description,
+    // The site's name and line are the `site-settings` global's. A page's own name goes
+    // in front of "SVEF" in the tab (the template), as in its link preview.
+    // "SVEF" alone is the name with nothing written: the brand, not copy standing in.
+    title: { default: meta.title?.text ?? 'SVEF', template: '%s | SVEF' },
+    ...(meta.description && { description: meta.description.text }),
     metadataBase: new URL(getSiteUrl()),
     // The front page's card, as the fallback for a page that does not name its own. Every
     // page in this layout does (`cardMetadata`, `socialMetadata`); the signed-in portal and
     // the admin have root layouts of their own and get no card at all.
-    ...socialMetadata({ locale, card: 'forsida' }),
+    ...(await socialMetadata({ locale, card: 'forsida' })),
   }
 }
 
@@ -110,22 +113,22 @@ export default async function LocaleLayout({
           */}
           <main id="main">{children}</main>
           {/*
-            The dictionary's sentence is the empty-database fallback only: both
-            languages are seeded into the global, and an untranslated blurb
-            falls back to Icelandic and is marked with `lang` like any other
-            fallback copy. See the note on `SiteChrome.footerBlurb`.
+            The blurb and the headings are the `site-settings` global's. An
+            untranslated one falls back to Icelandic and is marked with `lang`
+            like any other fallback copy.
           */}
           <Footer
             locale={locale}
             trophyLabel={t.footer.trophy}
-            blurb={chrome.footerBlurb ?? t.footer.blurb}
+            blurb={chrome.footerBlurb ?? undefined}
             blurbLang={
               chrome.footerBlurb && chrome.footerBlurbLocale !== locale
                 ? chrome.footerBlurbLocale
                 : undefined
             }
             email={chrome.contactEmail}
-            contactHeading={t.footer.contactHeading}
+            contactHeading={chrome.footerHeadings.contact?.text}
+            contactHeadingLang={chrome.footerHeadings.contact?.lang}
             columnsLabel={t.footer.pages}
             // While the rest of the site is hidden only the two forms are
             // reachable, so they are all the footer links to.
@@ -133,14 +136,15 @@ export default async function LocaleLayout({
               LANDING_ONLY
                 ? [
                     {
-                      heading: t.footer.involved,
+                      heading: chrome.footerHeadings.involved?.text ?? '',
+                      headingLang: chrome.footerHeadings.involved?.lang,
                       links: [
                         { href: localePath('/erindi', locale), label: t.forms.talk.title },
                         { href: localePath('/abendingar', locale), label: t.forms.feedback.title },
                       ],
                     },
                   ]
-                : visibleFooterColumns(locale, t)
+                : visibleFooterColumns(locale, t, chrome.footerHeadings)
             }
             socials={chrome.socials}
           />

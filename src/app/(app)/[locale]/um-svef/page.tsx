@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { BrandKit } from '@/components/BrandKit/BrandKit'
 import styles from './about.module.scss'
 import { cardMetadata } from '@/lib/og/metadata'
+import { getPageText, headProps, localesOf } from '@/lib/content/page-text'
 
 export const generateMetadata = cardMetadata('um-svef')
 
@@ -45,7 +46,7 @@ export default async function AboutPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const about = await getAboutContent(locale)
+  const [about, text] = await Promise.all([getAboutContent(locale), getPageText(locale)])
 
   /**
    * The page-level note covers the story only — the one bilingual piece of
@@ -55,7 +56,10 @@ export default async function AboutPage({
    * translation is coming when none ever is. It carries its own "Icelandic
    * only" marker instead.
    */
-  const contentLocale = resolveContentLocale([about.storyLocale], locale)
+  const contentLocale = resolveContentLocale(
+    [...localesOf(text.about.title), about.storyLocale],
+    locale,
+  )
 
   const storyLang = about.storyLocale === locale ? undefined : about.storyLocale
 
@@ -92,26 +96,24 @@ export default async function AboutPage({
   return (
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
-      <PageHead title={t.about.title} stickers="um-svef" locale={locale} />
+      <PageHead {...headProps(text.about)} stickers="um-svef" locale={locale} />
 
       <PageSection>
         <RichText data={about.story} className={styles.story} lang={storyLang} />
       </PageSection>
 
-      {/* The CMS figures, or the export's own when nobody has entered any. */}
-      <PageSection>
-        <StatsRow
-          items={
-            about.stats.length > 0
-              ? about.stats.map((stat) => ({
-                  value: stat.value,
-                  label: stat.label,
-                  labelLang: stat.labelLocale === locale ? undefined : stat.labelLocale,
-                }))
-              : t.about.stats
-          }
-        />
-      </PageSection>
+      {/* The figures row is the CMS's; with none entered it is left out. */}
+      {about.stats.length > 0 && (
+        <PageSection>
+          <StatsRow
+            items={about.stats.map((stat) => ({
+              value: stat.value,
+              label: stat.label,
+              labelLang: stat.labelLocale === locale ? undefined : stat.labelLocale,
+            }))}
+          />
+        </PageSection>
+      )}
 
       <PageSection aria-labelledby="h-press">
         <SectionHead id="h-press" title={t.about.pressTitle}>

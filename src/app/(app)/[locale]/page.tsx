@@ -39,7 +39,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  return socialMetadata({ locale, card: 'forsida', path: `/${locale}` })
+  return await socialMetadata({ locale, card: 'forsida', path: `/${locale}` })
 }
 
 /**
@@ -47,8 +47,8 @@ export async function generateMetadata({
  * zig-zag, and the about block. The Web Awards section has no button: the export's goes to the
  * awards page, which is on hold (#128), so there is nothing to link to.
  *
- * Every piece of copy comes from the `home-page` global and falls back to the export's own
- * (the dictionary), so the page is whole with nothing written.
+ * Every piece of copy comes from the `home-page` global, and only from there: a field left
+ * empty is left out of the page.
  */
 export default async function HomePage({
   params,
@@ -74,6 +74,8 @@ export default async function HomePage({
   const eventsHeading = showingPast
     ? { text: t.home.pastEventsTitle, lang: undefined }
     : settings.eventsHeading
+  // Awards band: the open link and the teaser are each the editor's; either may be empty.
+  const awardsCta = intake === 'open' ? settings.awardsOpenLabel : settings.awardsTeaser
 
   const langOf = (of: string) => (of === locale ? undefined : of)
 
@@ -93,7 +95,7 @@ export default async function HomePage({
     { label: settings.secondaryLabel, href: localePath('/vidburdir', locale) },
   ]
     .filter((action) => !isHiddenPath(action.href))
-    .map(({ label, href }) => ({ label: label.text, lang: label.lang, href }))
+    .flatMap(({ label, href }) => (label ? [{ label: label.text, lang: label.lang, href }] : []))
 
   // The note is the first thing inside `<main>`, so the skip link lands on it rather
   // than past it. It renders nothing when the content is already in the locale asked for.
@@ -103,18 +105,26 @@ export default async function HomePage({
 
       <HomeOpening
         locale={locale}
-        lines={settings.heroLines}
-        titleLang={langOf(settings.heroLocale)}
+        lines={settings.hero.lines}
+        titleLang={settings.hero.lang}
         actions={actions}
-        intro={{ text: settings.introText.text, lang: settings.introText.lang }}
+        intro={settings.introText}
       />
 
       <PageSection aria-labelledby="home-awards" className={styles.awards}>
         <HomeAwardsPhotos />
         <div className={styles.awardsText}>
-          <p className={styles.awardsMeta}>{awardsMeta}</p>
-          <h2 id="home-awards" className={`h2 ${styles.awardsTitle}`}>
-            {t.home.awardsLines.map((line, i) => (
+          {awardsMeta && (
+            <p className={styles.awardsMeta} lang={awardsMeta.lang}>
+              {awardsMeta.text}
+            </p>
+          )}
+          <h2
+            id="home-awards"
+            className={`h2 ${styles.awardsTitle}`}
+            lang={settings.awardsLines.lang}
+          >
+            {settings.awardsLines.lines.map((line, i) => (
               <Fragment key={i}>
                 {i > 0 && ' '}
                 <span className={styles.awardsLine}>{line}</span>
@@ -125,13 +135,20 @@ export default async function HomePage({
               opening moment (the awards database, not a constant here) it is a link to
               the submissions page. Home revalidates every five minutes, so the link
               appears within that window of the moment. */}
-          {intake === 'open' ? (
-            <Link href={localePath('/innsendingar', locale)} className={styles.awardsLink}>
-              {t.home.awardsOpenCta}
-            </Link>
-          ) : (
-            <p className={styles.awardsTeaser}>{t.home.awardsTeaser}</p>
-          )}
+          {awardsCta &&
+            (intake === 'open' ? (
+              <Link
+                href={localePath('/innsendingar', locale)}
+                className={styles.awardsLink}
+                lang={awardsCta.lang}
+              >
+                {awardsCta.text}
+              </Link>
+            ) : (
+              <p className={styles.awardsTeaser} lang={awardsCta.lang}>
+                {awardsCta.text}
+              </p>
+            ))}
         </div>
       </PageSection>
 
@@ -141,8 +158,8 @@ export default async function HomePage({
           <div className={styles.eventsHead}>
             {/* Each word on its own line, as the export sets it. The spaces stay in the
                 text so the heading reads as one phrase. */}
-            <h2 id="home-events" className={`h2 ${styles.eventsTitle}`} lang={eventsHeading.lang}>
-              {eventsHeading.text.split(/\s+/).map((word, i) => (
+            <h2 id="home-events" className={`h2 ${styles.eventsTitle}`} lang={eventsHeading?.lang}>
+              {(eventsHeading?.text ?? '').split(/\s+/).filter(Boolean).map((word, i) => (
                 <Fragment key={i}>
                   {i > 0 && ' '}
                   <span className={styles.eventsWord}>{word}</span>
@@ -150,15 +167,19 @@ export default async function HomePage({
               ))}
             </h2>
             <div className={styles.eventsAside}>
-              <p className={styles.lead} lang={settings.eventsLead.lang}>
-                {settings.eventsLead.text}
-              </p>
-              <ButtonLink
-                href={localePath('/vidburdir', locale)}
-                lang={settings.eventsLinkLabel.lang}
-              >
-                {settings.eventsLinkLabel.text}
-              </ButtonLink>
+              {settings.eventsLead && (
+                <p className={styles.lead} lang={settings.eventsLead.lang}>
+                  {settings.eventsLead.text}
+                </p>
+              )}
+              {settings.eventsLinkLabel && (
+                <ButtonLink
+                  href={localePath('/vidburdir', locale)}
+                  lang={settings.eventsLinkLabel.lang}
+                >
+                  {settings.eventsLinkLabel.text}
+                </ButtonLink>
+              )}
             </div>
           </div>
 
@@ -186,19 +207,23 @@ export default async function HomePage({
 
       <PageSection aria-labelledby="home-about" className={styles.about}>
         <div className={styles.aboutText}>
-          <h2 id="home-about" className={`h2 ${styles.aboutTitle}`} lang={settings.aboutHeading.lang}>
-            {settings.aboutHeading.text}
+          <h2 id="home-about" className={`h2 ${styles.aboutTitle}`} lang={settings.aboutHeading?.lang}>
+            {settings.aboutHeading?.text}
           </h2>
-          <p className={styles.aboutBody} lang={settings.aboutText.lang}>
-            {settings.aboutText.text}
-          </p>
-          <ButtonLink
-            href={localePath('/um-svef', locale)}
-            lang={settings.aboutLinkLabel.lang}
-            className={styles.aboutButton}
-          >
-            {settings.aboutLinkLabel.text}
-          </ButtonLink>
+          {settings.aboutText && (
+            <p className={styles.aboutBody} lang={settings.aboutText.lang}>
+              {settings.aboutText.text}
+            </p>
+          )}
+          {settings.aboutLinkLabel && (
+            <ButtonLink
+              href={localePath('/um-svef', locale)}
+              lang={settings.aboutLinkLabel.lang}
+              className={styles.aboutButton}
+            >
+              {settings.aboutLinkLabel.text}
+            </ButtonLink>
+          )}
         </div>
       </PageSection>
     </>
