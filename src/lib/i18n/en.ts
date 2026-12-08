@@ -176,6 +176,8 @@ export const en = {
   about: {
     title: 'About SVEF',
     boardTitle: 'The board',
+    boardLead:
+      'The people on the SVEF board this year bring a broad mix of backgrounds and expertise. What they share is a passion for the web.',
     boardCompanyPrefix: 'at',
     boardEmpty: {
       title: 'No board members listed yet',

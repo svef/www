@@ -61,7 +61,12 @@ export default async function BoardPage({
   return (
     <>
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
-      <PageHead title={t.about.boardTitle} stickers="stjorn" locale={locale} />
+      <PageHead
+        title={t.about.boardTitle}
+        lede={t.about.boardLead}
+        stickers="stjorn"
+        locale={locale}
+      />
 
       <PageSection last>
         {board.length === 0 ? (
