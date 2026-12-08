@@ -12,6 +12,7 @@ import { SubmissionCta } from '@/components/SubmissionCta/SubmissionCta'
 import styles from './submissions.module.scss'
 import { PORTAL } from '@/lib/portal/paths'
 import { fillCopy, getPageText, headProps } from '@/lib/content/page-text'
+import { ButtonLink } from '@/components/ButtonLink/ButtonLink'
 
 /**
  * Prerendered and revalidated, not `force-dynamic` (CLAUDE.md, "Rendering").
@@ -127,6 +128,24 @@ export default async function SubmissionsPage({
               <li key={i}>{item}</li>
             ))}
           </ul>
+        </PageSection>
+      )}
+
+      {p.juryTitle && (
+        <PageSection aria-labelledby="submissions-jury">
+          <SectionHead
+            id="submissions-jury"
+            title={p.juryTitle.text}
+            titleLang={p.juryTitle.lang}
+          />
+          {p.juryText && (
+            <p className={styles.lead} lang={p.juryText.lang}>
+              {p.juryText.text}
+            </p>
+          )}
+          <ButtonLink href={localePath('/domnefnd', locale)}>
+            {s.juryLink}
+          </ButtonLink>
         </PageSection>
       )}
 

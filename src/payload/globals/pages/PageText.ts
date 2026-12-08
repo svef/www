@@ -168,6 +168,21 @@ export const PageText: GlobalConfig = {
             'The text in that box after submissions close. {date} is replaced with the last day.',
         },
       },
+      {
+        name: 'juryTitle',
+        type: 'text',
+        localized: true,
+        admin: {
+          description:
+            'The heading of the box that points to the jury nomination form. Leave it empty to hide the box.',
+        },
+      },
+      {
+        name: 'juryText',
+        type: 'textarea',
+        localized: true,
+        admin: { description: 'The paragraph in that box, above the link to the form.' },
+      },
     ]),
     pageGroup('feedback', 'Feedback form (/abendingar)', [
       title('the feedback page'),
@@ -200,6 +215,22 @@ export const PageText: GlobalConfig = {
     pageGroup('talk', 'Talk proposals (/erindi)', [
       title('the talk proposal page'),
       lead('the talk proposal page'),
+      {
+        name: 'heading',
+        type: 'text',
+        localized: true,
+        admin: { description: 'The heading beside the form.' },
+      },
+      {
+        name: 'intro',
+        type: 'textarea',
+        localized: true,
+        admin: { description: 'The paragraph under that heading.' },
+      },
+    ]),
+    pageGroup('jury', 'Jury nominations (/domnefnd)', [
+      title('the jury nomination page'),
+      lead('the jury nomination page'),
       {
         name: 'heading',
         type: 'text',

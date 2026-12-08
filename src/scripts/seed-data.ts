@@ -778,6 +778,9 @@ export const pageText = {
       'Þú býrð til aðgang eða skráir þig inn og byrjar svo á innsendingunni. Drög vistast sjálfkrafa.',
     ctaBefore: 'Opnað verður fyrir innsendingar {date}.',
     ctaClosed: 'Innsendingum lauk {date}.',
+    juryTitle: 'Dómnefndin',
+    juryText:
+      'Í dómnefnd Íslensku vefverðlaunanna situr fólk úr vefbransanum. Þekkirðu einhvern sem á heima þar, eða viltu taka þátt sjálf/ur?',
   },
   feedback: {
     title: 'Ábendingar',
@@ -795,6 +798,14 @@ export const pageText = {
     heading: 'Segðu okkur frá erindinu',
     intro:
       'Við förum yfir allar tillögur og höfum samband ef erindið passar inn í dagskrána.',
+  },
+  jury: {
+    title: 'Tilnefning í dómnefnd',
+    lead:
+      'Í dómnefnd Íslensku vefverðlaunanna situr fólk úr vefbransanum. Þekkirðu einhvern sem á heima þar, eða viltu taka þátt sjálf/ur? Sendu okkur tilnefningu.',
+    heading: 'Tilnefna í dómnefnd',
+    intro:
+      'Við förum yfir allar tilnefningar og höfum samband við þau sem verða fyrir valinu.',
   },
 }
 
@@ -847,6 +858,9 @@ export const pageTextEn = {
       'You create an account or sign in, then start on your submission. Drafts save automatically.',
     ctaBefore: 'Submissions open on {date}.',
     ctaClosed: 'Submissions closed on {date}.',
+    juryTitle: 'The jury',
+    juryText:
+      'The Icelandic Web Awards jury is made up of people from the web industry. Know someone who belongs on it, or want to take part yourself?',
   },
   feedback: {
     title: 'Feedback',
@@ -863,6 +877,14 @@ export const pageTextEn = {
     lead: 'Would you like to speak at an SVEF event? Tell us about it and we will be in touch.',
     heading: 'Tell us about the talk',
     intro: 'We read every proposal and will be in touch if the talk fits the programme.',
+  },
+  jury: {
+    title: 'Nominate a juror',
+    lead:
+      'The Icelandic Web Awards jury is made up of people from the web industry. Know someone who belongs on it, or want to take part yourself? Send us a nomination.',
+    heading: 'Nominate someone for the jury',
+    intro:
+      'We go through every nomination and get in touch with the people we choose.',
   },
 }
 

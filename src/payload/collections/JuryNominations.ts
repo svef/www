@@ -24,7 +24,9 @@ export const JuryNominations: CollectionConfig = {
   labels: { singular: 'Jury nomination', plural: 'Jury nominations' },
   access: {
     create: () => false,
-    read: () => false,
+    // Signed-in CMS users only (the `users` collection): the admin lists these rows, and
+    // `() => false` would hide them from it too. The public API stays closed.
+    read: ({ req }) => Boolean(req.user),
     update: () => false,
     delete: () => false,
   },

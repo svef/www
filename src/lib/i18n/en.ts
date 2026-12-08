@@ -65,9 +65,6 @@ export const en = {
       },
       jury: {
         title: 'Nominate a juror',
-        lead: 'The Icelandic Web Awards jury is made up of people from the web industry. Know someone who belongs on it, or want to take part yourself? Send us a nomination.',
-        heading: 'Nominate someone for the jury',
-        intro: 'We go through every nomination and get in touch with the people we choose.',
         kindLegend: 'Who are you nominating?',
         kinds: { self: 'Myself', other: 'Someone else' },
         nomineeStep: { self: 'About you', other: 'About them' },
@@ -234,6 +231,8 @@ export const en = {
     start: 'Start a submission',
     hasAccount: 'Already have an account?',
     signIn: 'Sign in',
+    // The link in the jury box at the foot of the page; its heading and text are in the CMS.
+    juryLink: 'Nominate a juror',
   },
   awards: {
     title: 'The Icelandic Web Awards',

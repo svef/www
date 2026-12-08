@@ -5,10 +5,10 @@ import type { CollectionConfig } from 'payload'
  *
  * Both collections are **append-only from the public side**: the forms create
  * rows through the Local API and nothing reads them back out to a page. Read
- * access is therefore `false`, not `() => true` like the content collections —
- * these hold other people's names, addresses and words, and the Payload REST
- * API would otherwise serve the lot at `/api/feedback` to anyone who asked.
- * The admin is unaffected; it authenticates before it reads.
+ * access is therefore limited to signed-in CMS users, not `() => true` like the
+ * content collections — these hold other people's names, addresses and words,
+ * and the Payload REST API would otherwise serve the lot at `/api/feedback` to
+ * anyone who asked.
  *
  * Nothing here is localized. A submission is written once, in whatever language
  * its author chose, and is never translated — `locale` records which page it
@@ -30,7 +30,9 @@ export const Feedback: CollectionConfig = {
     // Submissions arrive through a server action using the Local API, which
     // bypasses access control. Public reads stay closed.
     create: () => false,
-    read: () => false,
+    // Signed-in CMS users only (the `users` collection): the admin lists these rows, and
+    // `() => false` would hide them from it too. The public API stays closed.
+    read: ({ req }) => Boolean(req.user),
     update: () => false,
     delete: () => false,
   },
@@ -88,7 +90,9 @@ export const TalkProposals: CollectionConfig = {
   slug: 'talk-proposals',
   access: {
     create: () => false,
-    read: () => false,
+    // Signed-in CMS users only (the `users` collection): the admin lists these rows, and
+    // `() => false` would hide them from it too. The public API stays closed.
+    read: ({ req }) => Boolean(req.user),
     update: () => false,
     delete: () => false,
   },

@@ -51,6 +51,8 @@ type PageTextAllLocales = {
     ctaOpen?: Text
     ctaBefore?: Text
     ctaClosed?: Text
+    juryTitle?: Text
+    juryText?: Text
   } | null
   feedback?: {
     title?: Text
@@ -59,6 +61,7 @@ type PageTextAllLocales = {
     subjects?: { subject?: string | null; label?: Text }[] | null
   } | null
   talk?: { title?: Text; lead?: Text; heading?: Text; intro?: Text } | null
+  jury?: { title?: Text; lead?: Text; heading?: Text; intro?: Text } | null
 }
 
 export type PageHeadCopy = { title: Copy | null; lead: Copy | null }
@@ -89,9 +92,12 @@ export type PageText = {
     ctaOpen: Copy | null
     ctaBefore: Copy | null
     ctaClosed: Copy | null
+    juryTitle: Copy | null
+    juryText: Copy | null
   }
   feedback: PageHeadCopy & { heading: Copy | null; subjects: FeedbackSubjectRow[] }
   talk: PageHeadCopy & { heading: Copy | null; intro: Copy | null }
+  jury: PageHeadCopy & { heading: Copy | null; intro: Copy | null }
 }
 
 export function toPageText(doc: PageTextAllLocales | null | undefined, locale: Locale): PageText {
@@ -129,6 +135,8 @@ export function toPageText(doc: PageTextAllLocales | null | undefined, locale: L
       ctaOpen: c(s?.ctaOpen),
       ctaBefore: c(s?.ctaBefore),
       ctaClosed: c(s?.ctaClosed),
+      juryTitle: c(s?.juryTitle),
+      juryText: c(s?.juryText),
     },
     feedback: {
       ...head(doc?.feedback),
@@ -139,6 +147,11 @@ export function toPageText(doc: PageTextAllLocales | null | undefined, locale: L
       ...head(doc?.talk),
       heading: c(doc?.talk?.heading),
       intro: c(doc?.talk?.intro),
+    },
+    jury: {
+      ...head(doc?.jury),
+      heading: c(doc?.jury?.heading),
+      intro: c(doc?.jury?.intro),
     },
   }
 }

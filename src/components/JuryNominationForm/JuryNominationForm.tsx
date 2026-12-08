@@ -5,6 +5,7 @@ import { submitJuryNomination } from '@/lib/forms/jury-action'
 import { EMPTY_STATE } from '@/lib/forms/state'
 import { JURY_EXPERTISE, JURY_NOMINATION_KINDS, type JuryNominationKind } from '@/lib/forms/jury-options'
 import type { Locale } from '@/lib/i18n'
+import type { Copy } from '@/lib/content/page-text-mapping'
 import { useAutoGrow } from '@/lib/use-auto-grow'
 import {
   Chip,
@@ -36,7 +37,18 @@ import {
  * asks who you are. Nothing is shown until the choice is made, so nobody fills in a step
  * that then changes meaning under them.
  */
-export function JuryNominationForm({ locale, copy }: { locale: Locale; copy: FormsCopy }) {
+export function JuryNominationForm({
+  locale,
+  copy,
+  heading,
+  intro,
+}: {
+  locale: Locale
+  copy: FormsCopy
+  /** The heading and paragraph beside the form, from the `page-text` global. */
+  heading: Copy | null
+  intro: Copy | null
+}) {
   const t = copy.jury
   const [state, formAction, pending] = useActionState(submitJuryNomination, EMPTY_STATE)
 
@@ -73,7 +85,13 @@ export function JuryNominationForm({ locale, copy }: { locale: Locale; copy: For
 
   return (
     <>
-      <FormHead id="jn-heading" title={t.heading} intro={t.intro} />
+      <FormHead
+        id="jn-heading"
+        title={heading?.text ?? ''}
+        titleLang={heading?.lang}
+        intro={intro?.text}
+        introLang={intro?.lang}
+      />
       <FormRoot labelledBy="jn-heading" action={formAction} noValidate>
         <input type="hidden" name="locale" value={locale} />
         <Honeypot />

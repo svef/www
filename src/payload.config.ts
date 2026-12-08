@@ -40,6 +40,17 @@ const dirname = path.dirname(filename)
 // The old `NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'` here was never used, and could
 // not have worked: that variable is Sensitive on Vercel, so the build would have baked
 // localhost.
+/** A database on this machine: the only kind a schema push may touch. */
+function isLocalDatabase(url: string | undefined): boolean {
+  if (!url) return false
+  try {
+    const host = new URL(url).hostname
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1'
+  } catch {
+    return false
+  }
+}
+
 export default buildConfig({
   csrf: getTrustedOrigins(),
   admin: {
@@ -102,7 +113,14 @@ export default buildConfig({
     // Neon database. A push from a branch whose collections have fallen behind
     // would not add tables, it would try to revert the other branch's — which
     // is why the submissions migration is hand-written and purely additive.
-    push: !process.env.VERCEL,
+    //
+    // The check is on the database, not only on where the code runs: a one-off
+    // `payload run` script from a laptop pointed at Neon used to push too, and
+    // left a "dev" row in `payload_migrations` that made the next deploy's
+    // `payload migrate` stop at a prompt.
+    push:
+      !process.env.VERCEL &&
+      isLocalDatabase(process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL),
   }),
   sharp,
   plugins: [

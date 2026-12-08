@@ -69,9 +69,6 @@ export const is = {
       },
       jury: {
         title: 'Tilnefning í dómnefnd',
-        lead: 'Í dómnefnd Íslensku vefverðlaunanna situr fólk úr vefbransanum. Þekkirðu einhvern sem á heima þar, eða viltu taka þátt sjálf/ur? Sendu okkur tilnefningu.',
-        heading: 'Tilnefna í dómnefnd',
-        intro: 'Við förum yfir allar tilnefningar og höfum samband við þau sem verða fyrir valinu.',
         kindLegend: 'Hvern viltu tilnefna?',
         kinds: { self: 'Sjálfa/n mig', other: 'Einhvern annan' },
         nomineeStep: { self: 'Um þig', other: 'Um viðkomandi' },
@@ -267,6 +264,8 @@ export const is = {
     start: 'Hefja innsendingu',
     hasAccount: 'Ertu með aðgang?',
     signIn: 'Skrá inn',
+    // The link in the jury box at the foot of the page; its heading and text are in the CMS.
+    juryLink: 'Tilnefna í dómnefnd',
   },
   awards: {
     title: 'Íslensku vefverðlaunin',

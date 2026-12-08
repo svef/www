@@ -138,6 +138,7 @@ export const REVALIDATE = {
     ...page('hafa-samband'),
     ...page('innsendingar'),
     ...page('abendingar'),
+    ...page('domnefnd'),
     ...page('erindi'),
   ],
   'membership-page': page('skraning'),
