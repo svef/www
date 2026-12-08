@@ -9,7 +9,12 @@ export const AboutPage: GlobalConfig = {
   hooks: revalidateGlobal('about-page'),
   fields: [
     { name: 'story', type: 'richText', localized: true },
-    { name: 'boardIntro', type: 'textarea', localized: true },
+    {
+      name: 'boardIntro',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'The paragraph under the heading on the board page.' },
+    },
     {
       name: 'faq',
       type: 'array',

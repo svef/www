@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getDictionary, isLocale } from '@/lib/i18n'
 import { resolveContentLocale } from '@/lib/localized'
-import { listBoardMembers } from '@/lib/content/about'
+import { getAboutContent, listBoardMembers } from '@/lib/content/about'
 import { TranslationNote } from '@/components/TranslationNote/TranslationNote'
 import { PageHead } from '@/components/PageHead/PageHead'
 import { PageSection } from '@/components/PageSection/PageSection'
@@ -37,10 +37,13 @@ export default async function BoardPage({
   if (!isLocale(locale)) notFound()
 
   const t = getDictionary(locale)
-  const board = await listBoardMembers(locale)
+  const [board, about] = await Promise.all([listBoardMembers(locale), getAboutContent(locale)])
 
   const contentLocale = resolveContentLocale(
-    board.map((member) => member.roleLocale),
+    [
+      ...board.map((member) => member.roleLocale),
+      ...(about.boardIntro ? [about.boardIntroLocale] : []),
+    ],
     locale,
   )
 
@@ -63,7 +66,8 @@ export default async function BoardPage({
       <TranslationNote pageLocale={locale} contentLocale={contentLocale} />
       <PageHead
         title={t.about.boardTitle}
-        lede={t.about.boardLead}
+        lede={about.boardIntro ?? undefined}
+        ledeLang={about.boardIntro ? langOf(about.boardIntroLocale) : undefined}
         stickers="stjorn"
         locale={locale}
       />

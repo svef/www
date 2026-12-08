@@ -423,6 +423,7 @@ async function seed(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     context: SEED_CONTEXT,
     data: {
+      boardIntro: 'Stjórn SVEF 2026–2027 samanstendur af fólki með ólíkan bakgrunn og reynslu en á það sameiginlegt að brenna fyrir vefmálum.',
       faq,
       press,
       stats: aboutStats.map(({ value, label }) => ({ value, label })),
@@ -438,6 +439,7 @@ async function seed(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     context: SEED_CONTEXT,
     data: {
+      boardIntro: 'The people on the SVEF board this year bring a broad mix of backgrounds and expertise. What they share is a passion for the web.',
       stats: (aboutIs.stats ?? []).map((row, index) => ({
         id: row.id,
         value: row.value,

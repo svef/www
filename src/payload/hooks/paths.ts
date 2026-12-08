@@ -121,7 +121,7 @@ export const REVALIDATE = {
   media: [WHOLE_SITE],
   'site-settings': [WHOLE_SITE],
   'home-page': page('home'),
-  'about-page': [...page('um-svef'), ...page('spurt-og-svarad')],
+  'about-page': [...page('um-svef'), ...page('spurt-og-svarad'), ...page('stjorn')],
   'awards-page': page('vefverdlaunin'),
   'membership-page': page('skraning'),
 } as const satisfies Partial<

@@ -194,8 +194,6 @@ export const is = {
   about: {
     title: 'Um SVEF',
     boardTitle: 'Stjórn SVEF',
-    boardLead:
-      'Stjórn SVEF 2026–2027 samanstendur af fólki með ólíkan bakgrunn og reynslu en á það sameiginlegt að brenna fyrir vefmálum.',
     // Joins a board role to the employer it belongs to: "… hjá Dacoda".
     boardCompanyPrefix: 'hjá',
     // Shown on `/stjorn` in place of the grid when no board members are

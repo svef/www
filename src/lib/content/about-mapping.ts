@@ -98,6 +98,9 @@ export type BrandAssetView = {
 export type AboutContent = {
   story: AboutPage['story'] | null
   storyLocale: Locale
+  /** The lede under the board page's heading; null when no editor has written one. */
+  boardIntro: string | null
+  boardIntroLocale: Locale
   faq: FaqItemView[]
   stats: StatView[]
   press: PressLinkView[]
@@ -191,9 +194,12 @@ function toBrandAsset(
 
 export function toAboutContent(doc: AboutPageAllLocales, locale: Locale): AboutContent {
   const story = pickLocalized(doc.story, locale)
+  const boardIntro = pickLocalized(doc.boardIntro, locale)
   return {
     story: story.value ?? null,
     storyLocale: story.locale,
+    boardIntro: boardIntro.value?.trim() || null,
+    boardIntroLocale: boardIntro.locale,
     faq: (doc.faq ?? []).map((row) => toFaqItem(row, locale)),
     stats: (doc.stats ?? [])
       .map((row) => toStat(row, locale))
