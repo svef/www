@@ -158,7 +158,7 @@ test.describe('submit', () => {
     await expect(d.locator('[data-dialog-price="app"]')).toContainText('early-bird price')
     await expect(d.locator('[data-dialog-total]')).toHaveText('18,900 kr.')
     await expect(d.locator('[data-dialog-editable]')).toContainText('App links')
-    await expect(d.locator('[data-dialog-editable]')).toContainText('Public credit')
+    await expect(d.locator('[data-dialog-editable]')).toContainText('People behind the project')
     await expect(d.locator('[data-dialog-locked]')).toContainText('Project title')
     await expect(d.locator('[data-dialog-locked]')).toContainText('Project description')
     await expect(d.locator('[data-dialog-locked]')).toContainText('Project owner')

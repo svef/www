@@ -134,7 +134,7 @@ test.describe('categories', () => {
     await expect(card).not.toHaveAttribute('data-blocked', '')
 
     // Keep: nothing changes, Logged-In Platform stays unchosen.
-    await loggedIn.check()
+    await loggedIn.click()
     const dialog = page.locator('dialog[data-exclusive-dialog="to"]')
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText('these categories will be deselected')
@@ -147,14 +147,14 @@ test.describe('categories', () => {
     await expect(page.getByRole('checkbox', { name: 'App', exact: true })).toBeChecked()
 
     // Escape is "keep" too.
-    await loggedIn.check()
+    await loggedIn.click()
     await expect(dialog).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     await expect(loggedIn).not.toBeChecked()
 
     // Switch: only Logged-In Platform is left.
-    await loggedIn.check()
+    await loggedIn.click()
     await dialog.getByRole('button', { name: 'Switch to “Logged-In Platform” only' }).click()
     await saved(page)
     await expect(loggedIn).toBeChecked()
@@ -177,7 +177,7 @@ test.describe('categories', () => {
     // The others stay choosable, and ask first.
     const app = page.getByRole('checkbox', { name: 'App', exact: true })
     await expect(app).toBeEnabled()
-    await app.check()
+    await app.click()
     const dialog = page.locator('dialog[data-exclusive-dialog="from"]')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Keep “Logged-In Platform”' }).click()
@@ -186,7 +186,7 @@ test.describe('categories', () => {
     await expect(loggedIn).toBeChecked()
 
     // A size in the group asks too.
-    await page.locator('[data-choice="company-website"]').getByRole('radio', { name: 'Medium' }).check()
+    await page.locator('[data-choice="company-website"]').getByRole('radio', { name: 'Medium' }).click()
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Switch to “Company Website: Medium”' }).click()
     await saved(page)
@@ -219,7 +219,7 @@ test.describe('the project', () => {
     await expect(page.locator('[data-field="requiresLogin"]')).toHaveCount(0)
 
     await goToStep(page, 'Categories')
-    await page.getByRole('checkbox', { name: 'Logged-In Platform' }).check()
+    await page.getByRole('checkbox', { name: 'Logged-In Platform' }).click()
     await page.locator('dialog[data-exclusive-dialog]').getByRole('button', { name: /^Switch to/ }).click()
     await saved(page)
     await goToStep(page, 'The project')
@@ -229,14 +229,14 @@ test.describe('the project', () => {
 
     // Username and password.
     await login.getByRole('radio', { name: 'With a username and password' }).check()
-    await login.getByLabel('Username').fill('dómari@example.com')
+    await login.getByLabel('Username', { exact: true }).fill('dómari@example.com')
     await login.getByLabel('Password', { exact: true }).fill('correct horse')
     await saved(page)
     await page.reload()
     await expect(page.locator('[data-lock="held"]')).toBeVisible()
     const again = page.locator('[data-field="loginInformation"]')
     await expect(again.getByRole('radio', { name: 'With a username and password' })).toBeChecked()
-    await expect(again.getByLabel('Username')).toHaveValue('dómari@example.com')
+    await expect(again.getByLabel('Username', { exact: true })).toHaveValue('dómari@example.com')
     // The saved password comes back masked, and "Show" reveals it.
     const pw = again.getByLabel('Password', { exact: true })
     await expect(pw).toHaveAttribute('type', 'password')
@@ -246,7 +246,7 @@ test.describe('the project', () => {
 
     // Another way: the explanation is required.
     await again.getByRole('radio', { name: 'Another way (e.g. electronic ID)' }).check()
-    await expect(again.getByLabel('Username')).toHaveCount(0)
+    await expect(again.getByLabel('Username', { exact: true })).toHaveCount(0)
     const how = again.getByLabel('How does the jury get in?')
     await expect(how).toBeVisible()
     await saved(page)
@@ -471,7 +471,7 @@ test.describe('billing', () => {
     await startProject(page)
     const billing = page.locator('#section-billing')
     await expect(billing).toContainText('You haven’t registered a payer yet.')
-    await expect(billing).toContainText('The invoice is sent after submissions close')
+    await expect(billing).toContainText('An invoice will be sent to the payer’s email address once submissions have closed.')
     await expect(outline(page, 'Billing')).not.toContainText('(complete)')
 
     const editor = await addProfile(page, 'Acme ehf.', '7002021289')
@@ -613,7 +613,7 @@ test.describe('review', () => {
     await expect(missing.getByRole('link', { name: /^Project title/ })).toHaveCount(0)
 
     await goToStep(page, 'Review and submit')
-    await missing.getByRole('link', { name: /^Public credit/ }).click()
+    await missing.getByRole('link', { name: /^People behind the project/ }).click()
     await expect(page.locator('[data-field="publicCredit"] input')).toBeFocused()
     // Back returns to the review.
     await page.goBack()
@@ -695,7 +695,6 @@ test.describe('the whole form', () => {
         ),
       ).toEqual([])
     }
-    await page.getByRole('checkbox', { name: 'Logged-In Platform' }).check()
     await page.getByRole('checkbox', { name: 'Student Project' }).check()
     await page
       .locator('[data-choice="company-website"]')
@@ -703,6 +702,11 @@ test.describe('the whole form', () => {
       .check()
     await saved(page)
     await axe('Categories')
+    // The Logged-In Platform question, kept open for the check, then answered "keep".
+    await page.getByRole('checkbox', { name: 'Logged-In Platform' }).click()
+    await expect(page.locator('dialog[data-exclusive-dialog]')).toBeVisible()
+    await axe('Categories: switch dialog')
+    await page.locator('dialog[data-exclusive-dialog]').getByRole('button', { name: 'Keep my current categories' }).click()
 
     await goToStep(page, 'The project')
     await page
@@ -735,6 +739,18 @@ test.describe('the whole form', () => {
 
     await goToStep(page, 'Review and submit')
     await axe('Review and submit')
+
+    // The login details, both ways, after switching to Logged-In Platform.
+    await goToStep(page, 'Categories')
+    await page.getByRole('checkbox', { name: 'Logged-In Platform' }).click()
+    await page.locator('dialog[data-exclusive-dialog]').getByRole('button', { name: /^Switch to/ }).click()
+    await saved(page)
+    await goToStep(page, 'The project')
+    const login = page.locator('[data-field="loginInformation"]')
+    await login.getByRole('radio', { name: 'With a username and password' }).check()
+    await axe('The project: username and password')
+    await login.getByRole('radio', { name: 'Another way (e.g. electronic ID)' }).check()
+    await axe('The project: another way')
     await context.close()
   })
 
@@ -753,7 +769,7 @@ test.describe('the whole form', () => {
     await expect(page.locator('[data-choice="company-website"]').getByRole('radio')).toHaveCount(4)
     await expect(page.locator('#section-image')).toContainText('Velja mynd')
     await expect(page.locator('#section-billing')).toContainText(
-      'Reikningur er sendur eftir að innsendingum lýkur',
+      'Reikningur er sendur á netfang greiðandans eftir að innsendingum lýkur.',
     )
     await expect(page.locator('#section-review [data-missing]')).toContainText(
       'Veldu að minnsta kosti einn flokk.',
