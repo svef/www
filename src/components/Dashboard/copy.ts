@@ -74,7 +74,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
 const en: DashboardCopy = {
   title: 'My projects',
-  lede: 'Your projects and the categories they are entered in, with what needs doing first at the top.',
+  lede: 'Your projects and the categories they belong to. What needs doing first is at the top.',
   newSubmission: 'New project',
   signOut: 'Sign out',
   deadline: (line, locale) =>
@@ -89,7 +89,7 @@ const en: DashboardCopy = {
     `${n} submitted ${plural(n, 'entry has', 'entries have')} no billing profile yet, so no invoice can be sent for ${plural(n, 'it', 'them')}.`,
   invoiceHeading: 'Invoices',
   emptyTitle: 'You have no submissions yet',
-  emptyBody: 'Start a project, choose the categories it goes in and it will appear here.',
+  emptyBody: 'Create a project and select the relevant category. The project will appear here.',
   noEntries: 'No categories chosen yet.',
   needsAction: 'Needs your attention',
   eyebrow: (year) => `Icelandic Web Awards ${year}`,
@@ -137,7 +137,7 @@ const en: DashboardCopy = {
 
 const is: DashboardCopy = {
   title: 'Verkefnin mín',
-  lede: 'Verkefnin þín og flokkarnir sem þau eru send í. Það sem þarf að gera fyrst er efst.',
+  lede: 'Verkefnin þín og flokkarnir sem þau tilheyra. Það sem þarf að gera fyrst er efst.',
   newSubmission: 'Nýtt verkefni',
   signOut: 'Skrá út',
   deadline: (line, locale) =>
@@ -152,7 +152,7 @@ const is: DashboardCopy = {
     `${n} ${plural(n, 'innsend færsla er', 'innsendar færslur eru')} án reikningsupplýsinga, svo ekki er hægt að senda reikning fyrir ${plural(n, 'hana', 'þær')}.`,
   invoiceHeading: 'Reikningar',
   emptyTitle: 'Þú átt engar innsendingar enn',
-  emptyBody: 'Stofnaðu verkefni og veldu flokkana sem það fer í. Það birtist þá hér.',
+  emptyBody: 'Stofnaðu verkefni og veldu tilheyrandi flokk. Verkefnið mun birtast hér.',
   noEntries: 'Enginn flokkur valinn enn.',
   needsAction: 'Þarfnast athygli þinnar',
   eyebrow: (year) => `Vefverðlaunin ${year}`,

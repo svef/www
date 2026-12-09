@@ -8,7 +8,7 @@ const day = (iso: string, locale: Locale) => formatDate(iso, locale)
 export const overviewCopy = {
   is: {
     title: 'Yfirlit',
-    lede: 'Það sem bíður þín í Vefverðlaununum, frestirnir og verkefnin þín í stuttu máli.',
+    lede: 'Hér sérðu stöðuna á verkefnunum þínum, hvað þú átt eftir ógert og hvenær frestir renna út.',
     unverifiedTitle: 'Staðfestu netfangið þitt',
     unverified: (email: string) =>
       `Þú getur unnið í drögum strax, en til að senda inn þarf netfangið ${email} að vera staðfest. Hlekkurinn er í tölvupóstinum sem við sendum þegar aðgangurinn var stofnaður.`,
@@ -30,7 +30,7 @@ export const overviewCopy = {
     allProjects: 'Öll verkefnin mín',
     summaryTitle: 'Í stuttu máli',
     stats: { projects: 'Verkefni', submitted: 'Innsendar færslur', drafts: 'Færslur í drögum' },
-    startTitle: 'Hafist handa',
+    startTitle: 'Hefjast handa',
     startEmpty:
       'Þú átt ekkert verkefni enn. Stofnaðu verkefni, fylltu út upplýsingarnar og veldu flokkana sem það á heima í. Þú getur vistað og haldið áfram síðar.',
     start: 'Þú getur bætt við verkefni hvenær sem er á meðan tekið er við innsendingum.',
@@ -40,7 +40,7 @@ export const overviewCopy = {
   },
   en: {
     title: 'Overview',
-    lede: 'What is waiting for you in the Web Awards, the deadlines, and your projects at a glance.',
+    lede: 'See where your projects stand, what’s left to do and when the deadlines are.',
     unverifiedTitle: 'Confirm your email address',
     unverified: (email: string) =>
       `You can work on drafts straight away, but ${email} needs to be confirmed before you can submit. The link is in the email we sent when the account was created.`,
