@@ -246,11 +246,11 @@ export const is = {
   },
   submissions: {
     title: 'Innsendingar',
-    datesTitle: 'Tímasetningar',
+    datesTitle: 'Dagsetningar',
     dates: {
       opens: 'Opnað fyrir innsendingar',
       earlyBird: 'Snemmskráningarverð gildir til og með',
-      closes: 'Innsendingum lýkur, til og með',
+      closes: 'Lokað fyrir innsendingar kl. 23:59',
       ceremony: 'Verðlaunahátíðin',
     },
     categoriesTitle: 'Flokkar og verð',

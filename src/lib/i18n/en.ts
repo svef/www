@@ -217,7 +217,7 @@ export const en = {
     dates: {
       opens: 'Submissions open',
       earlyBird: 'Early-bird price applies until and including',
-      closes: 'Submissions close, until and including',
+      closes: 'Entries close at 23:59',
       ceremony: 'The ceremony',
     },
     categoriesTitle: 'Categories and prices',

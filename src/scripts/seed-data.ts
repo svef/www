@@ -761,21 +761,21 @@ export const pageText = {
   },
   submissions: {
     title: 'Innsendingar',
-    lead: 'Sendu verkefni í Íslensku vefverðlaunin {year}. Hér eru flokkarnir, verðin og tímasetningarnar.',
+    lead: 'Sendu inn verkefni í Íslensku vefverðlaunin {year}. Hér finnur þú flokkana, verðskrána og helstu dagsetningar.',
     categoriesLead:
       'Hægt er að senda sama verkefni í fleiri en einn flokk. Snemmskráningarverð er {percent}% lægra og fæst með því að senda inn fyrir lok snemmskráningar. Verð eru í íslenskum krónum.',
     needTitle: 'Þetta þarftu að hafa við höndina',
     need: [
-      { item: 'Tengla á verkefnið, vef eða app.' },
+      { item: 'Hlekk á vefinn eða appið.' },
       { item: 'Innskráningarupplýsingar ef verkefnið krefst innskráningar.' },
       { item: 'Mynd af verkefninu, 1080 × 1080 punktar, PNG eða JPG.' },
       {
-        item: 'Kennitölu fyrir reikning. Reikningur er sendur eftir að innsendingum lýkur.',
+        item: 'Kennitölu greiðanda.',
       },
     ],
     ctaTitle: 'Senda inn verkefni',
     ctaOpen:
-      'Þú býrð til aðgang eða skráir þig inn og byrjar svo á innsendingunni. Drög vistast sjálfkrafa.',
+      'Búðu til aðgang eða skráðu þig inn til að hefja innsendingu. Drög vistast sjálfkrafa.',
     ctaBefore: 'Opnað verður fyrir innsendingar {date}.',
     ctaClosed: 'Innsendingum lauk {date}.',
     juryTitle: 'Dómnefndin',
@@ -841,21 +841,21 @@ export const pageTextEn = {
   },
   submissions: {
     title: 'Submissions',
-    lead: 'Enter a project in the Icelandic Web Awards {year}. Here are the categories, the prices and the dates.',
+    lead: 'Submit a project to the Icelandic Web Awards {year}. Here you’ll find the categories, prices and key dates.',
     categoriesLead:
       'A project can be entered in more than one category. The early-bird price is {percent}% lower and applies when you submit before the early bird ends. Prices are in Icelandic krónur.',
     needTitle: 'What you will need',
     need: [
-      { item: 'Links to the project, a website or an app.' },
+      { item: 'A link to the website or app.' },
       { item: 'Login details, if the project needs a login.' },
       { item: 'An image of the project, 1080 × 1080 pixels, PNG or JPG.' },
       {
-        item: 'A kennitala for the invoice. The invoice is sent after submissions close.',
+        item: 'The payer’s kennitala (Icelandic ID number).',
       },
     ],
     ctaTitle: 'Start a submission',
     ctaOpen:
-      'You create an account or sign in, then start on your submission. Drafts save automatically.',
+      'Create an account or sign in to start your submission. Drafts are saved automatically.',
     ctaBefore: 'Submissions open on {date}.',
     ctaClosed: 'Submissions closed on {date}.',
     juryTitle: 'The jury',
