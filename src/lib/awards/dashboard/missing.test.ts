@@ -8,7 +8,6 @@ const base = {
   entryAnswers: {},
   hasImage: false,
   termsAccepted: false,
-  credentialCount: 0,
 }
 const keys = (m: ReturnType<typeof missingForDraft>) => m.map((i) => i.fieldKey)
 
@@ -33,17 +32,19 @@ describe('missingForDraft', () => {
     expect(keys(m)).toContain('owners')
   })
 
-  it('does not require login details unless the project requires login', () => {
+  it('asks for login details only in the Logged-In Platform category', () => {
     expect(keys(missingForDraft(base))).not.toContain('loginInformation')
-    const needs = missingForDraft({ ...base, answers: { requiresLogin: true } })
-    expect(keys(needs)).toContain('loginInformation')
-    const given = missingForDraft({ ...base, answers: { requiresLogin: true }, credentialCount: 1 })
+    const loggedIn = { ...base, categories: ['logged-in-platform'], entryCategory: 'logged-in-platform' }
+    expect(keys(missingForDraft(loggedIn))).toContain('loginInformation')
+    const given = missingForDraft({ ...loggedIn, login: { method: 'password', username: '•', password: '•' } })
     expect(keys(given)).not.toContain('loginInformation')
   })
 
-  it('treats the Logged-In Platform category as requiring login', () => {
-    const m = missingForDraft({ ...base, categories: ['logged-in-platform'], entryCategory: 'logged-in-platform' })
-    expect(keys(m)).toContain('loginInformation')
+  it('counts a half-filled login as missing: a password without a username, an empty explanation', () => {
+    const loggedIn = { ...base, categories: ['logged-in-platform'], entryCategory: 'logged-in-platform' }
+    expect(keys(missingForDraft({ ...loggedIn, login: { method: 'password', password: '•' } }))).toContain('loginInformation')
+    expect(keys(missingForDraft({ ...loggedIn, login: { method: 'other' } }))).toContain('loginInformation')
+    expect(keys(missingForDraft({ ...loggedIn, login: { method: 'other', instructions: '•' } }))).not.toContain('loginInformation')
   })
 
   it('is empty when everything required is in place', () => {

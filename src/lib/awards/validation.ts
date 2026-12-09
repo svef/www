@@ -7,6 +7,7 @@ import {
 } from './fields'
 import { formatError } from './messages'
 import type { Localized } from './types'
+import { LOGIN_METHODS } from './login'
 import { forcedValue, resolveAnswers } from './visibility'
 
 export type ValidationMode = 'draft' | 'submit'
@@ -87,6 +88,38 @@ function personSchema(field: FieldDefinition, strict: boolean) {
   })
 }
 
+/**
+ * How the judges get in (Logged-In Platform only): a username and password, or another way
+ * (electronic ID, an invitation, anything else) explained in words for the board to review.
+ * Only the parts that belong to the chosen method are kept.
+ */
+function loginSchema(strict: boolean) {
+  const opt = (max: number) => z.preprocess(blankToUndefined, text(max).optional())
+  return z
+    .object(
+      {
+        method: z.enum(LOGIN_METHODS, { error: base }),
+        username: opt(200),
+        password: opt(500),
+        instructions: opt(2000),
+        notes: opt(2000),
+      },
+      { error: base },
+    )
+    .superRefine((v, ctx) => {
+      if (!strict) return
+      const need = v.method === 'password' ? (['username', 'password'] as const) : (['instructions'] as const)
+      const code = { username: 'loginUsernameRequired', password: 'loginPasswordRequired', instructions: 'loginInstructionsRequired' }
+      for (const key of need)
+        if (!v[key]) ctx.addIssue({ code: 'custom', path: [key], message: code[key] })
+    })
+    .transform((v) =>
+      v.method === 'password'
+        ? { method: v.method, username: v.username, password: v.password, notes: v.notes }
+        : { method: v.method, instructions: v.instructions },
+    )
+}
+
 function valueSchema(field: FieldDefinition, strict: boolean): z.ZodType {
   switch (field.type) {
     case 'short_text':
@@ -117,20 +150,7 @@ function valueSchema(field: FieldDefinition, strict: boolean): z.ZodType {
         { error: base },
       )
     case 'access_credentials':
-      // A list of credentials: a free-text value (account or instructions), optional label and notes.
-      return z
-        .array(
-          z.object(
-            {
-              label: z.preprocess(blankToUndefined, text(120).optional()),
-              value: text(2000).min(1, { error: 'required' }),
-              notes: z.preprocess(blankToUndefined, text(2000).optional()),
-            },
-            { error: base },
-          ),
-          { error: base },
-        )
-        .min(strict ? 1 : 0, { error: 'required' })
+      return loginSchema(strict)
     case 'person_list': {
       let a = z.array(personSchema(field, strict), { error: base })
       if (strict && field.minItems) a = a.min(field.minItems, { error: 'tooFewItems' })
@@ -188,6 +208,9 @@ const KNOWN = {
   mustAccept: 1,
   forcedValue: 1,
   emailRequiredForEditor: 1,
+  loginUsernameRequired: 1,
+  loginPasswordRequired: 1,
+  loginInstructionsRequired: 1,
 }
 
 function validate(
@@ -223,7 +246,7 @@ function validate(
 /**
  * Validates the project-level answers for a project entered in `categories`. Only visible fields
  * are validated or required; answers to hidden fields are dropped from `data`. `forced` values
- * (requiresLogin for Logged-In Platform) are applied when absent and rejected when contradicted.
+ * are applied when absent and rejected when contradicted.
  * mode 'draft' (autosave) checks formats and limits only; 'submit' also enforces required, minItems
  * and the person rules.
  */

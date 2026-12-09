@@ -21,6 +21,7 @@ import {
   JURY_NOMINATION_KINDS,
   JURY_NOMINATION_STATUSES,
 } from '../../forms/jury-options'
+import { LOGIN_METHODS } from '../login'
 
 /*
  * The awards submission schema. Conventions: UUIDv7 keys,
@@ -424,7 +425,14 @@ export const entryFile = pgTable(
   ],
 )
 
-/** Login details for the jury. `value_encrypted` is AES-256-GCM output; never log or select it casually. */
+/**
+ * Login details for the jury: one live row per project (Logged-In Platform). `method` says how
+ * the judges get in: `password` (`username_encrypted` + the password in `value_encrypted`) or
+ * `other` (the explanation in `value_encrypted`). Both are AES-256-GCM output; never log or
+ * select them casually. Rows from before `method` existed held free text, so they read as
+ * `other`. `reviewed_at`/`reviewed_by`: an admin checked an `other` login before the jury gets
+ * it; a new row (any edit) starts unreviewed.
+ */
 export const credential = pgTable(
   'credential',
   {
@@ -433,11 +441,18 @@ export const credential = pgTable(
       .notNull()
       .references(() => project.id),
     label: text('label').notNull().default(''),
+    method: text('method').notNull().default('other'),
+    usernameEncrypted: bytea('username_encrypted'),
     valueEncrypted: bytea('value_encrypted').notNull(),
     notes: text('notes'),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    reviewedBy: userRef('reviewed_by'),
     ...timestamps,
   },
-  (t) => [index('credential_project_idx').on(t.projectId)],
+  (t) => [
+    index('credential_project_idx').on(t.projectId),
+    check('credential_method_check', inList(t.method, LOGIN_METHODS)),
+  ],
 )
 
 export const termsAcceptance = pgTable(

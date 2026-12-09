@@ -47,8 +47,8 @@ function show(field: FieldDefinition, value: unknown, copy: ProjectFormCopy): st
             .filter(Boolean)
         : []
     case 'access_credentials':
-      return Array.isArray(value) && value.length
-        ? [copy.reviewLoginSaved(value.length)]
+      return value && typeof value === 'object' && ((value as Row).method === 'password' || (value as Row).method === 'other')
+        ? [copy.reviewLoginSaved[(value as Row).method as 'password' | 'other']]
         : []
     default:
       return str(value) ? [str(value)] : []

@@ -25,7 +25,9 @@ import { issueInvitation, revokeInvitation, type PendingInvite } from '../invita
 import { normalizeEmail } from '../invitations/token'
 import { deliverInvitations, inviteStates, type InvitationDeps } from '../invitations/service'
 import { loadProjectImage } from '../files/queries'
-import { decryptCredential, encryptCredential } from './crypto'
+import { encryptCredential } from './crypto'
+import { credentialAnswer } from './credential-answer'
+import { isLoginMethod } from '../login'
 import type { AwardsDb, Queryable, Tx } from './db-types'
 import { diffAnswers, redactChange, sameValue, type FieldChange } from './diff'
 import { AwardsError, type LockInfo } from './errors'
@@ -266,14 +268,7 @@ export async function loadContext(q: Queryable, projectId: string): Promise<Cont
     .from(credential)
     .where(and(eq(credential.projectId, projectId), isNull(credential.deletedAt)))
     .orderBy(asc(credential.createdAt))
-  if (creds.length) {
-    answers[CREDENTIAL_KEY] = creds.map((c) => {
-      const item: Record<string, unknown> = { value: decryptCredential(c.valueEncrypted) }
-      if (c.label) item.label = c.label
-      if (c.notes) item.notes = c.notes
-      return item
-    })
-  }
+  if (creds.length) answers[CREDENTIAL_KEY] = credentialAnswer(creds)
 
   const requests = entryRows.length
     ? await q
@@ -613,20 +608,29 @@ async function writePeople(
   }
 }
 
-/** Login details: replaced as a set, each value encrypted. */
-async function writeCredentials(tx: Tx, projectId: string, items: unknown) {
+/**
+ * Login details: one row per project, replaced on every change (so an admin's review of an
+ * `other` login lapses when it is edited). Username, password and explanation are encrypted.
+ */
+async function writeCredentials(tx: Tx, projectId: string, value: unknown) {
   await tx
     .update(credential)
     .set({ deletedAt: new Date() })
     .where(and(eq(credential.projectId, projectId), isNull(credential.deletedAt)))
-  for (const it of Array.isArray(items) ? (items as Record<string, unknown>[]) : []) {
-    await tx.insert(credential).values({
-      projectId,
-      label: typeof it.label === 'string' ? it.label : '',
-      notes: typeof it.notes === 'string' ? it.notes : null,
-      valueEncrypted: encryptCredential(String(it.value ?? '')),
-    })
-  }
+  const v = (value ?? {}) as Record<string, unknown>
+  if (!isLoginMethod(v.method)) return
+  const str = (x: unknown) => (typeof x === 'string' ? x : '')
+  await tx.insert(credential).values(
+    v.method === 'password'
+      ? {
+          projectId,
+          method: 'password',
+          usernameEncrypted: encryptCredential(str(v.username)),
+          valueEncrypted: encryptCredential(str(v.password)),
+          notes: str(v.notes) || null,
+        }
+      : { projectId, method: 'other', valueEncrypted: encryptCredential(str(v.instructions)) },
+  )
 }
 
 const rejectionFor = (e: Editability): RejectReason | null => (e.editable ? null : e.reason)

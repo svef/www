@@ -54,7 +54,6 @@ type Strings = {
   remove: string
   addPerson: string
   addLink: string
-  addLogin: string
   canEdit: string
   forcedOn: string
   noQuestions: string
@@ -66,13 +65,17 @@ type Strings = {
   characters: (n: number, max: number) => string
   startDate: string
   endDate: string
-  loginValue: string
+  loginMethodLegend: string
+  loginMethod: Record<'password' | 'other', string>
+  loginUsername: string
+  loginPassword: string
   loginShow: string
   loginHide: string
-  loginShowLabel: (row: string) => string
-  loginHideLabel: (row: string) => string
-  loginLabel: string
+  loginShowLabel: string
+  loginHideLabel: string
   loginNotes: string
+  loginInstructions: string
+  loginInstructionsHint: string
   categoryError: string
   submittedLocked: string
   status: Record<string, string>
@@ -85,10 +88,22 @@ type Strings = {
   currency: string
   totalTitle: string
   totalEmpty: string
+  totalChosen: string
   totalEarlyOpen: (lastDay: string) => string
   totalEarlyClosed: string
   priceLocked: string
   pinned: string
+  exclusive: {
+    toTitle: (x: string) => string
+    toBody: (x: string, others: string) => string
+    toConfirm: (x: string) => string
+    toKeep: string
+    fromTitle: (c: string) => string
+    fromBody: (x: string, c: string) => string
+    fromConfirm: (c: string) => string
+    fromKeep: (x: string) => string
+    pinned: string
+  }
   // project
   loginEncrypted: string
   // people
@@ -148,7 +163,7 @@ type Strings = {
   // review
   yes: string
   no: string
-  reviewLoginSaved: (n: number) => string
+  reviewLoginSaved: Record<'password' | 'other', string>
   reviewChange: string
   reviewCategory: string
   reviewNotAnswered: string
@@ -296,9 +311,8 @@ const en: Strings = {
   remove: 'Remove',
   addPerson: 'Add a person',
   addLink: 'Add a link',
-  addLogin: 'Add login details',
   canEdit: 'Can edit (invited by email)',
-  forcedOn: 'Always on, because the Logged-In Platform category needs a login.',
+  forcedOn: 'Set by the chosen categories and can’t be changed.',
   noQuestions: 'The chosen categories have no extra questions.',
   chooseCategories: 'Choose at least one category first.',
   blockedBecause: 'Not available together with your current choice.',
@@ -308,13 +322,21 @@ const en: Strings = {
   characters: (n, max) => `${n} of ${max} characters`,
   startDate: 'From',
   endDate: 'To',
-  loginValue: 'Account or instructions',
+  loginMethodLegend: 'How does the jury log in?',
+  loginMethod: {
+    password: 'With a username and password',
+    other: 'Another way (e.g. electronic ID)',
+  },
+  loginUsername: 'Username',
+  loginPassword: 'Password',
   loginShow: 'Show',
   loginHide: 'Hide',
-  loginShowLabel: (row) => `Show the account or instructions for ${row}`,
-  loginHideLabel: (row) => `Hide the account or instructions for ${row}`,
-  loginLabel: 'Label',
-  loginNotes: 'Notes',
+  loginShowLabel: 'Show the password',
+  loginHideLabel: 'Hide the password',
+  loginNotes: 'Notes (optional)',
+  loginInstructions: 'How does the jury get in?',
+  loginInstructionsHint:
+    'Describe exactly what the jury needs to do, e.g. who sends them an invitation or which test account they get. The board checks this before judging starts.',
   categoryError: 'The categories could not be changed.',
   submittedLocked: 'Submitted',
   moreInfo: 'More information',
@@ -325,10 +347,24 @@ const en: Strings = {
   currency: 'kr.',
   totalTitle: 'Your total',
   totalEmpty: 'Choose a category to see the price.',
-  totalEarlyOpen: (d) => `The early-bird price applies if you submit by the end of ${d}.`,
+  totalChosen: 'Chosen',
+  totalEarlyOpen: (d) => `If you finish your submission before ${d}`,
   totalEarlyClosed: 'The early-bird period has ended, so regular prices apply.',
   priceLocked: 'price locked',
   pinned: 'Already submitted. To remove it, withdraw the entry.',
+  exclusive: {
+    toTitle: (x) => `Switch to ${x} only?`,
+    toBody: (x, others) =>
+      `A project that requires logging in can only be entered in ${x}. If you switch, these categories will be deselected: ${others}.`,
+    toConfirm: (x) => `Switch to ${x} only`,
+    toKeep: 'Keep my current categories',
+    fromTitle: (c) => `Switch to ${c}?`,
+    fromBody: (x, c) =>
+      `${x} can’t be combined with other categories. If you choose ${c}, ${x} will be deselected and its login details no longer apply.`,
+    fromConfirm: (c) => `Switch to ${c}`,
+    fromKeep: (x) => `Keep ${x}`,
+    pinned: 'A submitted entry stands in the way. Withdraw it to switch.',
+  },
   loginEncrypted: 'Login details are stored encrypted and only used for judging.',
   rowLabel: { owners: (n) => `Owner ${n}`, collaborators: (n) => `Collaborator ${n}` },
   addRow: { owners: 'Add an owner', collaborators: 'Add a collaborator' },
@@ -363,14 +399,14 @@ const en: Strings = {
   imageAlt: 'The presentation image for this project',
   imageFile: (name, size) => `${name} (${size})`,
   billingProfiles: 'Who should be invoiced?',
-  billingNone: 'You have no billing profiles yet. Add one to continue.',
+  billingNone: 'You haven’t registered a payer yet. Add a payer to continue.',
   billingAdd: 'Add a billing profile',
   billingEdit: 'Edit',
   billingDelete: 'Delete',
   billingSave: 'Save profile',
   billingCancel: 'Cancel',
   billingNote:
-    'The invoice is sent after submissions close, to the email on the profile you choose. Profiles are yours and can be used on other projects.',
+    'An invoice will be sent to the payer’s email address once submissions have closed. You can use the same payer for multiple projects.',
   billingKennitala: 'Company or personal kennitala, 10 digits.',
   billingInUse:
     'This profile is chosen on a project, so it can’t be deleted. Choose another one there first.',
@@ -389,7 +425,10 @@ const en: Strings = {
   billingChosenError: 'The billing profile could not be chosen.',
   yes: 'Yes',
   no: 'No',
-  reviewLoginSaved: (n) => `${n} login ${n === 1 ? 'detail' : 'details'} saved, not shown here`,
+  reviewLoginSaved: {
+    password: 'Username and password saved, not shown here',
+    other: 'Login instructions saved, not shown here',
+  },
   reviewChange: 'Change',
   reviewCategory: 'Category',
   reviewNotAnswered: 'Not answered',
@@ -543,10 +582,10 @@ const is: Strings = {
   },
   blocks: {
     basics: 'Heiti og lýsing',
-    links: 'Tenglar',
+    links: 'Hlekkir',
     login: 'Innskráning',
     owners: 'Eigendur',
-    collaborators: 'Samstarfsfólk',
+    collaborators: 'Samstarfsaðilar',
     credit: 'Birting',
     image: 'Kynningarmynd',
     otherCategories: 'Aðrir flokkar',
@@ -581,10 +620,9 @@ const is: Strings = {
   add: 'Bæta við',
   remove: 'Fjarlægja',
   addPerson: 'Bæta við manneskju',
-  addLink: 'Bæta við tengli',
-  addLogin: 'Bæta við innskráningarupplýsingum',
+  addLink: 'Bæta við hlekk',
   canEdit: 'Má breyta (boðið með tölvupósti)',
-  forcedOn: 'Alltaf virkt því flokkurinn Aðgangsstýrt verkefni krefst innskráningar.',
+  forcedOn: 'Ákvarðast af völdum flokkum og er ekki hægt að breyta.',
   noQuestions: 'Valdir flokkar hafa engar aukaspurningar.',
   chooseCategories: 'Veldu fyrst að minnsta kosti einn flokk.',
   blockedBecause: 'Ekki í boði með núverandi vali.',
@@ -594,13 +632,21 @@ const is: Strings = {
   characters: (n, max) => `${n} af ${max} stöfum`,
   startDate: 'Frá',
   endDate: 'Til',
-  loginValue: 'Aðgangur eða leiðbeiningar',
+  loginMethodLegend: 'Hvernig skráir dómnefnd sig inn?',
+  loginMethod: {
+    password: 'Með notandanafni og lykilorði',
+    other: 'Á annan hátt (t.d. með rafrænum skilríkjum)',
+  },
+  loginUsername: 'Notandanafn',
+  loginPassword: 'Lykilorð',
   loginShow: 'Sýna',
   loginHide: 'Fela',
-  loginShowLabel: (row) => `Sýna aðgang eða leiðbeiningar fyrir ${row}`,
-  loginHideLabel: (row) => `Fela aðgang eða leiðbeiningar fyrir ${row}`,
-  loginLabel: 'Heiti',
-  loginNotes: 'Athugasemdir',
+  loginShowLabel: 'Sýna lykilorðið',
+  loginHideLabel: 'Fela lykilorðið',
+  loginNotes: 'Athugasemdir (valkvætt)',
+  loginInstructions: 'Hvernig kemst dómnefnd inn?',
+  loginInstructionsHint:
+    'Lýstu nákvæmlega hvað dómnefnd þarf að gera, t.d. hver sendir henni boð eða hvaða prófunaraðgang hún fær. Stjórn fer yfir þetta áður en dómgæsla hefst.',
   categoryError: 'Ekki var hægt að breyta flokkum.',
   submittedLocked: 'Innsent',
   moreInfo: 'Nánari upplýsingar',
@@ -611,10 +657,24 @@ const is: Strings = {
   currency: 'kr.',
   totalTitle: 'Samtals',
   totalEmpty: 'Veldu flokk til að sjá verðið.',
-  totalEarlyOpen: (d) => `Snemmskráningarverð gildir ef þú sendir inn fyrir lok ${d}.`,
+  totalChosen: 'Valið',
+  totalEarlyOpen: (d) => `Ef þú klárar innsendinguna fyrir ${d}`,
   totalEarlyClosed: 'Snemmskráningu er lokið og almennt verð gildir.',
   priceLocked: 'verð staðfest',
   pinned: 'Þegar innsent. Dragðu innsendinguna til baka til að fjarlægja flokkinn.',
+  exclusive: {
+    toTitle: (x) => `Skipta yfir í ${x} eingöngu?`,
+    toBody: (x, others) =>
+      `Verkefni sem krefst innskráningar getur aðeins verið í flokknum ${x}. Ef þú skiptir verða þessir flokkar afvaldir: ${others}.`,
+    toConfirm: (x) => `Skipta yfir í ${x} eingöngu`,
+    toKeep: 'Halda núverandi flokkum',
+    fromTitle: (c) => `Skipta yfir í ${c}?`,
+    fromBody: (x, c) =>
+      `${x} getur ekki verið með öðrum flokkum. Ef þú velur ${c} verður ${x} afvalinn og innskráningarupplýsingarnar eiga ekki lengur við.`,
+    fromConfirm: (c) => `Skipta yfir í ${c}`,
+    fromKeep: (x) => `Halda ${x}`,
+    pinned: 'Innsend færsla stendur í vegi fyrir skiptunum. Dragðu hana til baka til að skipta.',
+  },
   loginEncrypted:
     'Innskráningarupplýsingar eru geymdar dulkóðaðar og eingöngu notaðar við dómgæslu.',
   rowLabel: {
@@ -628,7 +688,7 @@ const is: Strings = {
   moved: (l, pos, total) => `${l} er nú númer ${pos} af ${total}.`,
   emailForEdit: 'Netfang þarf til að senda boðið.',
   canEditHint:
-    '„Má breyta“ þarf netfang og sendir viðkomandi boð. Þegar boðið er samþykkt (með nýjum eða eldri aðgangi hjá SVEF) getur hann eða hún opnað og breytt innsendingunni og sent hana inn. Aðeins þú, sem stofnaðir hana, getur dregið hana til baka. Ef þú tekur hakið af „Má breyta“ eða eyðir manneskjunni fellur boðið úr gildi og aðgangurinn líka ef boðið var samþykkt.',
+    '„Má breyta“ þarf netfang og sendir viðkomandi boð. Þegar boðið er samþykkt (með nýjum eða eldri aðgangi hjá SVEF) getur viðkomandi opnað og breytt innsendingunni og sent hana inn. Aðeins þú, sem stofnaðir hana, getur dregið hana til baka. Ef þú tekur hakið af „Má breyta“ eða eyðir manneskjunni fellur boðið úr gildi og aðgangurinn líka ef boðið var samþykkt.',
   inviteWillSend: 'Boðið er sent þegar þetta vistast.',
   inviteInvited: (d) => `Boðið sent ${d}. Bíður eftir að það sé samþykkt.`,
   inviteExpired: (d) => `Boðið sent ${d}. Það er runnið út.`,
@@ -652,14 +712,14 @@ const is: Strings = {
   imageAlt: 'Kynningarmynd verkefnisins',
   imageFile: (name, size) => `${name} (${size})`,
   billingProfiles: 'Hver á að fá reikninginn?',
-  billingNone: 'Þú átt engan greiðanda enn. Bættu einum við til að halda áfram.',
+  billingNone: 'Þú hefur ekki skráð neinn greiðanda enn. Bættu greiðanda við til að halda áfram.',
   billingAdd: 'Bæta við greiðanda',
   billingEdit: 'Breyta',
   billingDelete: 'Eyða',
   billingSave: 'Vista greiðanda',
   billingCancel: 'Hætta við',
   billingNote:
-    'Reikningur er sendur eftir að innsendingum lýkur, á netfangið á greiðandanum sem þú velur. Greiðendur eru þínir og nýtast í önnur verkefni.',
+    'Reikningur er sendur á netfang greiðandans eftir að innsendingum lýkur. Þú getur notað sama greiðanda fyrir fleiri verkefni.',
   billingKennitala: 'Kennitala fyrirtækis eða einstaklings, 10 tölustafir.',
   billingInUse:
     'Þessi greiðandi er valinn á verkefni og því ekki hægt að eyða honum. Veldu annan þar fyrst.',
@@ -678,7 +738,10 @@ const is: Strings = {
   billingChosenError: 'Ekki tókst að velja greiðandann.',
   yes: 'Já',
   no: 'Nei',
-  reviewLoginSaved: (n) => `${n} innskráningarupplýsingar vistaðar, ekki sýndar hér`,
+  reviewLoginSaved: {
+    password: 'Notandanafn og lykilorð vistuð, ekki sýnd hér',
+    other: 'Leiðbeiningar um innskráningu vistaðar, ekki sýndar hér',
+  },
   reviewChange: 'Breyta',
   reviewCategory: 'Flokkur',
   reviewNotAnswered: 'Ósvarað',

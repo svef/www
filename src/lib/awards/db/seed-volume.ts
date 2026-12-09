@@ -170,7 +170,6 @@ export async function fillVolume(
       { projectId: id, fieldKey: 'links', value: [`https://example-${i}.is`] },
       { projectId: id, fieldKey: 'technicalAchievement', value: Array.from({ length: 40 }, () => r.pick(WORDS)).join(' ') },
       { projectId: id, fieldKey: 'publicCredit', value: r.pick(AGENCIES) },
-      { projectId: id, fieldKey: 'requiresLogin', value: false },
     )
     people.push({ projectId: id, kind: 'owner', name: creator.name, email: creator.email, company: r.pick(AGENCIES), userId: creator.id, sortOrder: 0 })
     for (let k = 0; k < r.int(0, 4); k++) {

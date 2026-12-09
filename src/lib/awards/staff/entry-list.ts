@@ -65,6 +65,11 @@ export type StaffEntryRow = {
   creatorEmail: string
   /** Has been in at least one invoicing export. */
   exported: boolean
+  /**
+   * The project logs in some other way than a username and password (electronic ID …), which
+   * staff check by hand: whether that has been done. Null for password logins and no login.
+   */
+  otherLogin: 'unreviewed' | 'reviewed' | null
 }
 
 export type StaffEntryPage = {
@@ -214,6 +219,13 @@ export async function listStaffEntries(db: AwardsDb, params: ListParams): Promis
       creatorName: user.name,
       creatorEmail: user.email,
       exported: sql<boolean>`exists (select 1 from "entry_event" where ${exportedEntry})`,
+      otherLogin: sql<'unreviewed' | 'reviewed' | null>`(
+        select case
+          when count(*) = 0 then null
+          when count(*) = 1 and bool_and(c.method = 'password') then null
+          when bool_and(c.reviewed_at is not null) then 'reviewed'
+          else 'unreviewed' end
+        from "credential" c where c.project_id = "project"."id" and c.deleted_at is null)`,
     })
     .from(project)
     .leftJoin(entry, and(eq(entry.projectId, project.id), isNull(entry.deletedAt)))
@@ -246,6 +258,7 @@ export async function listStaffEntries(db: AwardsDb, params: ListParams): Promis
       creatorName: r.creatorName,
       creatorEmail: r.creatorEmail,
       exported: r.exported === true,
+      otherLogin: r.otherLogin ?? null,
     })),
     total,
     page,

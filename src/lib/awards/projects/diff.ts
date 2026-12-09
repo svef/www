@@ -1,4 +1,5 @@
 import { getField } from '../fields'
+import { isLoginMethod } from '../login'
 
 export type FieldChange = { fieldKey: string; before: unknown; after: unknown }
 
@@ -41,7 +42,7 @@ export function diffAnswers(
 /**
  * The change as it may be written to the append-only log. A credential field
  * (`encrypted` in the definition) never reaches the log: a set value becomes
- * `{ redacted, items }`, so the log still shows that something was set,
+ * `{ redacted, items, method? }`, so the log still shows that something was set,
  * changed or cleared, and how many entries it held.
  */
 export function redactChange(change: FieldChange): FieldChange {
@@ -55,6 +56,11 @@ export function redactChange(change: FieldChange): FieldChange {
   const mark = (v: unknown) =>
     v === null || v === undefined
       ? null
-      : { redacted: REDACTED, items: Array.isArray(v) ? v.length : 1 }
+      : {
+          redacted: REDACTED,
+          items: Array.isArray(v) ? v.length : 1,
+          // The login method is not secret, and tells staff what kind of login changed.
+          ...(v && typeof v === 'object' && 'method' in v && isLoginMethod(v.method) ? { method: v.method } : {}),
+        }
   return { ...change, before: mark(change.before), after: mark(change.after) }
 }

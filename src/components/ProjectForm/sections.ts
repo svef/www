@@ -49,11 +49,11 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'categories', fields: [] },
   {
     id: 'project',
-    fields: ['title', 'description', 'links', 'appLinks', 'requiresLogin', 'loginInformation'],
+    fields: ['title', 'description', 'links', 'appLinks', 'loginInformation'],
     blocks: [
       { id: 'basics', fields: ['title', 'description'] },
       { id: 'links', fields: ['links', 'appLinks'] },
-      { id: 'login', fields: ['requiresLogin', 'loginInformation'] },
+      { id: 'login', fields: ['loginInformation'] },
     ],
   },
   {

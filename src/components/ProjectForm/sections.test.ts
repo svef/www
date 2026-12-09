@@ -68,16 +68,14 @@ describe('sections', () => {
     expect(sectionStatuses(['app'], {}).questions).toBe('complete')
   })
 
-  it('needs the login details once requires-login is on', () => {
-    const base = {
-      title: 'T',
-      description: 'D',
-      appLinks: ['https://example.is'],
-      requiresLogin: true,
-    }
-    expect(sectionStatuses(['app'], base).project).toBe('incomplete')
+  it('needs the login details in the Logged-In Platform category', () => {
+    const base = { title: 'T', description: 'D', links: ['https://example.is'] }
+    expect(sectionStatuses(['logged-in-platform'], base).project).toBe('incomplete')
     expect(
-      sectionStatuses(['app'], { ...base, loginInformation: [{ value: 'demo' }] }).project,
+      sectionStatuses(['logged-in-platform'], { ...base, loginInformation: { method: 'other' } }).project,
+    ).toBe('incomplete')
+    expect(
+      sectionStatuses(['logged-in-platform'], { ...base, loginInformation: { method: 'other', instructions: 'Rafræn skilríki' } }).project,
     ).toBe('complete')
   })
 

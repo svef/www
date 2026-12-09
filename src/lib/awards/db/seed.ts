@@ -3,6 +3,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { fileURLToPath } from 'node:url'
 import seedData from '../data/categories-2026.json'
+import { CATEGORY_EXCLUSIONS } from '../categories'
 import * as schema from './schema'
 import { category, categoryExclusion, categoryGroup, edition } from './schema'
 
@@ -104,7 +105,8 @@ export async function seedAwards(db: Db): Promise<{ editionId: string }> {
       categoryIds.set(c.slug, row.id)
     }
 
-    for (const [slugA, slugB] of seedData.exclusions) {
+    // The expanded list: listed pairs plus every pairing of an exclusive category.
+    for (const [slugA, slugB] of CATEGORY_EXCLUSIONS) {
       const a = categoryIds.get(slugA)
       const b = categoryIds.get(slugB)
       if (!a || !b) throw new Error(`Unknown category in exclusion ${slugA} / ${slugB}`)

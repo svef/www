@@ -63,7 +63,7 @@ let ids: {
   owner: string
   newCreator: string
   newCreatorEmail: string
-  student: string // student-project entry, with answers, people, a login and billing
+  student: string // student-project entry, with answers, people, a login from before the login method (reads as “other”) and billing
   studentProject: string
   other: string // a plain submitted entry in another category
   draft: string
@@ -95,7 +95,6 @@ test.beforeAll(async () => {
   await db.insert(schema.projectAnswer).values([
     { projectId: studentProject, fieldKey: 'description', value: `Lýsing sem dómnefnd les ${RUN}` },
     { projectId: studentProject, fieldKey: 'links', value: ['https://example.is/verkefni'] },
-    { projectId: studentProject, fieldKey: 'requiresLogin', value: true },
     { projectId: studentProject, fieldKey: 'school', value: `Háskóli ${RUN}` },
     { projectId: studentProject, fieldKey: 'programme', value: 'Vefþróun' },
     { projectId: studentProject, fieldKey: 'publicCredit', value: `Anna og Jón ${RUN}` },
@@ -271,13 +270,15 @@ test('decrypting login details shows them on demand and writes one audit event p
 
   await page.getByRole('button', { name: 'Birta innskráningarupplýsingar' }).click()
   const shown = page.getByTestId('credentials')
+  // A login saved before the login method existed reads as one explanation.
+  await expect(shown).toContainText('Leiðbeiningar')
   await expect(shown).toContainText(LOGIN_SECRET)
   await expect(shown).toContainText('Stjórnandi')
   await expect(shown).toContainText('tvíþátta auðkenning')
 
   let events = await viewed()
   expect(events).toHaveLength(before + 1)
-  expect(events.at(-1)).toMatchObject({ actorUserId: staffId, projectId: ids.studentProject, data: { count: 1 } })
+  expect(events.at(-1)).toMatchObject({ actorUserId: staffId, projectId: ids.studentProject, data: { method: 'other' } })
   expect(JSON.stringify(events.at(-1))).not.toContain(LOGIN_SECRET)
 
   // Hiding drops them from the page; showing again asks the server again, and is logged again.
@@ -296,6 +297,34 @@ test('decrypting login details shows them on demand and writes one audit event p
   const history = page.getByTestId('history').locator('tr[data-event="credentials_viewed"]')
   await expect(history).toHaveCount(before + 2)
   await expect(history.last()).toContainText('Test staff-decrypt')
+})
+
+test('a login some other way than a password is marked in the list, and staff mark it reviewed, logged', async ({ page }) => {
+  const staffId = await staffPage(page, 'staff-login-review')
+  const row = () => page.locator('tbody tr').filter({ hasText: T('Nemendavefur') })
+  await page.goto(`${listUrl()}?q=${encodeURIComponent(T('Nemendavefur'))}`)
+  await expect(row().locator('[data-other-login]')).toHaveAttribute('data-other-login', 'unreviewed')
+  await expect(row()).toContainText('Önnur innskráning, óyfirfarin')
+
+  await page.goto(entryUrl(ids.student))
+  await expect(page.getByTestId('login-summary')).toContainText('Annað (t.d. rafræn skilríki)')
+  await expect(page.getByTestId('login-review')).toContainText('Ekki yfirfarin')
+  await page.getByTestId('mark-login-reviewed').click()
+  await expect(page).toHaveURL(/login=reviewed#credentials$/)
+  await expect(page.getByTestId('login-review')).toContainText('Yfirfarin af Test staff-login-review')
+  await expect(page.getByTestId('mark-login-reviewed')).toHaveCount(0)
+  const history = page.getByTestId('history').locator('tr[data-event="login_reviewed"]')
+  await expect(history).toHaveCount(1)
+  await expect(history).toContainText('Innskráning yfirfarin')
+  const events = await db
+    .select()
+    .from(schema.entryEvent)
+    .where(and(eq(schema.entryEvent.entryId, ids.student), eq(schema.entryEvent.type, 'login_reviewed')))
+  expect(events).toHaveLength(1)
+  expect(events[0]).toMatchObject({ actorUserId: staffId, data: { method: 'other' } })
+
+  await page.goto(`${listUrl()}?q=${encodeURIComponent(T('Nemendavefur'))}`)
+  await expect(row()).toContainText('Önnur innskráning, yfirfarin')
 })
 
 test('transferring a project moves it to the new creator, is logged, and refuses unknown accounts', async ({

@@ -303,156 +303,124 @@ export function PersonList({
 }
 
 /**
- * Login details: any number of credentials, each a label, the account or instructions,
- * and notes. The values are encrypted when saved; the inputs ask the browser not to
- * remember them. A value that was already saved shows masked, as a read-only password
- * field, until "Show" is pressed, so it is not on screen by default.
+ * Login details (Logged-In Platform only): how the jury gets in. Either a username and
+ * password (with optional notes), or another way (electronic ID, an invitation …) explained
+ * in words, which the board checks by hand. Encrypted when saved; the inputs ask the browser
+ * not to remember them, and a saved password shows masked until "Show" is pressed.
  */
-export function CredentialList({ field, ...p }: ListProps & { field: FieldDefinition }) {
+export function LoginAccessInput({ field, ...p }: ListProps & { field: FieldDefinition }) {
   const { copy, disabled } = p
-  const list = Array.isArray(p.value) ? (p.value as Row[]) : []
-  const rows: Row[] = list.length ? list : [{}]
-  const root = useRef<HTMLUListElement>(null)
-  const focusLast = useRef(false)
+  const value = (p.value && typeof p.value === 'object' ? p.value : {}) as Row
+  const method = value.method === 'password' || value.method === 'other' ? value.method : undefined
   const baseId = useId()
-  // Masked per row; rows saved with a value start masked, new rows start shown.
-  const [masked, setMasked] = useState<boolean[]>(() => rows.map((r) => str(r.value) !== ''))
-  const setRowMasked = (i: number, m: boolean) =>
-    setMasked((all) => {
-      const next = [...all]
-      next[i] = m
-      return next
-    })
-  useEffect(() => {
-    if (!focusLast.current) return
-    focusLast.current = false
-    const all = root.current?.querySelectorAll<HTMLElement>('[data-control="first"]')
-    all?.[all.length - 1]?.focus()
-  })
-  const set = (i: number, patch: Row) => {
-    const next = rows.map((r) => ({ ...r }))
-    next[i] = { ...next[i], ...patch }
-    p.onChange(next)
-  }
+  // A password that was already there when the form opened starts masked.
+  const [masked, setMasked] = useState(() => str(value.password) !== '')
+  const set = (patch: Row) => p.onChange({ ...value, ...patch })
+  const pwId = `${baseId}-password`
+  const isMasked = masked && str(value.password) !== ''
   return (
     <>
-      <ul className={styles.rows} ref={root} aria-describedby={p.describedBy}>
-        {rows.map((r, i) => {
-          const label = `${field.label[p.locale]} ${i + 1}`
-          return (
-            <li key={i}>
-              <fieldset className={styles.group}>
-                <legend className={styles.rowLegend}>{label}</legend>
-                <div className={styles.rowFields}>
-                  <label className={styles.rowField}>
-                    <span>{copy.loginLabel}</span>
-                    <input
-                      data-control="first"
-                      className={controlClass}
-                      type="text"
-                      autoComplete="off"
-                      value={str(r.label)}
-                      readOnly={disabled}
-                      onBlur={p.onBlur}
-                      onChange={(e) => set(i, { label: e.target.value })}
-                    />
-                  </label>
-                  {(() => {
-                    const valueId = i === 0 && p.id ? p.id : `${baseId}-value-${i}`
-                    const isMasked = Boolean(masked[i]) && str(r.value) !== ''
-                    return (
-                      <div className={`${styles.rowField} ${styles.wide}`}>
-                        <div className={styles.labelRow}>
-                          <label htmlFor={valueId}>{copy.loginValue}</label>
-                          {str(r.value) !== '' && (
-                            <button
-                              type="button"
-                              className={styles.small}
-                              aria-controls={valueId}
-                              aria-label={
-                                isMasked
-                                  ? copy.loginShowLabel(label)
-                                  : copy.loginHideLabel(label)
-                              }
-                              onClick={() => setRowMasked(i, !isMasked)}
-                            >
-                              {isMasked ? copy.loginShow : copy.loginHide}
-                            </button>
-                          )}
-                        </div>
-                        {isMasked ? (
-                          <input
-                            id={valueId}
-                            className={controlClass}
-                            type="password"
-                            autoComplete="off"
-                            value={str(r.value)}
-                            readOnly
-                            data-masked
-                          />
-                        ) : (
-                          <textarea
-                            id={valueId}
-                            className={areaClass}
-                            rows={3}
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={str(r.value)}
-                            readOnly={disabled}
-                            onBlur={p.onBlur}
-                            onChange={(e) => set(i, { value: e.target.value })}
-                          />
-                        )}
-                      </div>
-                    )
-                  })()}
-                  <label className={styles.rowField}>
-                    <span>{copy.loginNotes}</span>
-                    <input
-                      className={controlClass}
-                      type="text"
-                      autoComplete="off"
-                      value={str(r.notes)}
-                      readOnly={disabled}
-                      onBlur={p.onBlur}
-                      onChange={(e) => set(i, { notes: e.target.value })}
-                    />
-                  </label>
-                </div>
-                {rows.length > 1 && (
-                  <div className={styles.rowActions}>
-                    <button
-                      type="button"
-                      className={`${styles.small} ${styles.danger}`}
-                      disabled={disabled}
-                      aria-label={copy.removeRow(label)}
-                      onClick={() => {
-                        setMasked((all) => all.filter((_, j) => j !== i))
-                        p.onChange(rows.filter((_, j) => j !== i))
-                      }}
-                    >
-                      {copy.remove}
-                    </button>
-                  </div>
+      <fieldset className={styles.group} aria-describedby={p.describedBy} data-login-method={method ?? ''}>
+        <legend className={styles.rowLegend}>{copy.loginMethodLegend}</legend>
+        <div className={styles.loginMethods} role="radiogroup">
+          {(['password', 'other'] as const).map((m, i) => (
+            <label key={m} className={styles.loginMethod}>
+              <input
+                id={i === 0 ? p.id : undefined}
+                type="radio"
+                name={`${baseId}-method`}
+                value={m}
+                checked={method === m}
+                disabled={disabled}
+                onChange={() => set({ method: m })}
+                onBlur={p.onBlur}
+              />
+              <span>{copy.loginMethod[m]}</span>
+            </label>
+          ))}
+        </div>
+        {method === 'password' && (
+          <div className={styles.rowFields}>
+            <label className={styles.rowField}>
+              <span>{copy.loginUsername}</span>
+              <input
+                className={controlClass}
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                name="login-username"
+                value={str(value.username)}
+                readOnly={disabled}
+                onBlur={p.onBlur}
+                onChange={(e) => set({ username: e.target.value })}
+              />
+            </label>
+            <div className={styles.rowField}>
+              <div className={styles.labelRow}>
+                <label htmlFor={pwId}>{copy.loginPassword}</label>
+                {str(value.password) !== '' && (
+                  <button
+                    type="button"
+                    className={styles.small}
+                    aria-controls={pwId}
+                    aria-label={isMasked ? copy.loginShowLabel : copy.loginHideLabel}
+                    onClick={() => setMasked(!isMasked)}
+                  >
+                    {isMasked ? copy.loginShow : copy.loginHide}
+                  </button>
                 )}
-              </fieldset>
-            </li>
-          )
-        })}
-      </ul>
-      <div className={styles.addRow}>
-        <button
-          type="button"
-          className={styles.small}
-          disabled={disabled}
-          onClick={() => {
-            focusLast.current = true
-            p.onChange([...rows, {}])
-          }}
-        >
-          {copy.addLogin}
-        </button>
-      </div>
+              </div>
+              <input
+                id={pwId}
+                className={controlClass}
+                type={isMasked ? 'password' : 'text'}
+                autoComplete="new-password"
+                spellCheck={false}
+                name="login-password"
+                value={str(value.password)}
+                readOnly={disabled}
+                data-masked={isMasked ? '' : undefined}
+                onBlur={p.onBlur}
+                onChange={(e) => set({ password: e.target.value })}
+              />
+            </div>
+            <label className={`${styles.rowField} ${styles.wide}`}>
+              <span>{copy.loginNotes}</span>
+              <textarea
+                className={areaClass}
+                rows={2}
+                autoComplete="off"
+                name="login-notes"
+                value={str(value.notes)}
+                readOnly={disabled}
+                onBlur={p.onBlur}
+                onChange={(e) => set({ notes: e.target.value })}
+              />
+            </label>
+          </div>
+        )}
+        {method === 'other' && (
+          <div className={styles.rowFields}>
+            <label className={`${styles.rowField} ${styles.wide}`}>
+              <span>{copy.loginInstructions}</span>
+              <textarea
+                className={areaClass}
+                rows={4}
+                autoComplete="off"
+                name="login-instructions"
+                aria-describedby={`${baseId}-instructions-hint`}
+                value={str(value.instructions)}
+                readOnly={disabled}
+                onBlur={p.onBlur}
+                onChange={(e) => set({ instructions: e.target.value })}
+              />
+            </label>
+            <p id={`${baseId}-instructions-hint`} className={`${styles.hint} ${styles.wide}`}>
+              {copy.loginInstructionsHint}
+            </p>
+          </div>
+        )}
+      </fieldset>
       <p className={styles.hint}>{copy.loginEncrypted}</p>
     </>
   )

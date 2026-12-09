@@ -9,7 +9,7 @@ import type { Locale } from '@/lib/i18n'
 import type { ProjectFormCopy } from './copy'
 import { ImageUpload, type ImageBinding } from './ImageUpload'
 import { InfoTip } from './InfoTip'
-import { CredentialList, PersonList, type InviteProps } from './lists'
+import { LoginAccessInput, PersonList, type InviteProps } from './lists'
 import styles from './ProjectForm.module.scss'
 
 /** FormParts' underlined input and boxed textarea, plus the form's read-only look. */
@@ -208,7 +208,7 @@ export function FieldInput(props: FieldInputProps) {
       }
       case 'access_credentials':
         return (
-          <CredentialList
+          <LoginAccessInput
             field={field}
             id={id}
             describedBy={described || undefined}

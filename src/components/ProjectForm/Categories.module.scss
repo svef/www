@@ -417,12 +417,33 @@
       }
     }
 
-    .totalNote {
+    .totalNote,
+    .totalChosen {
       flex-basis: 100%;
       font-size: 0.78rem;
       line-height: 1.35;
     }
+
+    // The title shares its line with the chosen names here, so these come right after it.
+    .totalChosen {
+      order: -1;
+      flex-basis: auto;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .totalTitle {
+      order: -2;
+    }
   }
+}
+
+// The chosen categories, beside the title; long lists wrap.
+.totalChosen {
+  margin: 0;
+  color: var(--color-white);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .totalTitle {
@@ -451,6 +472,27 @@
   // With nothing chosen the note is all there is: beside the title.
   .totalTitle + & {
     grid-column: auto;
+  }
+
+  // "If you finish before …", with the prices it is about beside it.
+  &[data-total-early-note] {
+    grid-column: auto;
+  }
+}
+
+// A note on the card from the category data (Logged-In Platform: only on its own).
+.cardNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-white);
+  font-size: 0.95rem;
+
+  svg {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-violet);
   }
 }
 

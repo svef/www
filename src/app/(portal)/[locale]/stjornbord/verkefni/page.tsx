@@ -153,7 +153,14 @@ export default async function AdminProjectsPage({
         <a href={entryHref(entryId)}>{r.projectTitle || '–'}</a>
         <span className={styles.cellNote}>{r.creatorEmail}</span>
       </th>
-      <td>{r.categoryName}</td>
+      <td>
+        {r.categoryName}
+        {r.otherLogin && (
+          <span className={styles.cellNote} data-other-login={r.otherLogin}>
+            {c.otherLoginTag[r.otherLogin]}
+          </span>
+        )}
+      </td>
       <td>
         {r.company ?? <span className={styles.muted}>{c.noCompany}</span>}
         {r.exported && <span className={styles.cellNote}>{c.exportedTag}</span>}

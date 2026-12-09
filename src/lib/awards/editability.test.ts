@@ -47,7 +47,6 @@ describe('after submitting', () => {
   it.each([
     'links',
     'appLinks',
-    'requiresLogin',
     'loginInformation',
     'campaignArchive',
     'image',

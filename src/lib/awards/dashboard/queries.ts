@@ -19,6 +19,7 @@ import {
 import { priceFor } from '../pricing'
 import { LOCK_TTL_MS } from '../projects/lock-rules'
 import { isSubmittedLike, type EntryStatus } from '../types'
+import { loginStandIn } from '../projects/credential-shape'
 import { missingForDraft } from './missing'
 import { rankProjects } from './rank'
 import type {
@@ -116,10 +117,15 @@ export async function loadDashboard(
         .where(and(inArray(projectPerson.projectId, projectIds), isNull(projectPerson.deletedAt)))
         .orderBy(asc(projectPerson.sortOrder), asc(projectPerson.createdAt)),
       db
-        .select({ projectId: credential.projectId, n: sql<number>`count(*)::int` })
+        .select({
+          projectId: credential.projectId,
+          method: credential.method,
+          usernameBytes: sql<number | null>`octet_length(${credential.usernameEncrypted})`,
+          valueBytes: sql<number>`octet_length(${credential.valueEncrypted})`,
+        })
         .from(credential)
         .where(and(inArray(credential.projectId, projectIds), isNull(credential.deletedAt)))
-        .groupBy(credential.projectId),
+        .orderBy(asc(credential.createdAt)),
       db
         .select({ projectId: entryFile.projectId })
         .from(entryFile)
@@ -171,7 +177,8 @@ export async function loadDashboard(
 
   const billingById = new Map(billing.map((b) => [b.id, b]))
   const lockByProject = new Map(locks.map((l) => [l.lock.projectId, l]))
-  const credCount = new Map(credentials.map((c) => [c.projectId, c.n]))
+  const credsByProject = new Map<string, typeof credentials>()
+  for (const c of credentials) credsByProject.set(c.projectId, [...(credsByProject.get(c.projectId) ?? []), c])
   const hasImage = new Set(images.map((i) => i.projectId))
   const accepted = new Set(terms.map((t) => t.projectId))
 
@@ -234,7 +241,7 @@ export async function loadDashboard(
                 entryAnswers: entryOwn,
                 hasImage: hasImage.has(p.id),
                 termsAccepted: accepted.has(p.id),
-                credentialCount: credCount.get(p.id) ?? 0,
+                login: loginStandIn(credsByProject.get(p.id) ?? []),
               })
             : [],
         requests: reqs,

@@ -429,24 +429,45 @@ describe.skipIf(!url)('project service', () => {
     })
 
     it('keeps the login details encrypted at rest and out of the event log, but readable by the editor', async () => {
-      const { id, owner } = await editing()
-      const secret = 'jury@example.com / correct-horse-battery'
+      const { id, owner } = await editing(['logged-in-platform'])
       const r = await saveAnswers(db, {
         userId: owner, projectId: id, now: at(1),
-        patch: { answers: { requiresLogin: true, loginInformation: [{ value: secret, notes: 'staging' }] } },
+        patch: { answers: { loginInformation: { method: 'password', username: 'jury@example.com', password: 'correct-horse-battery', notes: 'staging' } } },
       })
-      expect(r.saved.sort()).toEqual(['loginInformation', 'requiresLogin'])
+      expect(r.saved).toEqual(['loginInformation'])
       const rows = await db.select().from(schema.credential).where(eq(schema.credential.projectId, id))
       expect(rows).toHaveLength(1)
+      expect(rows[0].method).toBe('password')
       expect(rows[0].valueEncrypted.toString('utf8')).not.toContain('correct-horse')
+      expect(rows[0].usernameEncrypted?.toString('utf8')).not.toContain('jury@example')
       const log = JSON.stringify(await events(id))
       expect(log).not.toContain('correct-horse')
+      expect(log).not.toContain('jury@example')
       expect(log).toContain('[redacted]')
       const view = await loadProject(db, { userId: owner, projectId: id, now: at(2) })
-      expect(view.answers.loginInformation).toEqual([{ value: secret, notes: 'staging' }])
+      expect(view.answers.loginInformation).toEqual({ method: 'password', username: 'jury@example.com', password: 'correct-horse-battery', notes: 'staging' })
       // No project_answer row holds them either.
       const answers = await db.select().from(schema.projectAnswer).where(eq(schema.projectAnswer.projectId, id))
       expect(JSON.stringify(answers)).not.toContain('correct-horse')
+    })
+
+    it('stores an other login as its explanation, replacing the earlier row and its review mark', async () => {
+      const { id, owner } = await editing(['logged-in-platform'])
+      await saveAnswers(db, { userId: owner, projectId: id, now: at(1), patch: { answers: { loginInformation: { method: 'password', username: 'u', password: 'p' } } } })
+      await db.update(schema.credential).set({ reviewedAt: at(1) }).where(eq(schema.credential.projectId, id))
+      await saveAnswers(db, { userId: owner, projectId: id, now: at(2), patch: { answers: { loginInformation: { method: 'other', instructions: 'Rafræn skilríki, boð sent á dómnefnd' } } } })
+      const live = (await db.select().from(schema.credential).where(eq(schema.credential.projectId, id))).filter((c) => !c.deletedAt)
+      expect(live).toHaveLength(1)
+      expect(live[0]).toMatchObject({ method: 'other', usernameEncrypted: null, reviewedAt: null })
+      const view = await loadProject(db, { userId: owner, projectId: id, now: at(3) })
+      expect(view.answers.loginInformation).toEqual({ method: 'other', instructions: 'Rafræn skilríki, boð sent á dómnefnd' })
+    })
+
+    it('does not take login details outside the Logged-In Platform category', async () => {
+      const { id, owner } = await editing(['marketing-website'])
+      const r = await saveAnswers(db, { userId: owner, projectId: id, now: at(1), patch: { answers: { loginInformation: { method: 'other', instructions: 'x' } } } })
+      expect(r.saved).toEqual([])
+      expect(r.rejected).toEqual([{ fieldKey: 'loginInformation', reason: 'hidden' }])
     })
 
     it('saves entry answers per category and logs them against the entry', async () => {
@@ -503,13 +524,13 @@ describe.skipIf(!url)('project service', () => {
       expect((await refusal(setCategories(db, { userId: owner, projectId: id, categories: ['app', 'ai-solution'], now: at(1) }))).code).toBe('category_withdrawn')
     })
 
-    it('forces requires-login on when Logged-In Platform is chosen', async () => {
+    it('keeps Logged-In Platform on its own', async () => {
       const { id, owner } = await editing([])
+      const both = await refusal(setCategories(db, { userId: owner, projectId: id, categories: ['logged-in-platform', 'app'], now: at(1) }))
+      expect(both.code).toBe('selection_invalid')
+      expect(both.toPayload().violations?.[0].kind).toBe('exclusion')
       await setCategories(db, { userId: owner, projectId: id, categories: ['logged-in-platform'], now: at(1) })
-      const view = await loadProject(db, { userId: owner, projectId: id, now: at(2) })
-      expect(view.answers.requiresLogin).toBe(true)
-      const r = await saveAnswers(db, { userId: owner, projectId: id, now: at(3), patch: { answers: { requiresLogin: false } } })
-      expect(r.errors[0].code).toBe('forcedValue')
+      expect((await loadProject(db, { userId: owner, projectId: id, now: at(2) })).categories).toEqual(['logged-in-platform'])
     })
   })
 })

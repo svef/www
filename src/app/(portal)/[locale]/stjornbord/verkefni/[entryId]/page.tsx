@@ -15,7 +15,7 @@ import { inputClass } from '@/components/FormParts/FormParts'
 import { GrowText } from '@/components/GrowText/GrowText'
 import { entryCopy } from '../../entry-copy'
 import styles from '../../admin.module.scss'
-import { transferProjectAction } from './actions'
+import { markLoginReviewedAction, transferProjectAction } from './actions'
 import { CredentialsViewer } from './CredentialsViewer'
 import { Requests } from './Requests'
 import { ownValue } from '@/lib/own-key'
@@ -32,6 +32,7 @@ type Search = {
   request?: string
   mail?: string
   request_error?: string
+  login?: string
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -44,8 +45,12 @@ function describe(e: StaffEntryEvent, c: (typeof entryCopy)[Locale]): string {
   const data = (e.data ?? {}) as Record<string, unknown>
   if (e.type === 'project_transferred')
     return `${data.fromEmail ?? '?'} → ${data.toEmail ?? '?'}`
-  if (e.type === 'credentials_viewed')
-    return typeof data.count === 'number' ? `${data.count}` : ''
+  if (e.type === 'credentials_viewed' || e.type === 'login_reviewed')
+    return data.method === 'password' || data.method === 'other'
+      ? c.loginMethod[data.method]
+      : typeof data.count === 'number'
+        ? `${data.count}`
+        : ''
   if (e.type === 'invoicing_exported')
     return typeof data.format === 'string' ? data.format.toUpperCase() : ''
   const before = (e.before ?? null) as Record<string, unknown> | null
@@ -369,20 +374,61 @@ export default async function StaffEntryPage({
             {c.credentialsTitle}
           </h2>
           <p className={styles.text}>{c.credentialsLead}</p>
-          <p className={styles.text}>{c.credentialsCount(view.credentialCount)}</p>
-          <CredentialsViewer
-            entryId={view.entryId}
-            locale={locale}
-            count={view.credentialCount}
-            copy={{
-              show: c.credentialsShow,
-              hide: c.credentialsHide,
-              error: c.credentialsError,
-              label: c.credentialLabel,
-              value: c.credentialValue,
-              notes: c.credentialNotes,
-            }}
-          />
+          {view.login ? (
+            <dl className={styles.facts} data-testid="login-summary">
+              <div className={styles.fact}>
+                <dt>{c.loginMethodLabel}</dt>
+                <dd data-login-method={view.login.method}>{c.loginMethod[view.login.method]}</dd>
+              </div>
+              {view.login.method === 'other' && (
+                <div className={styles.fact}>
+                  <dt>{c.loginReviewLabel}</dt>
+                  <dd data-testid="login-review">
+                    {view.login.reviewedAt
+                      ? c.loginReviewed(view.login.reviewedByName ?? c.system, stamp(view.login.reviewedAt))
+                      : c.loginNotReviewed}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          ) : (
+            <p className={styles.text}>{c.credentialsNone}</p>
+          )}
+          {search.login === 'reviewed' && (
+            <p className={styles.text} role="status">
+              {c.loginMarked}
+            </p>
+          )}
+          {search.login === 'error' && (
+            <p className={styles.error} role="alert">
+              {c.loginMarkError}
+            </p>
+          )}
+          {view.login && (
+            <CredentialsViewer
+              entryId={view.entryId}
+              locale={locale}
+              copy={{
+                show: c.credentialsShow,
+                hide: c.credentialsHide,
+                error: c.credentialsError,
+                none: c.credentialsNone,
+                username: c.credentialUsername,
+                password: c.credentialPassword,
+                instructions: c.credentialInstructions,
+                notes: c.credentialNotes,
+              }}
+            />
+          )}
+          {view.login?.method === 'other' && !view.login.reviewedAt && (
+            <form action={markLoginReviewedAction} className={styles.actions}>
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="entryId" value={view.entryId} />
+              <button type="submit" className={`btn-grow ${styles.secondary}`} data-testid="mark-login-reviewed">
+                <GrowText>{c.loginMarkReviewed}</GrowText>
+              </button>
+            </form>
+          )}
         </section>
 
         <section

@@ -560,7 +560,7 @@ function VerifyNotice({ email, locale }: { email: string; locale: Locale }) {
 }
 
 /** Tab wraps inside the dialog instead of leaving it for the browser's own controls. */
-function trapTab(e: React.KeyboardEvent<HTMLDialogElement>) {
+export function trapTab(e: React.KeyboardEvent<HTMLDialogElement>) {
   if (e.key !== 'Tab') return
   const items = [
     ...e.currentTarget.querySelectorAll<HTMLElement>(

@@ -238,10 +238,15 @@
         "en": "Projects that require login"
       },
       "description": {
-        "is": "Nýr flokkur fyrir verkefni sem krefjast innskráningar, til dæmis „mínar síður“, þjónustugáttir og innri vefir. Dómnefnd þarf að geta skráð sig inn, annaðhvort með almennum aðgangi eða prufuaðgangi sem fylgir innsendingu. Myndbönd eða skjáskot duga ekki.",
-        "en": "A new category for projects that require logins, for example \"my pages\", service portals and intranets. The jury must be able to log in, either with a regular account or a demo account included with the submission. Videos and screenshots aren’t enough."
+        "is": "Flokkur fyrir verkefni sem krefjast innskráningar, svo sem „mínar síður“, þjónustugáttir og innri vefir. Við innsendingu skulu fylgja innskráningarupplýsingar og skýrar leiðbeiningar fyrir dómara. Dómarar starfa undir nafnleynd og þurfa að geta skráð sig inn án þess að gefa upp nafn, persónulegt netfang eða aðrar persónugreinanlegar upplýsingar. Aðgangurinn þarf að virka í gegnum allt dómaratímabilið. Myndbönd og skjáskot koma ekki í stað aðgangs að verkefninu.",
+        "en": "A category for projects that require logging in, such as “my pages”, service portals and intranets. Submissions must include login details and clear instructions for the judges. Judges work anonymously and must be able to log in without giving their name, a personal email address or any other personally identifiable information. The access has to work throughout the judging period. Videos and screenshots are no substitute for access to the project."
       },
-      "price": 38900
+      "price": 38900,
+      "exclusive": true,
+      "note": {
+        "is": "Verkefni sem krefst innskráningar getur aðeins verið í þessum flokki. Ef hluti verkefnisins er opinn öllum án innskráningar og þú vilt senda hann inn líka, þarf hann að vera sérstök innsending.",
+        "en": "A project that requires logging in can only be entered in this category. If part of the project is open to everyone without logging in and you want to enter that too, it has to be a separate submission."
+      }
     },
     {
       "slug": "ai-solution",
@@ -328,8 +333,8 @@
         "en": "Fully vibe-coded projects, judged by AI"
       },
       "description": {
-        "is": "Nýr flokkur fyrir verkefni sem urðu alfarið til með væbkóðun, þar sem gervigreind skrifar allan kóðann eftir lýsingu höfundar. Þetta er eini flokkurinn þar sem gervigreind dæmir verkefnin í stað hefðbundinnar dómnefndar.",
-        "en": "A new category for projects built entirely through vibe coding, where AI writes all the code from the author’s description. This is the only category judged by AI instead of a regular jury."
+        "is": "Nýr flokkur fyrir verkefni sem urðu alfarið til með væbkóðun, þar sem gervigreind skrifar allan kóðann eftir lýsingu höfundar. Höfundur má hvorki skrifa kóðann né breyta honum sjálfur. Allar breytingar þurfa að fara í gegnum gervigreindina. Þetta er eini flokkurinn þar sem gervigreind dæmir verkefnin í stað hefðbundinnar dómnefndar.",
+        "en": "A new category for projects built entirely through vibe coding, where AI writes all the code from the author’s description. The author may not write or edit any of the code by hand. Every change has to go through AI. This is the only category judged by AI instead of a regular jury."
       },
       "price": 9900
     },

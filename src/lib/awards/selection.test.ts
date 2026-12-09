@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from './categories'
 import {
+  exclusiveSwitch,
   assertSelectionAllowed,
   blockedOptions,
   SelectionError,
@@ -18,6 +19,7 @@ describe('blockedOptions', () => {
       'company-website-large',
       'company-website-medium',
       'company-website-startup',
+      'logged-in-platform',
     ])
     expect(blocked['company-website-large']).toMatchObject({
       kind: 'group',
@@ -64,7 +66,7 @@ describe('blockedOptions', () => {
 
   it('works with custom rules (a non select_one group allows several)', () => {
     const rules = {
-      categories: CATEGORIES,
+      categories: CATEGORIES.map((c) => ({ ...c, exclusive: undefined })),
       groups: [
         {
           slug: 'company-website',
@@ -77,6 +79,57 @@ describe('blockedOptions', () => {
       exclusions: [],
     }
     expect(blockedOptions(['company-website-small'], rules)).toEqual({})
+  })
+})
+
+describe('the exclusive Logged-In Platform category', () => {
+  it('blocks every other category once chosen, marked exclusive, with a reason in both languages', () => {
+    const blocked = blockedOptions(['logged-in-platform'])
+    expect(Object.keys(blocked)).toHaveLength(CATEGORIES.length - 1)
+    expect(blocked.app).toMatchObject({ kind: 'exclusion', because: 'logged-in-platform', exclusive: true })
+    expect(blocked.app.message.is).toBeTruthy()
+    expect(blocked.app.message.en).toBeTruthy()
+  })
+
+  it('is blocked, marked exclusive, once anything else is chosen', () => {
+    expect(blockedOptions(['app'])['logged-in-platform']).toMatchObject({ kind: 'exclusion', because: 'app', exclusive: true })
+  })
+
+  it('keeps a plain exclusion pair unmarked', () => {
+    expect(blockedOptions(['student-project'])['passion-project'].exclusive).toBeUndefined()
+  })
+
+  it('plans the switch to it, dropping everything else', () => {
+    expect(exclusiveSwitch(['app', 'ai-solution', 'logged-in-platform'], 'logged-in-platform')).toEqual({
+      direction: 'to',
+      exclusive: 'logged-in-platform',
+      candidate: 'logged-in-platform',
+      drop: ['app', 'ai-solution'],
+      next: ['logged-in-platform'],
+    })
+  })
+
+  it('plans the switch away from it, dropping only it', () => {
+    expect(exclusiveSwitch(['logged-in-platform', 'company-website-small'], 'company-website-small')).toEqual({
+      direction: 'from',
+      exclusive: 'logged-in-platform',
+      candidate: 'company-website-small',
+      drop: ['logged-in-platform'],
+      next: ['company-website-small'],
+    })
+  })
+
+  it('has nothing to plan without a conflict', () => {
+    expect(exclusiveSwitch(['logged-in-platform'], 'logged-in-platform')).toBeNull()
+    expect(exclusiveSwitch(['app', 'ai-solution'], 'ai-solution')).toBeNull()
+  })
+
+  it('is refused together with any other category', () => {
+    expect(selectionViolations(['logged-in-platform'])).toEqual([])
+    expect(selectionViolations(['logged-in-platform', 'app'])).toEqual([
+      expect.objectContaining({ kind: 'exclusion', categories: ['logged-in-platform', 'app'] }),
+    ])
+    expect(() => assertSelectionAllowed(['app', 'logged-in-platform'])).toThrow(SelectionError)
   })
 })
 

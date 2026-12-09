@@ -27,7 +27,7 @@ const codes = (r: ValidationResult) =>
 describe('validateProjectAnswers: required fields', () => {
   it('accepts a complete answer set and applies defaults', () => {
     const r = validateProjectAnswers(['ecommerce-website'], valid)
-    expect(r).toEqual({ ok: true, data: { ...valid, requiresLogin: false } })
+    expect(r).toEqual({ ok: true, data: valid })
   })
 
   it('reports every missing required visible field', () => {
@@ -132,11 +132,10 @@ describe('hidden fields are neither required nor validated', () => {
     ])
   })
 
-  it('does not require loginInformation when requiresLogin is false, and drops it', () => {
+  it('drops loginInformation outside the Logged-In Platform category', () => {
     const r = validateProjectAnswers(['ecommerce-website'], {
       ...valid,
-      requiresLogin: false,
-      loginInformation: [{ value: 'x' }],
+      loginInformation: { method: 'other', instructions: 'x' },
     })
     expect(r.ok && r.data).not.toHaveProperty('loginInformation')
   })
@@ -152,82 +151,41 @@ describe('hidden fields are neither required nor validated', () => {
   })
 })
 
-describe('requiresLogin and loginInformation', () => {
-  it('loginInformation is required whenever requiresLogin is true', () => {
-    expect(
-      codes(
-        validateProjectAnswers(['ecommerce-website'], { ...valid, requiresLogin: true }),
-      ),
-    ).toEqual(['loginInformation:required'])
-    expect(
-      validateProjectAnswers(['ecommerce-website'], {
-        ...valid,
-        requiresLogin: true,
-        loginInformation: [{ label: 'Test', value: 'user / pass', notes: 'n' }],
-      }).ok,
-    ).toBe(true)
+describe('loginInformation (Logged-In Platform)', () => {
+  const login = (v: unknown, mode: 'submit' | 'draft' = 'submit') =>
+    codes(validateProjectAnswers(['logged-in-platform'], { ...valid, loginInformation: v }, mode))
+
+  it('is required in the Logged-In Platform category', () => {
+    expect(codes(validateProjectAnswers(['logged-in-platform'], valid))).toEqual(['loginInformation:required'])
   })
 
-  it('is forced true for logged-in-platform when absent', () => {
-    const r = validateProjectAnswers(['logged-in-platform'], valid)
-    expect(codes(r)).toEqual(['loginInformation:required'])
-    const ok = validateProjectAnswers(['logged-in-platform'], {
-      ...valid,
-      loginInformation: [{ value: 'x' }],
-    })
-    expect(ok).toMatchObject({ ok: true, data: { requiresLogin: true } })
+  it('takes a username and password, with optional notes', () => {
+    expect(login({ method: 'password', username: 'dómari', password: 'pw' })).toEqual([])
+    expect(login({ method: 'password', username: 'dómari', password: 'pw', notes: 'Tvíþátta' })).toEqual([])
+    expect(login({ method: 'password', username: 'dómari' })).toEqual(['loginInformation.password:loginPasswordRequired'])
+    expect(login({ method: 'password', password: 'pw', username: '  ' })).toEqual(['loginInformation.username:loginUsernameRequired'])
   })
 
-  it('rejects an explicit false for logged-in-platform (cannot be changed)', () => {
+  it('requires an explanation for another way of logging in', () => {
+    expect(login({ method: 'other', instructions: 'Rafræn skilríki, við sendum boð' })).toEqual([])
+    expect(login({ method: 'other' })).toEqual(['loginInformation.instructions:loginInstructionsRequired'])
+    expect(login({ method: 'other', instructions: '' })).toEqual(['loginInformation.instructions:loginInstructionsRequired'])
+  })
+
+  it('needs a known method, and keeps only the parts of the chosen one', () => {
+    expect(login({ method: 'sms', instructions: 'x' })).toEqual(['loginInformation.method:invalidType'])
+    expect(login({ instructions: 'x' })).toEqual(['loginInformation.method:required'])
     const r = validateProjectAnswers(['logged-in-platform'], {
       ...valid,
-      requiresLogin: false,
-      loginInformation: [{ value: 'x' }],
+      loginInformation: { method: 'other', instructions: 'x', username: 'u', password: 'p' },
     })
-    expect(codes(r)).toEqual(['requiresLogin:forcedValue'])
+    expect(r.ok && r.data.loginInformation).toEqual({ method: 'other', instructions: 'x' })
   })
 
-  it('accepts an explicit true for logged-in-platform; other categories can choose', () => {
-    expect(
-      validateProjectAnswers(['logged-in-platform'], {
-        ...valid,
-        requiresLogin: true,
-        loginInformation: [{ value: 'x' }],
-      }).ok,
-    ).toBe(true)
-    expect(
-      validateProjectAnswers(['app', 'logged-in-platform'], {
-        ...valid,
-        links: undefined,
-        appLinks: ['https://a.is'],
-        requiresLogin: false,
-        loginInformation: [{ value: 'x' }],
-      }).ok,
-    ).toBe(false)
-    expect(
-      validateProjectAnswers(['ecommerce-website'], { ...valid, requiresLogin: false })
-        .ok,
-    ).toBe(true)
-  })
-
-  it('credential entries need a value, within limits', () => {
-    const base = { ...valid, requiresLogin: true }
-    expect(
-      codes(
-        validateProjectAnswers(['ecommerce-website'], {
-          ...base,
-          loginInformation: [{ label: 'x' }],
-        }),
-      ),
-    ).toEqual(['loginInformation.0.value:required'])
-    expect(
-      codes(
-        validateProjectAnswers(['ecommerce-website'], {
-          ...base,
-          loginInformation: [{ value: 'x'.repeat(2001) }],
-        }),
-      ),
-    ).toEqual(['loginInformation.0.value:tooLong'])
+  it('accepts a half-filled login in a draft, within limits', () => {
+    expect(login({ method: 'other' }, 'draft')).toEqual([])
+    expect(login({ method: 'password', username: 'u' }, 'draft')).toEqual([])
+    expect(login({ method: 'other', instructions: 'x'.repeat(2001) }, 'draft')).toEqual(['loginInformation.instructions:tooLong'])
   })
 })
 
@@ -513,10 +471,7 @@ describe('image field value', () => {
 
 describe('draft mode (autosave)', () => {
   it('accepts incomplete input but still checks formats and limits', () => {
-    expect(validateProjectAnswers(['app', 'logged-in-platform'], {}, 'draft')).toEqual({
-      ok: true,
-      data: { requiresLogin: true },
-    })
+    expect(validateProjectAnswers(['logged-in-platform'], {}, 'draft')).toEqual({ ok: true, data: {} })
     expect(
       validateProjectAnswers(['app'], { owners: [{ name: 'A' }], links: [] }, 'draft').ok,
     ).toBe(true)
@@ -531,12 +486,7 @@ describe('draft mode (autosave)', () => {
     ).toEqual(['appLinks.0:invalidUrl', 'title:tooLong'])
   })
 
-  it('still enforces the forced value and the canEdit/email rule', () => {
-    expect(
-      codes(
-        validateProjectAnswers(['logged-in-platform'], { requiresLogin: false }, 'draft'),
-      ),
-    ).toEqual(['requiresLogin:forcedValue'])
+  it('still enforces the canEdit/email rule', () => {
     expect(
       codes(
         validateProjectAnswers(
@@ -559,7 +509,7 @@ describe('every category is valid with a complete answer set', () => {
     school: 'x',
     programme: 'x',
     campaignPeriod: { start: '2026-01-01', end: '2026-01-02' },
-    loginInformation: [{ value: 'x' }],
+    loginInformation: { method: 'password', username: 'u', password: 'p' },
   }
   for (const c of CATEGORIES) {
     it(c.slug, () => {

@@ -725,3 +725,61 @@
   width: 100%;
   accent-color: var(--color-violet);
 }
+
+// The login method: two square radio choices, side by side (stacked on phones), in the
+// same look as the payer choice.
+.loginMethods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.loginMethod {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    cursor: inherit;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+    }
+
+    &:checked {
+      border-color: var(--color-violet);
+
+      &::before {
+        background: var(--color-violet);
+      }
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--muted);
+    }
+
+    &:checked:hover {
+      border-color: var(--color-violet);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}

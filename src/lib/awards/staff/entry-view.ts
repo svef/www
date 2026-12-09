@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
 import type { AwardsDb } from '../db/client'
 import {
   billingProfile,
@@ -15,6 +15,7 @@ import {
   user,
 } from '../db/schema'
 import { currentImage } from '../files/queries'
+import { credentialMethod } from './credentials'
 import { ENTRY_FIELDS, PROJECT_FIELDS, type FieldDefinition } from '../fields'
 import type { EntryStatus } from '../types'
 import { resolveAnswers } from '../visibility'
@@ -81,9 +82,15 @@ export type StaffEntryView = {
   /** The fields that apply to this entry's project, in definition order. */
   adminFields: FieldDefinition[]
   juryFields: FieldDefinition[]
-  /** How many login details exist; their values are not loaded. */
-  credentialCount: number
+  /** The project's login, as far as it can be told without decrypting; null when there is none. */
+  login: StaffLoginSummary | null
   events: StaffEntryEvent[]
+}
+
+export type StaffLoginSummary = {
+  method: 'password' | 'other'
+  reviewedAt: Date | null
+  reviewedByName: string | null
 }
 
 /** Fields shown through other sections (login details have their own, people and image are admin rows). */
@@ -192,10 +199,20 @@ export async function getStaffEntryView(
         .limit(1)
   const file = live ?? latest
 
-  const [{ credentialCount }] = await db
-    .select({ credentialCount: count() })
+  const creds = await db
+    .select({ method: credential.method, reviewedAt: credential.reviewedAt, reviewerName: user.name, reviewerEmail: user.email })
     .from(credential)
+    .leftJoin(user, eq(user.id, credential.reviewedBy))
     .where(and(eq(credential.projectId, p.id), isNull(credential.deletedAt)))
+    .orderBy(asc(credential.createdAt))
+  const reviewed = creds.length && creds.every((c) => c.reviewedAt) ? creds[creds.length - 1] : null
+  const login: StaffLoginSummary | null = creds.length
+    ? {
+        method: credentialMethod(creds),
+        reviewedAt: reviewed?.reviewedAt ?? null,
+        reviewedByName: reviewed ? (reviewed.reviewerName || reviewed.reviewerEmail) : null,
+      }
+    : null
 
   const events = await db
     .select({
@@ -245,7 +262,7 @@ export async function getStaffEntryView(
     answers: resolved,
     adminFields: shown.filter((f) => f.visibility === 'admin'),
     juryFields: shown.filter((f) => f.visibility !== 'admin'),
-    credentialCount,
+    login,
     events: events.map(({ ev, actorName, actorEmail }) => ({
       id: ev.id,
       type: ev.type,

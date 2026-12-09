@@ -29,6 +29,12 @@ export const ERROR_MESSAGES = {
     is: 'Netfang þarf til að bjóða einhverjum að breyta.',
     en: 'An email is needed to invite someone to edit.',
   },
+  loginUsernameRequired: { is: 'Settu inn notandanafn.', en: 'Enter a username.' },
+  loginPasswordRequired: { is: 'Settu inn lykilorð.', en: 'Enter a password.' },
+  loginInstructionsRequired: {
+    is: 'Lýstu hvernig dómnefnd kemst inn.',
+    en: 'Describe how the jury gets in.',
+  },
   kennitalaFormat: { is: 'Kennitala er 10 tölustafir.', en: 'A kennitala is 10 digits.' },
   kennitalaInvalid: { is: 'Kennitalan er ógild.', en: 'This kennitala is not valid.' },
   imageDimensions: {

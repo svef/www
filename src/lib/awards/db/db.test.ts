@@ -31,18 +31,19 @@ describe.skipIf(!url)('awards database', () => {
     return rows[0].n as number
   }
 
-  it('seeds the 2026 edition, group, 18 categories and the exclusion', async () => {
+  it('seeds the 2026 edition, group, 18 categories and the exclusions', async () => {
     expect(await count('edition')).toBe(1)
     expect(await count('category_group')).toBe(1)
     expect(await count('category')).toBe(18)
-    expect(await count('category_exclusion')).toBe(1)
+    // The student/passion pair, plus Logged-In Platform against each of the other 17.
+    expect(await count('category_exclusion')).toBe(18)
   })
 
   it('is idempotent', async () => {
     await seedAwards(db())
     expect(await count('edition')).toBe(1)
     expect(await count('category')).toBe(18)
-    expect(await count('category_exclusion')).toBe(1)
+    expect(await count('category_exclusion')).toBe(18)
   })
 
   it('stores the edition bounds and the grouped tiers', async () => {

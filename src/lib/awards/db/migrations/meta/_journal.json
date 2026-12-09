@@ -71,6 +71,13 @@
       "when": 1796749056423,
       "tag": "0009_jury_nominations",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796841631357,
+      "tag": "0010_credential_login_method",
+      "breakpoints": true
     }
   ]
 }

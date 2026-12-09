@@ -45,6 +45,17 @@ describe('redactChange', () => {
     expect(r.after).toEqual({ redacted: REDACTED, items: 2 })
     expect(JSON.stringify(r)).not.toContain(secret)
   })
+
+  it('keeps the login method, which is not secret, and nothing else', () => {
+    const r = redactChange({
+      fieldKey: 'loginInformation',
+      before: { method: 'other', instructions: 'Rafræn skilríki' },
+      after: { method: 'password', username: 'dómari', password: 'hunter2' },
+    })
+    expect(r.before).toEqual({ redacted: REDACTED, items: 1, method: 'other' })
+    expect(r.after).toEqual({ redacted: REDACTED, items: 1, method: 'password' })
+    expect(JSON.stringify(r)).not.toMatch(/hunter2|dómari|Rafræn/)
+  })
 })
 
 describe('credential encryption', () => {

@@ -11,12 +11,12 @@ import {
   resolveRequestAsStaff,
 } from '@/lib/awards/requests/service'
 import { serverNow } from '@/lib/awards/staff/clock'
-import { viewCredentials, type DecryptedCredential } from '@/lib/awards/staff/credentials'
+import { markLoginReviewed, viewCredentials, type DecryptedLogin } from '@/lib/awards/staff/credentials'
 import { transferProject } from '@/lib/awards/staff/transfer'
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from '@/lib/i18n'
 import { ADMIN } from '@/lib/portal/paths'
 
-export type RevealResult = { ok: true; items: DecryptedCredential[] } | { ok: false }
+export type RevealResult = { ok: true; login: DecryptedLogin | null } | { ok: false }
 
 /**
  * Decrypts the entry's login details for the signed-in admin. Each call writes a
@@ -28,8 +28,8 @@ export async function revealCredentialsAction(entryId: string, localeValue: stri
   const locale: Locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE
   const user = await requireAdmin({ locale, next: localePath(ADMIN.projects, locale) })
   try {
-    const items = await viewCredentials(getAwardsDb(), { entryId, actorUserId: user.id })
-    return { ok: true, items }
+    const login = await viewCredentials(getAwardsDb(), { entryId, actorUserId: user.id })
+    return { ok: true, login }
   } catch {
     // Not-found and decryption failures look the same to the page, and carry nothing secret.
     return { ok: false }
@@ -39,6 +39,20 @@ export async function revealCredentialsAction(entryId: string, localeValue: stri
 const text = (form: FormData, key: string) => {
   const v = form.get(key)
   return typeof v === 'string' ? v : ''
+}
+
+/** Marks the project's login as reviewed (a `login_reviewed` event), then returns to the entry. */
+export async function markLoginReviewedAction(form: FormData): Promise<void> {
+  const localeValue = text(form, 'locale')
+  const locale: Locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE
+  const entryId = text(form, 'entryId')
+  const here = localePath(ADMIN.entry(encodeURIComponent(entryId)), locale)
+  const user = await requireAdmin({ locale, next: here })
+  const ok = await markLoginReviewed(getAwardsDb(), { entryId, actorUserId: user.id, now: serverNow() }).then(
+    () => true,
+    () => false,
+  )
+  redirect(`${here}?login=${ok ? 'reviewed' : 'error'}#credentials`)
 }
 
 /** Transfers the entry's project to the account with the given email, then returns to the entry. */

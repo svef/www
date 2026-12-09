@@ -24,6 +24,11 @@ export type BlockReason = {
   /** The currently selected category that causes the block. */
   because: string
   group?: string
+  /**
+   * The block comes from an exclusive category (Logged-In Platform). The form asks before
+   * switching instead of greying the option out, unless a submitted entry pins the selection.
+   */
+  exclusive?: boolean
   message: Localized
 }
 
@@ -56,6 +61,19 @@ function reasonFor(
       message: {
         is: `Aðeins einn flokkur í „${group.name.is}“ er leyfður. Þú hefur valið „${a.is}“.`,
         en: `Only one category in “${group.name.en}” is allowed. You have chosen “${a.en}”.`,
+      },
+    }
+  }
+  const exclusive = [candidate, selected].find((s) => rules.categories.find((c) => c.slug === s)?.exclusive)
+  if (exclusive) {
+    const x = nameOf(rules, exclusive)
+    return {
+      kind: 'exclusion',
+      because: selected,
+      exclusive: true,
+      message: {
+        is: `Verkefni í „${x.is}“ getur ekki verið í öðrum flokkum.`,
+        en: `A project in “${x.en}” can't be in any other category.`,
       },
     }
   }
@@ -142,4 +160,45 @@ export function assertSelectionAllowed(
 ): void {
   const violations = selectionViolations(selection, rules)
   if (violations.length) throw new SelectionError(violations)
+}
+
+/**
+ * Choosing `candidate` would give the selection `next`. When that mixes an exclusive category
+ * (Logged-In Platform) with others, the form asks before switching: to the exclusive category
+ * alone (`to`), or away from it (`from`). Returns what would be dropped and the selection after
+ * the switch; null when there is no conflict with an exclusive category.
+ */
+export type ExclusiveSwitch = {
+  direction: 'to' | 'from'
+  exclusive: string
+  candidate: string
+  /** Categories the switch deselects. */
+  drop: string[]
+  /** The selection after switching. */
+  next: string[]
+}
+
+export function exclusiveSwitch(
+  next: readonly string[],
+  candidate: string,
+  rules: SelectionRules = DEFAULT_RULES,
+): ExclusiveSwitch | null {
+  const isExclusive = (s: string) => rules.categories.some((c) => c.slug === s && c.exclusive)
+  const exclusives = next.filter(isExclusive)
+  if (!exclusives.length || new Set(next).size < 2) return null
+  if (isExclusive(candidate))
+    return {
+      direction: 'to',
+      exclusive: candidate,
+      candidate,
+      drop: next.filter((s) => s !== candidate),
+      next: [candidate],
+    }
+  return {
+    direction: 'from',
+    exclusive: exclusives[0],
+    candidate,
+    drop: exclusives,
+    next: next.filter((s) => !isExclusive(s)),
+  }
 }

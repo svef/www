@@ -2,6 +2,7 @@
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as schema from '../db/schema'
+import { encryptCredential } from '../projects/crypto'
 import { escapeLike, listStaffEntries, parseListSearch } from './entry-list'
 import { withRollback } from './rollback'
 import {
@@ -175,6 +176,28 @@ describe.skipIf(!url)('listStaffEntries', () => {
       const rows = (await listStaffEntries(tx, { editionId: ed.editionId, search: t, sort: 'title' })).rows
       expect(rows.find((r) => r.entryId === paid)).toMatchObject({ exported: true, creatorEmail: creator.email })
       expect(rows.find((r) => r.entryId === unpaid)).toMatchObject({ exported: false, company: null })
+    })
+  })
+
+  it('marks entries whose project logs in some other way, and whether staff reviewed it', async () => {
+    await withRollback(db, async (tx) => {
+      const t = tag()
+      const u = await createUser(tx, `${t}login`)
+      const pw = await make(tx, u, `${t} A lykilorð`, 'submitted')
+      const other = await make(tx, u, `${t} B rafræn`, 'submitted')
+      const none = await make(tx, u, `${t} C ekkert`, 'submitted')
+      const projectOf = async (entryId: string) =>
+        (await tx.select({ id: schema.entry.projectId }).from(schema.entry).where(eq(schema.entry.id, entryId)))[0].id
+      await tx.insert(schema.credential).values([
+        { projectId: await projectOf(pw), method: 'password', usernameEncrypted: encryptCredential('u'), valueEncrypted: encryptCredential('p') },
+        { projectId: await projectOf(other), method: 'other', valueEncrypted: encryptCredential('Rafræn skilríki') },
+      ])
+      const marks = async () =>
+        (await listStaffEntries(tx, { editionId: ed.editionId, search: t, sort: 'title' })).rows.map((r) => r.otherLogin)
+      expect(await marks()).toEqual([null, 'unreviewed', null])
+      await tx.update(schema.credential).set({ reviewedAt: new Date() }).where(eq(schema.credential.projectId, await projectOf(other)))
+      expect(await marks()).toEqual([null, 'reviewed', null])
+      void none
     })
   })
 

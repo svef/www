@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { DecryptedCredential } from '@/lib/awards/staff/credentials'
+import type { DecryptedLogin } from '@/lib/awards/staff/credentials'
 import { GrowText } from '@/components/GrowText/GrowText'
 import { revealCredentialsAction } from './actions'
 import styles from '../../admin.module.scss'
@@ -9,13 +9,14 @@ import styles from '../../admin.module.scss'
 type Props = {
   entryId: string
   locale: string
-  count: number
   copy: {
     show: string
     hide: string
     error: string
-    label: string
-    value: string
+    none: string
+    username: string
+    password: string
+    instructions: string
     notes: string
   }
 }
@@ -25,8 +26,9 @@ type Props = {
  * (which logs the view), the answer is shown, and "Hide" or leaving the page drops it. Nothing
  * is written to storage, the URL or the cache.
  */
-export function CredentialsViewer({ entryId, locale, count, copy }: Props) {
-  const [items, setItems] = useState<DecryptedCredential[] | null>(null)
+export function CredentialsViewer({ entryId, locale, copy }: Props) {
+  // undefined: not shown; null: shown, and there is nothing.
+  const [login, setLogin] = useState<DecryptedLogin | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [pending, start] = useTransition()
 
@@ -36,54 +38,54 @@ export function CredentialsViewer({ entryId, locale, count, copy }: Props) {
       const result = await revealCredentialsAction(entryId, locale).catch(
         () => ({ ok: false }) as const,
       )
-      if (result.ok) setItems(result.items)
+      if (result.ok) setLogin(result.login)
       else setFailed(true)
     })
 
   return (
     <div>
       <p className={styles.actions}>
-        {items === null ? (
+        {login === undefined ? (
           <button
             type="button"
             className={`btn-grow ${styles.secondary}`}
             onClick={reveal}
-            disabled={pending || count === 0}
+            disabled={pending}
             data-testid="reveal-credentials"
           >
             <GrowText>{copy.show}</GrowText>
           </button>
         ) : (
-          <button type="button" className={`btn-grow ${styles.secondary}`} onClick={() => setItems(null)}>
+          <button type="button" className={`btn-grow ${styles.secondary}`} onClick={() => setLogin(undefined)}>
             <GrowText>{copy.hide}</GrowText>
           </button>
         )}
       </p>
       <div role="status" aria-live="polite">
         {failed && <p className={styles.error}>{copy.error}</p>}
-        {items && (
-          <ul className={styles.credentials} data-testid="credentials">
-            {items.map((c, i) => (
-              <li key={i}>
-                <dl className={styles.facts}>
-                  {c.label && (
-                    <>
-                      <dt>{copy.label}</dt>
-                      <dd>{c.label}</dd>
-                    </>
-                  )}
-                  <dt>{copy.value}</dt>
-                  <dd className={styles.pre}>{c.value}</dd>
-                  {c.notes && (
-                    <>
-                      <dt>{copy.notes}</dt>
-                      <dd className={styles.pre}>{c.notes}</dd>
-                    </>
-                  )}
-                </dl>
-              </li>
-            ))}
-          </ul>
+        {login === null && <p>{copy.none}</p>}
+        {login && (
+          <dl className={styles.facts} data-testid="credentials">
+            {login.method === 'password' ? (
+              <>
+                <dt>{copy.username}</dt>
+                <dd className={styles.pre}>{login.username}</dd>
+                <dt>{copy.password}</dt>
+                <dd className={styles.pre}>{login.password}</dd>
+                {login.notes && (
+                  <>
+                    <dt>{copy.notes}</dt>
+                    <dd className={styles.pre}>{login.notes}</dd>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <dt>{copy.instructions}</dt>
+                <dd className={styles.pre}>{login.instructions}</dd>
+              </>
+            )}
+          </dl>
         )}
       </div>
     </div>

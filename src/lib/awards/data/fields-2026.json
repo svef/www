@@ -112,11 +112,11 @@
       "type": "url_list",
       "label": {
         "en": "Project links",
-        "is": "Tenglar á verkefnið"
+        "is": "Hlekkir á verkefnið"
       },
       "description": {
         "en": "Links to what the jury should judge. Promotional videos and other marketing material don’t belong here.",
-        "is": "Tenglar á það sem dómnefnd á að meta. Kynningarmyndbönd og annað kynningarefni á ekki heima hér."
+        "is": "Hlekkir á það sem dómnefnd á að meta. Kynningarmyndbönd og annað kynningarefni á ekki heima hér."
       },
       "required": true,
       "visibility": "judges",
@@ -136,11 +136,11 @@
       "type": "url_list",
       "label": {
         "en": "App links",
-        "is": "Tenglar á appið"
+        "is": "Hlekkir á appið"
       },
       "description": {
         "en": "Where the app can be downloaded or tested, for example the App Store, Google Play or TestFlight. Only the app being judged.",
-        "is": "Hvar hægt er að sækja eða prófa appið, til dæmis í App Store, Google Play eða TestFlight. Aðeins tenglar á appið sem á að meta."
+        "is": "Hvar hægt er að sækja eða prófa appið, til dæmis í App Store, Google Play eða TestFlight. Aðeins hlekkir á appið sem á að meta."
       },
       "required": true,
       "visibility": "judges",
@@ -155,33 +155,6 @@
       }
     },
     {
-      "key": "requiresLogin",
-      "scope": "project",
-      "type": "boolean",
-      "label": {
-        "en": "Does the project require a login?",
-        "is": "Þarf að skrá sig inn til að nota verkefnið?"
-      },
-      "description": {
-        "en": "If so, the jury needs a way in.",
-        "is": "Ef svo er þarf dómnefnd að komast inn."
-      },
-      "required": true,
-      "visibility": "judges",
-      "editableAfterSubmit": true,
-      "default": false,
-      "forced": {
-        "value": true,
-        "when": {
-          "categories": {
-            "any": [
-              "logged-in-platform"
-            ]
-          }
-        }
-      }
-    },
-    {
       "key": "loginInformation",
       "scope": "project",
       "type": "access_credentials",
@@ -190,17 +163,18 @@
         "is": "Innskráningarupplýsingar"
       },
       "description": {
-        "en": "The jury must be able to log in. If the public can’t create an account, provide a test account or instructions for how the jury gets access. A project the jury can’t log in to can’t be judged. Stored encrypted and only used for judging.",
-        "is": "Dómnefnd þarf að geta skráð sig inn. Ef almenningur getur ekki stofnað aðgang þarf að fylgja prufuaðgangur eða leiðbeiningar um hvernig dómnefnd fær aðgang. Ekki er hægt að meta verkefni sem dómnefnd kemst ekki inn í. Upplýsingarnar eru geymdar dulkóðaðar og eingöngu notaðar við dómgæslu."
+        "en": "How the judges get in. Judges work anonymously, so the login must not require their name, a personal email address or other personal details, and it has to work throughout the judging period. Stored encrypted and only used for judging.",
+        "is": "Hvernig dómarar komast inn. Dómarar starfa undir nafnleynd og því má innskráningin ekki krefjast nafns þeirra, persónulegs netfangs eða annarra persónuupplýsinga, og hún þarf að virka í gegnum allt dómaratímabilið. Upplýsingarnar eru geymdar dulkóðaðar og eingöngu notaðar við dómgæslu."
       },
       "required": true,
       "visibility": "judges",
       "editableAfterSubmit": true,
       "encrypted": true,
       "when": {
-        "field": {
-          "key": "requiresLogin",
-          "equals": true
+        "categories": {
+          "any": [
+            "logged-in-platform"
+          ]
         }
       }
     },
@@ -325,7 +299,7 @@
       },
       "description": {
         "en": "If the site is no longer live, or may be taken down before judging, link to an archived copy the jury can browse.",
-        "is": "Ef vefurinn er ekki lengur í loftinu, eða gæti verið tekinn niður fyrir dómgæslu, settu inn tengil á afrit sem dómnefnd getur skoðað."
+        "is": "Ef vefurinn er ekki lengur í loftinu, eða gæti verið tekinn niður fyrir dómgæslu, settu inn hlekk á afrit sem dómnefnd getur skoðað."
       },
       "required": false,
       "visibility": "judges",
@@ -369,7 +343,7 @@
       "type": "person_list",
       "label": {
         "en": "Collaborators",
-        "is": "Samstarfsfólk"
+        "is": "Samstarfsaðilar"
       },
       "description": {
         "en": "People who worked on the project and what they did, for example development, design or project management.",
@@ -412,12 +386,12 @@
       "scope": "project",
       "type": "short_text",
       "label": {
-        "en": "Public credit",
-        "is": "Aðstandendur til birtingar"
+        "en": "People behind the project",
+        "is": "Aðstandendur verkefnis"
       },
       "description": {
-        "en": "How the project should be credited if it’s a finalist or winner, for example the client and the people who made it. Shown exactly as written.",
-        "is": "Hvernig á að geta aðstandenda ef verkefnið kemst í úrslit eða vinnur, til dæmis verkkaupa og þeirra sem unnu verkefnið. Birt nákvæmlega eins og það er skrifað."
+        "en": "How the project should be credited if it’s a finalist or winner, for example the client and the people who made it. The names will be published exactly as they are written.",
+        "is": "Hvernig á að geta aðstandenda ef verkefnið kemst í úrslit eða vinnur, til dæmis verkkaupa og þeirra sem unnu verkefnið. Nöfnin verða birt nákvæmlega eins og þau eru skrifuð."
       },
       "required": true,
       "visibility": "admin",

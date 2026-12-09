@@ -80,19 +80,10 @@ describe('field visibility per category', () => {
     }
   })
 
-  it('loginInformation follows requiresLogin', () => {
-    expect(visibleKeys(['app'], { requiresLogin: false })).not.toContain(
-      'loginInformation',
-    )
-    expect(visibleKeys(['app'], { requiresLogin: true })).toContain('loginInformation')
-    expect(visibleKeys(['app'])).not.toContain('loginInformation') // default false
-  })
-
-  it('logged-in-platform forces requiresLogin, which shows loginInformation', () => {
+  it('shows loginInformation only in the Logged-In Platform category', () => {
+    expect(visibleKeys(['app'])).not.toContain('loginInformation')
     expect(visibleKeys(['logged-in-platform'])).toContain('loginInformation')
-    expect(visibleKeys(['logged-in-platform'], { requiresLogin: false })).toContain(
-      'loginInformation',
-    )
+    expect(visibleKeys(['app'], { requiresLogin: true })).not.toContain('requiresLogin')
   })
 
   it('isFieldVisible matches', () => {
@@ -106,34 +97,30 @@ describe('field visibility per category', () => {
 })
 
 describe('forced / resolveAnswers', () => {
-  it('forces requiresLogin only for logged-in-platform', () => {
-    const f = getField('requiresLogin')
-    expect(
-      forcedValue(f, { categories: ['logged-in-platform', 'app'], answers: {} }),
-    ).toEqual({ forced: true, value: true })
-    expect(forcedValue(f, { categories: ['app'], answers: {} })).toEqual({
-      forced: false,
-    })
-    expect(
-      forcedValue(getField('title'), { categories: ['logged-in-platform'], answers: {} }),
-    ).toEqual({ forced: false })
+  // No 2026 field is forced any more (Logged-In Platform used to force requiresLogin); the
+  // mechanism stays, so it is tested on a made-up field.
+  const forcedField = {
+    ...getField('title'),
+    key: 'flag',
+    type: 'boolean' as const,
+    default: false,
+    forced: { value: true, when: { categories: { any: ['logged-in-platform'] } } },
+  }
+
+  it('forces a value only while its rule holds', () => {
+    expect(forcedValue(forcedField, { categories: ['logged-in-platform'], answers: {} })).toEqual({ forced: true, value: true })
+    expect(forcedValue(forcedField, { categories: ['app'], answers: {} })).toEqual({ forced: false })
+    expect(forcedValue(getField('title'), { categories: ['logged-in-platform'], answers: {} })).toEqual({ forced: false })
   })
 
   it('applies defaults and forced values, drops hidden answers', () => {
-    expect(
-      resolveAnswers(FIELD_DEFINITIONS, ['app'], { school: 'x', title: 'T' }).answers,
-    ).toEqual({
-      title: 'T',
-      requiresLogin: false,
-    })
-    expect(
-      resolveAnswers(FIELD_DEFINITIONS, ['logged-in-platform'], { requiresLogin: false })
-        .answers.requiresLogin,
-    ).toBe(true)
+    expect(resolveAnswers(FIELD_DEFINITIONS, ['app'], { school: 'x', title: 'T' }).answers).toEqual({ title: 'T' })
+    expect(resolveAnswers([forcedField], ['app'], {}).answers).toEqual({ flag: false })
+    expect(resolveAnswers([forcedField], ['logged-in-platform'], { flag: false }).answers.flag).toBe(true)
   })
 
   it('a hidden dependency counts as unset', () => {
-    // loginInformation depends on requiresLogin, which is always visible; a field depending on a hidden one stays hidden
+    // A field depending on a hidden one stays hidden.
     const fields = [
       { ...getField('school') },
       {
