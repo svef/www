@@ -89,7 +89,8 @@ type Strings = {
   totalTitle: string
   totalEmpty: string
   totalChosen: string
-  totalEarlyOpen: (lastDay: string) => string
+  /** The date is the first day without the early-bird price (the deadline is exclusive). */
+  totalEarlyOpen: (before: string) => string
   totalEarlyClosed: string
   priceLocked: string
   pinned: string

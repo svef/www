@@ -182,6 +182,12 @@
   white-space: nowrap;
 }
 
+// A primary whose label names a category (the Logged-In Platform question): it wraps.
+.primary.wraps {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 // The send button: the primary, larger.
 .send {
   padding: 16px 26px;

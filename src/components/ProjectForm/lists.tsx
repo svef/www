@@ -333,7 +333,6 @@ export function LoginAccessInput({ field, ...p }: ListProps & { field: FieldDefi
                 checked={method === m}
                 disabled={disabled}
                 onChange={() => set({ method: m })}
-                onBlur={p.onBlur}
               />
               <span>{copy.loginMethod[m]}</span>
             </label>

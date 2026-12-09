@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useRef } from 'react'
-import { GrowText } from '@/components/GrowText/GrowText'
 import { getCategory } from '@/lib/awards/categories'
 import type { ExclusiveSwitch } from '@/lib/awards/selection'
 import type { Locale } from '@/lib/i18n'
@@ -33,8 +32,12 @@ export function ExclusiveDialog({
     const n = getCategory(slug)?.name[locale] ?? slug
     return locale === 'is' ? `„${n}“` : `“${n}”`
   }
-  const list = (slugs: string[]) =>
-    new Intl.ListFormat(locale === 'is' ? 'is' : 'en', { type: 'conjunction' }).format(slugs.map(q))
+  // Joined by hand: not every browser ships Icelandic list formatting.
+  const list = (slugs: string[]) => {
+    const names = slugs.map(q)
+    const and = locale === 'is' ? ' og ' : ' and '
+    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')}${and}${names.at(-1)}`
+  }
   const x = q(plan.exclusive)
   const c = q(plan.candidate)
   const to = plan.direction === 'to'
@@ -66,11 +69,13 @@ export function ExclusiveDialog({
           </button>
           <button
             type="button"
-            className={`btn-grow ${styles.primary}`}
+            // Plain text, not the widening hover text: these labels name a category and must
+            // be able to wrap on a phone.
+            className={`${styles.primary} ${styles.wraps}`}
             onClick={onSwitch}
             data-exclusive-switch
           >
-            <GrowText>{to ? copy.toConfirm(x) : copy.fromConfirm(c)}</GrowText>
+            {to ? copy.toConfirm(x) : copy.fromConfirm(c)}
           </button>
         </div>
       </div>

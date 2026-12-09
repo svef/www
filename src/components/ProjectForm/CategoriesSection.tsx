@@ -15,7 +15,8 @@ import type { Locale } from '@/lib/i18n'
 import styles from './Categories.module.scss'
 import { getProjectFormCopy } from './copy'
 import { ExclusiveDialog } from './ExclusiveDialog'
-import { formatMoney, lastDayBefore } from './format'
+import { formatDate } from '@/lib/locale-format'
+import { formatMoney } from './format'
 import { blockNum } from './sections'
 import { priceBreakdown, type PriceLine } from './summary'
 import type { ProjectFormApi } from './useProjectForm'
@@ -94,7 +95,6 @@ export function CategoryTotal({
     () => priceBreakdown(form.categories, view.entries, view.earlyBird, view.serverNow),
     [form.categories, view.entries, view.earlyBird, view.serverNow],
   )
-  const until = lastDayBefore(view.earlyBird.endsBefore, locale)
   const names = breakdown.lines.map((l) => {
     const c = CATEGORIES.find((x) => x.slug === l.slug)
     return c
@@ -116,7 +116,7 @@ export function CategoryTotal({
           </p>
           {breakdown.earlyAvailable && (
             <p className={styles.totalNote} data-total-early-note>
-              {copy.totalEarlyOpen(until)}
+              {copy.totalEarlyOpen(formatDate(view.earlyBird.endsBefore, locale))}
             </p>
           )}
           <Prices
