@@ -13,9 +13,11 @@ const placeholder = {
 } as const
 
 describe('placements', () => {
-  it('reproduces the export: 13 stickers on 10 pages and the footer', () => {
-    expect(STICKER_PLACEMENTS).toHaveLength(13)
-    expect(new Set(STICKER_PLACEMENTS.map((s) => s.page)).size).toBe(11)
+  // The export's 13, less the two "This is not accessible" stickers (About header and the
+  // footer), removed on 2026-12-10.
+  it('places 11 stickers on 9 pages', () => {
+    expect(STICKER_PLACEMENTS).toHaveLength(11)
+    expect(new Set(STICKER_PLACEMENTS.map((s) => s.page)).size).toBe(9)
   })
 
   it('gives every sticker a rotation, a speed and a position', () => {
@@ -86,10 +88,5 @@ describe('resolveStickers', () => {
   it('gives distinct ids', () => {
     const ids = resolveAll(STICKER_PLACEMENTS).map((s) => s.id)
     expect(new Set(ids).size).toBe(ids.length)
-  })
-
-  it('has a footer sticker that stays on phones', () => {
-    const [footer] = resolveStickers('footer')
-    expect(footer.mobile).toBeDefined()
   })
 })

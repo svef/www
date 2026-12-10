@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 import Link from 'next/link'
-import { getDictionary, isHiddenPath, isLocale, localePath } from '@/lib/i18n'
+import { getDictionary, isUnlinkedPath, isLocale, localePath } from '@/lib/i18n'
 import { resolveContentLocale } from '@/lib/localized'
 import { HOME_EVENT_COUNT, getAwardsMeta, getHomeSettings } from '@/lib/content/home'
 import { listEvents } from '@/lib/content/events'
@@ -13,6 +13,7 @@ import { HomeAwardsPhotos } from '@/components/HomeAwards/HomeAwards'
 import { PageSection } from '@/components/PageSection/PageSection'
 import { PageStickers } from '@/components/Sticker/PageStickers'
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink'
+import { SoonButton } from '@/components/SoonButton/SoonButton'
 import { EventPoster } from '@/components/EventPoster/EventPoster'
 import { EventZigzag } from '@/components/EventPoster/EventZigzag'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
@@ -94,7 +95,7 @@ export default async function HomePage({
     { label: settings.primaryLabel, href: localePath('/skraning', locale) },
     { label: settings.secondaryLabel, href: localePath('/vidburdir', locale) },
   ]
-    .filter((action) => !isHiddenPath(action.href))
+    .filter((action) => !isUnlinkedPath(action.href))
     .flatMap(({ label, href }) => (label ? [{ label: label.text, lang: label.lang, href }] : []))
 
   // The note is the first thing inside `<main>`, so the skip link lands on it rather
@@ -149,6 +150,13 @@ export default async function HomePage({
                 {awardsCta.text}
               </p>
             ))}
+          {/* Jury nominations: shown, but not open yet. The form itself is unlinked for now
+              (`UNLINKED_PAGES`); when it opens this becomes a link to `/domnefnd`. */}
+          <SoonButton
+            className={styles.awardsSoon}
+            label={t.home.juryNominate}
+            hint={t.home.juryOpensSoon}
+          />
         </div>
       </PageSection>
 

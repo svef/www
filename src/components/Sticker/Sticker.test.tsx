@@ -100,7 +100,7 @@ describe('Sticker', () => {
       <>
         <PageStickers page="forsida" locale="is" />
         <PageStickers page="vidburdir" locale="is" />
-        <PageStickers page="footer" locale="is" />
+        <PageStickers page="frettir" locale="is" />
       </>,
     )
     expect(_parallaxCount()).toBe(4) // the hero one has no speed
@@ -155,7 +155,7 @@ describe('PageStickers', () => {
   })
 
   it('renders nothing for a band the page does not have', () => {
-    const { container } = render(<PageStickers page="forsida" band="footer" locale="is" />)
+    const { container } = render(<PageStickers page="forsida" band="header" locale="is" />)
     expect(container).toBeEmptyDOMElement()
   })
 })

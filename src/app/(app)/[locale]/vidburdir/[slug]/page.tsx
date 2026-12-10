@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr'
-import { getDictionary, isLocale, localePath, type Locale } from '@/lib/i18n'
+import { getDictionary, isLocale, isUnlinkedPath, localePath, type Locale } from '@/lib/i18n'
 import { resolveContentLocale } from '@/lib/localized'
 import {
   contactEmail,
@@ -140,8 +140,9 @@ export default async function EventPage({ params }: { params: Params }) {
   // time it ran — the design's "Myndir frá síðasta ári" on the 2026 awards.
   // Once it is over they are photos of the event itself.
   const photosTitle = event.isPast ? t.events.photosTitle : t.events.photosFromLastYear
+  // No link while the photos page is unlinked (`UNLINKED_PAGES`).
   const albumHref =
-    event.galleryId !== null
+    event.galleryId !== null && !isUnlinkedPath('/myndir')
       ? `${localePath('/myndir', locale)}#album-${event.galleryId}`
       : null
 

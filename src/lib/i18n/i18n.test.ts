@@ -7,6 +7,8 @@ import {
   HIDDEN_PAGES,
   isHiddenPage,
   isHiddenPath,
+  isUnlinkedPath,
+  UNLINKED_PAGES,
   withoutHiddenLinks,
   toInternalSegments,
   toPublicSegments,
@@ -212,5 +214,27 @@ describe('hidden pages', () => {
       { href: '/is/vidburdir' },
       { href: 'https://example.com' },
     ])
+  })
+})
+
+describe('unlinked pages', () => {
+  it('drops links to the jury form and the photos page, in both languages', () => {
+    expect([...UNLINKED_PAGES].sort()).toEqual(['domnefnd', 'myndir'])
+    for (const path of ['/is/domnefnd', '/en/jury', '/is/myndir#album-3', '/en/photos']) {
+      expect(isUnlinkedPath(path), path).toBe(true)
+    }
+    expect(
+      withoutHiddenLinks([{ href: '/is/myndir' }, { href: '/is/frettir' }]).map((l) => l.href),
+    ).toEqual(['/is/frettir'])
+  })
+
+  it('does not switch the pages off: they are not hidden pages', () => {
+    expect(isHiddenPath('/is/domnefnd')).toBe(false)
+    expect(isHiddenPath('/en/photos')).toBe(false)
+  })
+
+  it('treats a hidden page as unlinked too', () => {
+    expect(isUnlinkedPath('/is/skraning')).toBe(true)
+    expect(isUnlinkedPath('/is/vidburdir')).toBe(false)
   })
 })

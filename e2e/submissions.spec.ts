@@ -8,9 +8,9 @@ import { LOCALES, urlFor } from './pages'
  * `npm run awards:seed`); the prices are asserted in each locale's own number format.
  * The call to action depends on the server clock, so the test reads the same dates
  * the page does and expects whichever state applies today. (The open state is also
- * covered by `SubmissionCta.test.tsx`, which does not wait for 8 December.)
+ * covered by `SubmissionCta.test.tsx`, which does not wait for 11 December.)
  */
-const OPENS = Date.parse('2026-12-08T00:00:00Z')
+const OPENS = Date.parse('2026-12-11T00:00:00Z')
 const CLOSES = Date.parse('2027-02-02T00:00:00Z')
 
 const COPY = {
@@ -49,7 +49,7 @@ for (const locale of LOCALES) {
       await page.goto(url)
       const dates = page.locator('[data-date] time')
       await expect(dates).toHaveCount(4)
-      await expect(dates.nth(0)).toHaveAttribute('datetime', '2026-12-08')
+      await expect(dates.nth(0)).toHaveAttribute('datetime', '2026-12-11')
       await expect(dates.nth(1)).toHaveAttribute('datetime', '2027-01-04')
       await expect(dates.nth(2)).toHaveAttribute('datetime', '2027-02-01')
       await expect(dates.nth(3)).toHaveAttribute('datetime', '2027-03-19')

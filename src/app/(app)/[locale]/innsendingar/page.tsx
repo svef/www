@@ -1,6 +1,6 @@
 import { cardMetadata } from '@/lib/og/metadata'
 import { notFound } from 'next/navigation'
-import { getDictionary, isLocale, localePath } from '@/lib/i18n'
+import { getDictionary, isLocale, isUnlinkedPath, localePath } from '@/lib/i18n'
 import { formatLongDate } from '@/lib/dates'
 import { getPublicCatalog } from '@/lib/awards/public-catalog.server'
 import { CEREMONY_DATE_2026, intakePhase, lastDayBefore } from '@/lib/awards/public-catalog'
@@ -20,8 +20,8 @@ import { ButtonLink } from '@/components/ButtonLink/ButtonLink'
  * The page reads the awards database (the source of truth, so a price edit shows),
  * and one thing on it depends on the clock: whether intake has opened. A minute is
  * the window, shorter than the other pages' five because this flip is the point of the
- * page on 8 December. Revalidation is lazy, so the request that crosses the boundary
- * can still be served the stale "opens 8 December" page and only triggers the rebuild;
+ * page on 11 December. Revalidation is lazy, so the request that crosses the boundary
+ * can still be served the stale "opens 11 December" page and only triggers the rebuild;
  * the next one gets the open page. That is up to a minute plus one request, which is
  * the same staleness floor CLAUDE.md describes, and it is harmless in this direction:
  * the stale page makes no promise the sign-up pages do not keep, and a visitor who
@@ -131,7 +131,9 @@ export default async function SubmissionsPage({
         </PageSection>
       )}
 
-      {p.juryTitle && (
+      {/* The jury section is the invitation to the nomination form; it goes with the link
+          while the form is unlinked (`UNLINKED_PAGES`). */}
+      {p.juryTitle && !isUnlinkedPath('/domnefnd') && (
         <PageSection aria-labelledby="submissions-jury">
           <SectionHead
             id="submissions-jury"

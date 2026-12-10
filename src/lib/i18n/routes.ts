@@ -90,6 +90,21 @@ export const HIDDEN_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
   'spurt-og-svarad',
 ])
 
+/**
+ * Pages that stay up but are not linked to: every link, nav item and sitemap entry that
+ * points at them is dropped, and the page itself still answers at its URL, so a link
+ * already shared keeps working.
+ *
+ * Today the jury nomination form, held back for now (2026-12-10), and the photos page,
+ * which has no galleries yet. Un-linking ends with removing the key here.
+ */
+export const UNLINKED_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>(['domnefnd', 'myndir'])
+
+/** Whether the page with this directory name is currently left unlinked. */
+export function isUnlinkedPage(key: RouteKey): boolean {
+  return UNLINKED_PAGES.has(key)
+}
+
 /** Whether the page with this directory name is currently switched off. */
 export function isHiddenPage(key: RouteKey): boolean {
   return HIDDEN_PAGES.has(key)
@@ -105,16 +120,30 @@ export function isHiddenPage(key: RouteKey): boolean {
  * `mailto:` links are never hidden pages.
  */
 export function isHiddenPath(path: string): boolean {
-  if (!path.startsWith('/')) return false
-  const [, first = '', second = ''] = path.split(/[?#]/)[0].split('/')
-  const segment = first === 'is' || first === 'en' ? second : first
-  const key = toInternalSegment(segment)
+  const key = pageKeyOf(path)
   return key !== undefined && isHiddenPage(key)
 }
 
-/** Drops the entries whose `href` points at a hidden page. */
+/**
+ * Whether a link to this path should be left out: the page is switched off
+ * (`HIDDEN_PAGES`) or left unlinked (`UNLINKED_PAGES`). Same path rules as `isHiddenPath`.
+ */
+export function isUnlinkedPath(path: string): boolean {
+  const key = pageKeyOf(path)
+  return key !== undefined && (isHiddenPage(key) || isUnlinkedPage(key))
+}
+
+/** The directory name a site path's first segment names, or undefined. */
+function pageKeyOf(path: string): RouteKey | undefined {
+  if (!path.startsWith('/')) return undefined
+  const [, first = '', second = ''] = path.split(/[?#]/)[0].split('/')
+  const segment = first === 'is' || first === 'en' ? second : first
+  return toInternalSegment(segment)
+}
+
+/** Drops the entries whose `href` points at a hidden or unlinked page. */
 export function withoutHiddenLinks<T extends { href: string }>(links: readonly T[]): T[] {
-  return links.filter((link) => !isHiddenPath(link.href))
+  return links.filter((link) => !isUnlinkedPath(link.href))
 }
 
 /** The directory name on disk, which is also the Icelandic public name. */

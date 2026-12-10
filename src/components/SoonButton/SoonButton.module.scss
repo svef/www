@@ -1,0 +1,56 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+}
+
+// The awards band's outlined button, dimmed: there, but not yet usable.
+.button {
+  padding: 15px 22px;
+  border: 2px solid var(--muted);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--muted);
+  cursor: not-allowed;
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+}
+
+// Below the button, centred on it. Hidden until hover or focus, but always in the DOM so
+// `aria-describedby` has something to point at.
+.tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 2;
+  translate: -50% 0;
+  padding: 8px 12px;
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    visibility 0s linear 0.15s;
+
+  &[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.15s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip,
+  .tooltip[data-open] {
+    transition: none;
+  }
+}

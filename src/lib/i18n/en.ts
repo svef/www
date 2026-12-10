@@ -90,7 +90,7 @@ export const en = {
     },
   nav: {
     primary: 'Main menu',
-    awards: 'Web Awards',
+    awards: 'The Web Awards',
     events: 'Events',
     news: 'News',
     about: 'About SVEF',
@@ -101,6 +101,8 @@ export const en = {
   },
   home: {
     cardLines: ['The people who', 'build the web', 'in Iceland.'],
+    juryNominate: 'Nominate for the jury',
+    juryOpensSoon: 'Opens soon',
     pastEventsTitle: 'Past events',
   },
   events: {

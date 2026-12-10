@@ -113,11 +113,11 @@ test.describe('home', () => {
       )
       // The date · venue line sits above it, and the three photos are decorative.
       expect((await section.locator('p').first().innerText()).trim().length).toBeGreaterThan(5)
-      // Where the export's button sits: until intake opens (8 December, from the awards
+      // Where the export's button sits: until intake opens (11 December, from the awards
       // database's edition row) a teaser with the date — text, not a link; from then on one
       // link, to the submissions page. The server clock decides, so the test reads the same date.
-      if (Date.now() < Date.parse('2026-12-08T00:00:00Z')) {
-        await expect(section.getByText(/innsendingar 8\. desember 2026|Submissions open 8 December 2026/)).toBeVisible()
+      if (Date.now() < Date.parse('2026-12-11T00:00:00Z')) {
+        await expect(section.getByText(/innsendingar 11\. desember 2026|Submissions open 11 December 2026/)).toBeVisible()
         await expect(section.locator('a')).toHaveCount(0)
       } else {
         await expect(section.locator('a')).toHaveCount(1)

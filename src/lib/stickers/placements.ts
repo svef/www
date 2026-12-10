@@ -9,7 +9,7 @@
 import type { ArtworkName } from './artwork'
 import type { LocalizedCopy, StickerTone } from './text'
 
-/** The pages that carry stickers. `footer` is the shared footer band, on every page. */
+/** The pages that carry stickers. */
 export type StickerPage =
   | 'forsida'
   | 'vidburdir'
@@ -21,10 +21,9 @@ export type StickerPage =
   | 'skraning'
   | 'erindi'
   | 'hafa-samband'
-  | 'footer'
 
 /** The band a sticker is positioned against (it is absolutely placed inside it). */
-export type BandName = 'hero' | 'events' | 'header' | 'festival' | 'footer'
+export type BandName = 'hero' | 'events' | 'header' | 'festival'
 
 /** A band's colour. Violet is the one that matters: nothing violet may sit on it. */
 export type BandTone = 'dark' | 'violet' | 'pink' | 'yellow' | 'red'
@@ -127,22 +126,9 @@ export const STICKER_PLACEMENTS: readonly StickerPlacement[] = [
     speed: -0.15,
   },
   header('frettir', 'trend-alert'),
-  header('um-svef', 'not-accessible'),
   header('stjorn', 'trust-me-designer'),
   header('spurt-og-svarad', 'trust-me-developer'),
   header('skraning', 'developer-friendly'),
   header('erindi', 'love-design-system'),
   header('hafa-samband', 'could-have-been-email'),
-  // The footer band, on every page. On phones it stays, tucked into the top-left step.
-  {
-    page: 'footer',
-    kind: 'artwork',
-    art: 'not-accessible',
-    band: 'footer',
-    bandTone: 'violet',
-    position: { left: 'clamp(70px, 9vw, 150px)', top: 'clamp(100px, 9vw, 140px)' },
-    rotate: -7,
-    speed: -0.15,
-    mobile: { left: '44px', top: '72px', width: '130px' },
-  },
 ]

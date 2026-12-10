@@ -15,8 +15,8 @@ const dir = join(process.cwd(), 'public/stickers')
 const read = (name: string) => readFileSync(join(dir, name), 'utf8')
 
 describe('artwork files', () => {
-  it('has all ten SVGs', () => {
-    expect(ARTWORK_NAMES).toHaveLength(10)
+  it('has all nine SVGs', () => {
+    expect(ARTWORK_NAMES).toHaveLength(9)
     for (const art of ARTWORK_NAMES) expect(existsSync(join(dir, `${art}.svg`))).toBe(true)
   })
 

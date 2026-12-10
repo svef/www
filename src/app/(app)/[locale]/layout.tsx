@@ -118,7 +118,6 @@ export default async function LocaleLayout({
             like any other fallback copy.
           */}
           <Footer
-            locale={locale}
             trophyLabel={t.footer.trophy}
             blurb={chrome.footerBlurb ?? undefined}
             blurbLang={

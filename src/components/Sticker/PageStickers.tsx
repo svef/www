@@ -23,8 +23,6 @@ interface PageStickersProps {
  *       <PageStickers page="vidburdir" band="header" locale={locale} />
  *       …
  *     </header>
- *
- * `page="footer"` is the shared footer band's sticker, on every page.
  */
 export function PageStickers({ page, band, locale }: PageStickersProps) {
   return resolveStickers(page, band).map((s) => {

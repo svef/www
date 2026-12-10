@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FocusTrap } from '@mantine/core'
 import { GrowText } from '@/components/GrowText/GrowText'
-import { isHiddenPath, localePath, withoutHiddenLinks, type Locale } from '@/lib/i18n'
+import { isUnlinkedPath, localePath, withoutHiddenLinks, type Locale } from '@/lib/i18n'
 import styles from './Header.module.scss'
 
 export interface HeaderNavItem {
@@ -377,7 +377,7 @@ function SiteNavMenu({
  */
 export function SiteNav(props: Parameters<typeof SiteNavMenu>[0]) {
   const items = props.items
-    .filter((item) => !isHiddenPath(item.href))
+    .filter((item) => !isUnlinkedPath(item.href))
     .map((item) =>
       item.children ? { ...item, children: withoutHiddenLinks(item.children) } : item,
     )

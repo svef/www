@@ -10,7 +10,7 @@ import { goToStep } from './project-steps'
  * Submitting: the terms, what blocks the button, the early-bird note, the confirmation
  * dialog, the lock on submitted fields, the receipt in the local email outbox, and a
  * single-entry submit for a category added later. Signed in through the test-session
- * cookie, with the server clock moved into the intake window (intake opens on 8 December;
+ * cookie, with the server clock moved into the intake window (intake opens on 11 December;
  * the "not open yet" case moves it before that instead). Every test makes its own
  * verified user and project.
  */
@@ -334,7 +334,7 @@ test.describe('submit', () => {
     await fillApp(page)
     await page.getByRole('checkbox', { name: /I accept the competition terms/ }).check()
     await expect(page.locator('[data-submit-blockers]')).toContainText(
-      'Submissions open on 8 December 2026.',
+      'Submissions open on 11 December 2026.',
     )
     await expect(page.locator('[data-submit]')).toHaveAttribute('aria-disabled', 'true')
     await context.close()

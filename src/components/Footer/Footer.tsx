@@ -3,8 +3,6 @@ import { GrowText } from '@/components/GrowText/GrowText'
 import { Notch } from '@/components/Shape/Notch'
 import { Shape } from '@/components/Shape/Shape'
 import { Trophy } from '@/components/Trophy/Trophy'
-import { PageStickers } from '@/components/Sticker/PageStickers'
-import type { Locale } from '@/lib/i18n'
 import { SocialIcon } from '@/components/SocialIcon/SocialIcon'
 import { withoutHiddenLinks } from '@/lib/i18n'
 import type { SocialLink } from '@/lib/content/site-settings'
@@ -24,8 +22,9 @@ export interface FooterColumn {
  * page columns and the socials (the export's `.site-foot`).
  *
  * Not ported: the export's `Lagalegt` column (the privacy and cookie pages are
- * skipped, #121). The bottom-right corner holds the 3D trophy where the page's locale
- * is known, and is a decorative notch where it is not (the landing page).
+ * skipped, #121). The bottom-right corner holds the 3D trophy when given a label, and is a
+ * decorative notch otherwise (the landing page). The export's "This is not accessible"
+ * sticker over the blurb was removed (2026-12-10), so the blurb is always shown.
  */
 export function Footer({
   blurb,
@@ -36,7 +35,6 @@ export function Footer({
   columns,
   columnsLabel,
   socials,
-  locale,
   trophyLabel,
 }: {
   /** The `site-settings` global's blurb; left out when none is written. */
@@ -67,20 +65,11 @@ export function Footer({
    */
   socials: FooterSocial[]
   /**
-   * The page's locale. When given, the footer carries its sticker, as the export
-   * does: the "not accessible" sticker sits in the top-left notch and the blurb
-   * stays behind it only as an invisible, `aria-hidden` sizer for that notch
-   * (#121). Without it, as on the landing page, the blurb is shown as text.
-   */
-  locale?: Locale
-  /**
    * Accessible name of the 3D trophy in the bottom-right corner. Left out: no trophy,
    * and the corner stays a decorative notch.
    */
   trophyLabel?: string
 }) {
-  const withSticker = locale !== undefined
-
   const visible = columns
     .map((column) => ({ ...column, links: withoutHiddenLinks(column.links) }))
     .filter((column) => column.links.length > 0)
@@ -96,23 +85,11 @@ export function Footer({
         inset
         className={trophyLabel ? `${styles.band} ${styles.withTrophy}` : styles.band}
       >
-        {withSticker && <PageStickers page="footer" band="footer" locale={locale} />}
         <div className={styles.wrap}>
-          {withSticker ? (
-            <Notch
-              corner="tl"
-              as="p"
-              className={`${styles.about} ${styles.aboutGhost}`}
-              aria-hidden="true"
-            >
+          {blurb && (
+            <Notch corner="tl" as="p" className={styles.about} lang={blurbLang}>
               {blurb}
             </Notch>
-          ) : (
-            blurb && (
-              <Notch corner="tl" as="p" className={styles.about} lang={blurbLang}>
-                {blurb}
-              </Notch>
-            )
           )}
 
           <div className={styles.contact}>

@@ -87,10 +87,6 @@ export const TEXT_STICKERS = {
     is: { lines: ['Þetta hefði getað', 'verið tölvupóstur'] },
     en: { lines: ['This could have', 'been an email'] },
   },
-  'not-accessible': {
-    is: { lines: ['Djörf', 'skref'] },
-    en: { lines: ['Bold', 'moves'] },
-  },
 } satisfies Record<string, LocalizedCopy>
 
 export type TextStickerName = keyof typeof TEXT_STICKERS

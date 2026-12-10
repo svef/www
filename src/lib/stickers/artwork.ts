@@ -1,5 +1,5 @@
 /**
- * The ten die-cut sticker artworks (the designers' SVGs, `public/stickers/`).
+ * The nine die-cut sticker artworks (the designers' SVGs, `public/stickers/`).
  *
  * Seven carry Electric Violet. On a violet band that would vanish, so there the design
  * recolours the violet to pink or red, alternating. An `<img>` cannot be recoloured with
@@ -14,7 +14,6 @@ export const ARTWORK = {
   'developer-friendly': { width: 189.35, height: 116.8, violet: true },
   'love-design-system': { width: 157.8, height: 124.92, violet: true },
   'needs-sparkles': { width: 157.62, height: 111.23, violet: false },
-  'not-accessible': { width: 169.37, height: 131.79, violet: false },
   'trend-alert': { width: 169.96, height: 179.7, violet: false },
   'trust-me-designer': { width: 186.25, height: 105.77, violet: true },
   'trust-me-developer': { width: 166.28, height: 121.67, violet: true },

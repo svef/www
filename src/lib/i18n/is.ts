@@ -115,6 +115,10 @@ export const is = {
      * own headline (that is the `home-page` global's): the cards are drawn at build time.
      */
     cardLines: ['Félag fólksins', 'sem býr til', 'vefinn á Íslandi.'],
+    /** The jury nomination button under the awards band's link, disabled until the form opens. */
+    juryNominate: 'Tilnefna í dómnefnd',
+    /** Its tooltip, on hover and on keyboard focus. */
+    juryOpensSoon: 'Opnar fljótlega',
     // The same section when nothing is coming up: the latest events that have been.
     pastEventsTitle: 'Liðnir viðburðir',
   },

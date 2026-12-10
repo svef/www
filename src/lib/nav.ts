@@ -1,4 +1,4 @@
-import { localePath, withoutHiddenLinks, isHiddenPath, type Dictionary, type Locale } from '@/lib/i18n'
+import { localePath, withoutHiddenLinks, isUnlinkedPath, type Dictionary, type Locale } from '@/lib/i18n'
 import type { HeaderNavItem } from '@/components/Header/SiteNav'
 
 /**
@@ -16,7 +16,9 @@ export function buildNavItems(locale: Locale, t: Dictionary): HeaderNavItem[] {
   return [
     // Events first: the programme is what a visitor is most often here for.
     { href: localePath('/vidburdir', locale), label: t.nav.events },
-    { href: localePath('/vefverdlaunin', locale), label: t.nav.awards },
+    // The Web Awards go to the submissions page while the awards page itself is on hold
+    // (`HIDDEN_PAGES`). Point this back at `/vefverdlaunin` when that page returns.
+    { href: localePath('/innsendingar', locale), label: t.nav.awards },
     { href: localePath('/frettir', locale), label: t.nav.news },
     {
       href: localePath('/um-svef', locale),
@@ -37,7 +39,7 @@ export function buildNavItems(locale: Locale, t: Dictionary): HeaderNavItem[] {
 /** `buildNavItems` minus the items and children that point at a hidden page. */
 export function visibleNavItems(locale: Locale, t: Dictionary): HeaderNavItem[] {
   return buildNavItems(locale, t)
-    .filter((item) => !isHiddenPath(item.href))
+    .filter((item) => !isUnlinkedPath(item.href))
     .map((item) =>
       item.children ? { ...item, children: withoutHiddenLinks(item.children) } : item,
     )

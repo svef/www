@@ -685,7 +685,7 @@ export const homePage = {
   awardsSection: {
     lines: [{ text: 'Íslensku' }, { text: 'vefverðlaunin' }],
     meta: '19. mars 2027',
-    teaser: 'Opnað verður fyrir innsendingar 8. desember 2026',
+    teaser: 'Opnað verður fyrir innsendingar 11. desember 2026',
     openLinkLabel: 'Senda inn verkefni',
   },
   newsSection: { heading: 'Fréttir', linkLabel: 'Allar fréttir' },
@@ -723,7 +723,7 @@ export const homePageEn = {
   awardsSection: {
     lines: [{ text: 'The Icelandic' }, { text: 'Web Awards' }],
     meta: '19 March 2027',
-    teaser: 'Submissions open 8 December 2026',
+    teaser: 'Submissions open 11 December 2026',
     openLinkLabel: 'Send in a submission',
   },
   newsSection: { heading: 'News', linkLabel: 'All news' },

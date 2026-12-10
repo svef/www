@@ -48,21 +48,14 @@ describe('Footer', () => {
     expect(screen.getByText('Hello')).toHaveAttribute('lang', 'en')
   })
 
-  it('with a locale, carries the sticker and keeps the blurb only as a hidden sizer', () => {
-    const { container } = renderFooter({ blurb: 'Hello', locale: 'is' })
-    // The export's `.foot-about-ghost`: still laid out to size the notch, never read.
-    expect(screen.getByText('Hello')).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelector('img[src*="/stickers/"]')).not.toBeNull()
-  })
-
-  it('without a locale, shows the blurb and no sticker', () => {
+  it('shows the blurb as text, with no sticker over it', () => {
     const { container } = renderFooter({ blurb: 'Hello' })
     expect(screen.getByText('Hello')).not.toHaveAttribute('aria-hidden')
     expect(container.querySelector('img[src*="/stickers/"]')).toBeNull()
   })
 
   it('carries the trophy as a labelled image only when given a label', () => {
-    const { rerender } = renderFooter({ locale: 'is', trophyLabel: is.footer.trophy })
+    const { rerender } = renderFooter({ trophyLabel: is.footer.trophy })
     expect(screen.getByRole('img', { name: is.footer.trophy })).toBeInTheDocument()
     rerender(
       <MantineProvider forceColorScheme="dark">

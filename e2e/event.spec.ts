@@ -9,6 +9,7 @@ import {
   urlFor,
 } from './pages'
 import { triage } from './a11y/known-issues'
+import { isUnlinkedPath } from '@/lib/i18n'
 
 /**
  * The event route, `/vidburdir/[slug]` (#19).
@@ -152,6 +153,8 @@ test.describe('event route', () => {
     test(`${locale}: the photos link lands on the album, not the top of /myndir`, async ({
       page,
     }) => {
+      // Back as soon as the photos page leaves `UNLINKED_PAGES`.
+      test.skip(isUnlinkedPath('/myndir'), 'the photos page is unlinked (UNLINKED_PAGES)')
       // A past event's page links at `/myndir#album-<galleryId>`, an id that
       // `/myndir` renders (#73). The link moved from the index card onto the event
       // page in the redesign (#130), since a poster card can't hold a second link.

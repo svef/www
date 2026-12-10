@@ -170,7 +170,7 @@ export const ParallaxDemo: Story = {
         />
         <Sticker
           kind="artwork"
-          art="not-accessible"
+          art="trend-alert"
           position={{ left: '9%', top: '90px' }}
           rotate={-7}
           speed={0.15}
