@@ -28,8 +28,8 @@ describe.each(locales)('navigation (%s)', (locale) => {
     for (const href of hrefs) expect(href.startsWith(`/${locale}/`)).toBe(true)
   })
 
-  it('puts events first', () => {
-    expect(buildNavItems(locale, t)[0].href).toBe(locale === 'en' ? '/en/events' : '/is/vidburdir')
+  it('puts the Web Awards first', () => {
+    expect(buildNavItems(locale, t)[0].href).toBe(locale === 'en' ? '/en/submissions' : '/is/innsendingar')
   })
 
   it('drops hidden pages from the header, items and children alike', () => {

@@ -14,11 +14,11 @@ export function buildNavItems(locale: Locale, t: Dictionary): HeaderNavItem[] {
   // reader's language, so an English nav has to link to /en/events, not
   // /en/vidburdir — which exists, but only as a redirect to it.
   return [
-    // Events first: the programme is what a visitor is most often here for.
-    { href: localePath('/vidburdir', locale), label: t.nav.events },
-    // The Web Awards go to the submissions page while the awards page itself is on hold
-    // (`HIDDEN_PAGES`). Point this back at `/vefverdlaunin` when that page returns.
+    // The Web Awards first, while submissions are the season's main event. They go to the
+    // submissions page while the awards page itself is on hold (`HIDDEN_PAGES`). Point this
+    // back at `/vefverdlaunin` when that page returns.
     { href: localePath('/innsendingar', locale), label: t.nav.awards },
+    { href: localePath('/vidburdir', locale), label: t.nav.events },
     { href: localePath('/frettir', locale), label: t.nav.news },
     {
       href: localePath('/um-svef', locale),
