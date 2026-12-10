@@ -267,7 +267,11 @@ const en: Strings = {
         'Here you can answer additional questions for the categories you selected and add a note for the jury. This step comes in addition to the general project description and is optional in most cases. However, it can be useful for making your case if you are submitting the same project in more than one category.',
     },
     people: { title: 'People and credit' },
-    image: { title: 'Image', intro: 'A square image to present the project.' },
+    image: {
+      title: 'Image',
+      intro:
+        'The image is used on the finalists page and on screen at the awards ceremony. It should show the project itself, for example a screenshot or the project on a device, not just a logo. Don’t put any text in the image. The jury doesn’t see it, and it has no effect on judging. It is optional for now, but we will ask for one if the project becomes one of the five nominees in its category.',
+    },
     billing: { title: 'Billing', intro: 'Choose who SVEF invoices for this project.' },
     review: {
       title: 'Review and submit',
@@ -577,7 +581,11 @@ const is: Strings = {
         'Hér svarar þú aukaspurningum fyrir flokkana sem þú valdir og getur bætt við athugasemd til dómnefndar. Þetta skref kemur til viðbótar við almennu lýsinguna á verkefninu og er í flestum tilfellum valfrjálst. Það getur þó nýst vel til rökstuðnings ef þú sendir sama verkefnið inn í fleiri en einn flokk.',
     },
     people: { title: 'Fólk og þakkir' },
-    image: { title: 'Mynd', intro: 'Ferningslaga mynd til að kynna verkefnið.' },
+    image: {
+      title: 'Mynd',
+      intro:
+        'Myndin er notuð á síðu verkefna í úrslitum og á skjánum á verðlaunaathöfninni. Hún á að sýna verkefnið sjálft, til dæmis skjáskot eða verkefnið á tæki, en ekki eingöngu merki. Enginn texti á að vera í myndinni. Dómnefnd sér ekki myndina og hún hefur engin áhrif á dómgæsluna. Myndin er valfrjáls núna, en við biðjum um hana ef verkefnið verður eitt af fimm tilnefndum í sínum flokki.',
+    },
     billing: {
       title: 'Greiðsla',
       intro: 'Veldu hver fær reikning frá SVEF fyrir verkefnið.',

@@ -321,8 +321,8 @@
         "is": "Kynningarmynd"
       },
       "description": {
-        "en": "Used to present the project, for example if it’s a finalist. Square, 1080 × 1080 px, PNG or JPG, up to 10 MB.",
-        "is": "Notuð til að kynna verkefnið, til dæmis ef það kemst í úrslit. Ferningslaga, 1080 × 1080 px, PNG eða JPG, að hámarki 10 MB."
+        "en": "Square, 1080 × 1080 px, PNG or JPG, up to 10 MB. By uploading an image you confirm that you have the right to publish it, and you allow SVEF to use it for the awards and in promotional material about them. The image will also be kept in SVEF’s archive after the awards.",
+        "is": "Ferningslaga, 1080 × 1080 px, PNG eða JPG, að hámarki 10 MB. Með því að hlaða upp mynd staðfestir þú að þú hafir rétt til að birta hana og veitir SVEF heimild til að nota hana fyrir verðlaunin og í kynningarefni um þau. Myndin verður einnig varðveitt í safni SVEF eftir að verðlaununum lýkur."
       },
       "required": false,
       "visibility": "admin",
