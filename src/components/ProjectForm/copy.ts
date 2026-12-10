@@ -82,7 +82,10 @@ type Strings = {
   moreInfo: string
   // categories
   chooseSize: string
-  clearGroup: (name: string) => string
+  /** Screen-reader hint on a size choice: choosing the chosen size again clears it. */
+  deselectTier: string
+  /** Above the categories: projects behind a login go in the exclusive category, named here. */
+  exclusiveHint: (category: string) => string
   earlyBird: string
   regular: string
   currency: string
@@ -259,8 +262,9 @@ const en: Strings = {
     categories: { title: 'Categories', intro: 'Choose where to enter the project.' },
     project: { title: 'The project' },
     questions: {
-      title: 'Category questions',
-      intro: 'Only what the chosen categories ask for.',
+      title: 'Additional information',
+      intro:
+        'Here you can answer additional questions for the categories you selected and add a note for the jury. This step comes in addition to the general project description and is optional in most cases. However, it can be useful for making your case if you are submitting the same project in more than one category.',
     },
     people: { title: 'People and credit' },
     image: { title: 'Image', intro: 'A square image to present the project.' },
@@ -342,7 +346,8 @@ const en: Strings = {
   submittedLocked: 'Submitted',
   moreInfo: 'More information',
   chooseSize: 'Choose a size',
-  clearGroup: (n) => `Don’t enter in ${n}`,
+  deselectTier: 'Choose the selected size again to clear it.',
+  exclusiveHint: (n) => `Note: projects that require a login belong in the “${n}” category.`,
   earlyBird: 'Early bird',
   regular: 'Regular',
   currency: 'kr.',
@@ -356,12 +361,12 @@ const en: Strings = {
   exclusive: {
     toTitle: (x) => `Switch to ${x} only?`,
     toBody: (x, others) =>
-      `A project that requires logging in can only be entered in ${x}. If you switch, these categories will be deselected: ${others}.`,
+      `If you switch to ${x}, these categories will be deselected: ${others}.`,
     toConfirm: (x) => `Switch to ${x} only`,
     toKeep: 'Keep my current categories',
     fromTitle: (c) => `Switch to ${c}?`,
     fromBody: (x, c) =>
-      `${x} can’t be combined with other categories. If you choose ${c}, ${x} will be deselected and its login details no longer apply.`,
+      `If you choose ${c}, ${x} will be deselected and its login details no longer apply.`,
     fromConfirm: (c) => `Switch to ${c}`,
     fromKeep: (x) => `Keep ${x}`,
     pinned: 'A submitted entry stands in the way. Withdraw it to switch.',
@@ -567,8 +572,9 @@ const is: Strings = {
     categories: { title: 'Flokkar', intro: 'Veldu í hvaða flokka verkefnið er sent.' },
     project: { title: 'Verkefnið' },
     questions: {
-      title: 'Spurningar flokkanna',
-      intro: 'Aðeins það sem valdir flokkar biðja um.',
+      title: 'Aukaupplýsingar',
+      intro:
+        'Hér svarar þú aukaspurningum fyrir flokkana sem þú valdir og getur bætt við athugasemd til dómnefndar. Þetta skref kemur til viðbótar við almennu lýsinguna á verkefninu og er í flestum tilfellum valfrjálst. Það getur þó nýst vel til rökstuðnings ef þú sendir sama verkefnið inn í fleiri en einn flokk.',
     },
     people: { title: 'Fólk og þakkir' },
     image: { title: 'Mynd', intro: 'Ferningslaga mynd til að kynna verkefnið.' },
@@ -652,7 +658,8 @@ const is: Strings = {
   submittedLocked: 'Innsent',
   moreInfo: 'Nánari upplýsingar',
   chooseSize: 'Veldu stærð',
-  clearGroup: (n) => `Ekki senda inn í ${n}`,
+  deselectTier: 'Veldu valda stærð aftur til að afvelja hana.',
+  exclusiveHint: (n) => `Athugið að verkefni sem krefjast innskráningar skal senda inn í flokkinn „${n}“.`,
   earlyBird: 'Snemmskráning',
   regular: 'Almennt verð',
   currency: 'kr.',
@@ -666,12 +673,12 @@ const is: Strings = {
   exclusive: {
     toTitle: (x) => `Skipta yfir í ${x} eingöngu?`,
     toBody: (x, others) =>
-      `Verkefni sem krefst innskráningar getur aðeins verið í flokknum ${x}. Ef þú skiptir verða þessir flokkar afvaldir: ${others}.`,
+      `Ef þú skiptir yfir í ${x} verða þessir flokkar afvaldir: ${others}.`,
     toConfirm: (x) => `Skipta yfir í ${x} eingöngu`,
     toKeep: 'Halda núverandi flokkum',
     fromTitle: (c) => `Skipta yfir í ${c}?`,
     fromBody: (x, c) =>
-      `${x} getur ekki verið með öðrum flokkum. Ef þú velur ${c} verður ${x} afvalinn og innskráningarupplýsingarnar eiga ekki lengur við.`,
+      `Ef þú velur ${c} verður ${x} afvalinn og innskráningarupplýsingarnar eiga ekki lengur við.`,
     fromConfirm: (c) => `Skipta yfir í ${c}`,
     fromKeep: (x) => `Halda ${x}`,
     pinned: 'Innsend færsla stendur í vegi fyrir skiptunum. Dragðu hana til baka til að skipta.',

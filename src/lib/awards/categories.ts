@@ -24,7 +24,7 @@ export type Category = {
    * for the Logged-In Platform category. Expanded into `CATEGORY_EXCLUSIONS` below.
    */
   exclusive?: boolean
-  /** A note shown on the category's card when choosing, e.g. why it can't be combined. */
+  /** Why the category can't be combined, shown in the dialog that asks before switching (`ExclusiveDialog`). */
   note?: Localized
 }
 

@@ -84,10 +84,9 @@ test.describe('categories', () => {
     ).toBeChecked()
     await expect(page.getByRole('checkbox', { name: 'Student Project' })).toBeChecked()
 
-    await page
-      .locator('[data-choice="company-website"]')
-      .getByRole('button', { name: 'Don’t enter in Company Website' })
-      .click()
+    // Choosing the chosen size again clears the group; there is no separate button.
+    await expect(page.locator('[data-clear-group]')).toHaveCount(0)
+    await group.getByRole('radio', { name: 'Large' }).click()
     await saved(page)
     await expect(group.getByRole('radio', { name: 'Large' })).not.toBeChecked()
     await expect(page.locator('[data-total-regular]')).toHaveText('2,900 kr.')
@@ -120,9 +119,11 @@ test.describe('categories', () => {
     const { context, page } = await person(browser, 'Anna')
     await startProject(page)
     const card = page.locator('[data-choice="logged-in-platform"]')
-    await expect(card.locator('[data-category-note]')).toContainText(
-      'A project that requires logging in can only be entered in this category.',
+    // The rule is stated once above the categories; the card itself carries no note.
+    await expect(page.locator('[data-exclusive-hint]')).toHaveText(
+      'Note: projects that require a login belong in the “Logged-In Platform” category.',
     )
+    await expect(card).not.toContainText('can only be entered')
     await page.getByRole('checkbox', { name: 'App', exact: true }).check()
     await saved(page)
     await page.locator('[data-choice="company-website"]').getByRole('radio', { name: 'Small' }).check()
@@ -137,6 +138,9 @@ test.describe('categories', () => {
     await loggedIn.click()
     const dialog = page.locator('dialog[data-exclusive-dialog="to"]')
     await expect(dialog).toBeVisible()
+    await expect(dialog.locator('[data-exclusive-note]')).toContainText(
+      'A project that requires logging in can only be entered in this category.',
+    )
     await expect(dialog).toContainText('these categories will be deselected')
     await expect(dialog).toContainText('“App”')
     await expect(dialog).toContainText('“Company Website: Small”')
@@ -180,6 +184,7 @@ test.describe('categories', () => {
     await app.click()
     const dialog = page.locator('dialog[data-exclusive-dialog="from"]')
     await expect(dialog).toBeVisible()
+    await expect(dialog.locator('[data-exclusive-note]')).toContainText('can only be entered')
     await dialog.getByRole('button', { name: 'Keep “Logged-In Platform”' }).click()
     await expect(dialog).toHaveCount(0)
     await expect(app).not.toBeChecked()
@@ -312,7 +317,7 @@ test.describe('category questions', () => {
 
     await page.getByRole('checkbox', { name: 'Marketing Website' }).check()
     await saved(page)
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     await expect(section.locator('[data-field="campaignPeriod"]')).toBeVisible()
     await expect(section.locator('[data-field="campaignArchive"]')).toBeVisible()
     await expect(section.locator('[data-field="aiRole"]')).toHaveCount(0)
@@ -320,21 +325,21 @@ test.describe('category questions', () => {
     await goToStep(page, 'Categories')
     await page.getByRole('checkbox', { name: 'AI Solution' }).check()
     await saved(page)
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     await expect(section.locator('[data-field="aiRole"]')).toBeVisible()
     await expect(section.locator('[data-category="ai-solution"] h3')).toHaveText('AI Solution')
 
     await goToStep(page, 'Categories')
     await page.getByRole('checkbox', { name: 'Student Project' }).check()
     await saved(page)
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     await expect(section.locator('[data-field="school"]')).toBeVisible()
     await expect(section.locator('[data-field="programme"]')).toBeVisible()
 
     await goToStep(page, 'Categories')
     await page.getByRole('checkbox', { name: 'AI Solution' }).uncheck()
     await saved(page)
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     await expect(section.locator('[data-field="aiRole"]')).toHaveCount(0)
 
     // The pitch: collapsed by default, one per entry, saved per entry.
@@ -670,7 +675,7 @@ test.describe('review', () => {
     for (const s of [
       'Categories',
       'The project',
-      'Category questions',
+      'Additional information',
       'People and credit',
       'Billing',
       'Review and submit',
@@ -715,9 +720,9 @@ test.describe('the whole form', () => {
       .click()
     await axe('The project')
 
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     await page.locator('#section-questions details summary').first().click()
-    await axe('Category questions')
+    await axe('Additional information')
 
     await goToStep(page, 'People and credit')
     await page.locator('#section-people').getByRole('button', { name: 'Add an owner' }).click()
@@ -760,7 +765,7 @@ test.describe('the whole form', () => {
     await expect(page.locator('section[data-step] h2')).toHaveText([
       'Flokkar',
       'Verkefnið',
-      'Spurningar flokkanna',
+      'Aukaupplýsingar',
       'Fólk og þakkir',
       'Mynd',
       'Greiðsla',

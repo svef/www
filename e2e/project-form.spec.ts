@@ -44,7 +44,7 @@ test.describe('the project form', () => {
     await expect(page.locator('section[data-step] h2')).toHaveText([
       'Categories',
       'The project',
-      'Category questions',
+      'Additional information',
       'People and credit',
       'Image',
       'Billing',
@@ -170,7 +170,7 @@ test.describe('the project form', () => {
     for (const step of [
       'Categories',
       'The project',
-      'Category questions',
+      'Additional information',
       'People and credit',
       'Image',
       'Billing',

@@ -1,6 +1,7 @@
 import Markdown from 'react-markdown'
 import type { PublicCategory, PublicChoice } from '@/lib/awards/public-catalog'
 import type { Locale } from '@/lib/i18n'
+import { tierTitle } from '@/lib/awards/tier-title'
 import styles from './SubmissionCategories.module.scss'
 import { formatKr } from '@/lib/locale-format'
 
@@ -90,7 +91,7 @@ export function SubmissionCategories({
               <ul className={styles.tiers}>
                 {choice.tiers.map((tier) => (
                   <li key={tier.slug} className={styles.tier} data-category={tier.slug}>
-                    <h5 className={styles.tierName}>{tier.tierLabel?.[locale] ?? tier.name[locale]}</h5>
+                    <h5 className={styles.tierName}>{tierTitle(tier, locale)}</h5>
                     {tier.blurb && <p className={styles.tierBlurb}>{tier.blurb[locale]}</p>}
                     {tier.description && <Description text={tier.description[locale]} />}
                     <Prices category={tier} locale={locale} copy={copy} />

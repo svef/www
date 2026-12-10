@@ -291,6 +291,12 @@
   }
 }
 
+// The exclusive-category dialog: the category's note, then what the switch would do.
+.dialogText {
+  display: grid;
+  gap: 12px;
+}
+
 .dialogTitle {
   @include ui.dialog-title;
 }

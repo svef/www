@@ -5,6 +5,7 @@ import clsx from 'clsx'
 import { useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import { CATEGORIES, CATEGORY_GROUPS, type Category } from '@/lib/awards/categories'
+import { tierTitle } from '@/lib/awards/tier-title'
 import {
   blockedOptions,
   exclusiveSwitch,
@@ -193,6 +194,7 @@ export function CategoriesSection({
     priceBreakdown([c.slug], [], view.earlyBird, view.serverNow).lines[0]
 
   const standalone = CATEGORIES.filter((c) => !c.group)
+  const exclusive = CATEGORIES.find((c) => c.exclusive)
   return (
     <>
       {plan && (
@@ -208,6 +210,12 @@ export function CategoriesSection({
       )}
       <fieldset className={styles.categories} disabled={form.readOnly}>
         <legend className={styles.srOnly}>{copy.sections.categories.title}</legend>
+        {exclusive && (
+          <p className={styles.cardNote} data-exclusive-hint>
+            <Info aria-hidden="true" weight="bold" />
+            <span>{copy.exclusiveHint(exclusive.name[locale])}</span>
+          </p>
+        )}
         {CATEGORY_GROUPS.map((g, gi) => {
           const tiers = CATEGORIES.filter((c) => c.group === g.slug)
           const chosen = tiers.find((t) => selected.includes(t.slug))
@@ -233,6 +241,9 @@ export function CategoriesSection({
                     {g.description && <Description text={g.description[locale]} />}
                     <p className={styles.sizeTitle} id={`size-${g.slug}`}>
                       {copy.chooseSize}
+                    </p>
+                    <p className={styles.srOnly} id={`deselect-${g.slug}`}>
+                      {copy.deselectTier}
                     </p>
                     <div role="radiogroup" aria-labelledby={`size-${g.slug}`}>
                       <ul className={styles.tiers}>
@@ -262,10 +273,17 @@ export function CategoriesSection({
                                     stuck
                                   }
                                   onChange={() => choose(nextTiers, t.slug)}
+                                  // Choosing the chosen size again clears the group (a radio
+                                  // fires click, not change, when it is already checked).
+                                  onClick={() => {
+                                    if (chosen?.slug === t.slug && !pinned(t.slug))
+                                      toggle(t.slug, false)
+                                  }}
+                                  aria-describedby={chosen ? `deselect-${g.slug}` : undefined}
                                 />
                                 <span className={styles.radio} aria-hidden="true" />
                                 <span className={styles.tierName}>
-                                  {t.tierLabel?.[locale] ?? t.name[locale]}
+                                  {tierTitle(t, locale)}
                                 </span>
                               </label>
                               {t.blurb && (
@@ -289,16 +307,6 @@ export function CategoriesSection({
                           <span>{copy.exclusive.pinned}</span>
                         </p>
                       )}
-                    {chosen && !pinned(chosen.slug) && (
-                      <button
-                        type="button"
-                        className={styles.clear}
-                        data-clear-group
-                        onClick={() => toggle(chosen.slug, false)}
-                      >
-                        {copy.clearGroup(g.name[locale])}
-                      </button>
-                    )}
                   </fieldset>
                 </li>
               </ul>
@@ -321,7 +329,6 @@ export function CategoriesSection({
                   : null
               const stuck = switchPinned(sw)
               const why = raw && (!raw.exclusive || stuck) ? raw : undefined
-              const noteId = `note-${c.slug}`
               const whyId = `why-${c.slug}`
               const blurbId = `blurb-${c.slug}`
               const status = statusOf(c.slug)
@@ -342,7 +349,6 @@ export function CategoriesSection({
                       aria-describedby={
                         [
                           c.blurb ? blurbId : null,
-                          c.note ? noteId : null,
                           why ? whyId : null,
                         ]
                           .filter(Boolean)
@@ -364,12 +370,6 @@ export function CategoriesSection({
                     </p>
                   )}
                   {c.description && <Description text={c.description[locale]} />}
-                  {c.note && (
-                    <p id={noteId} className={styles.cardNote} data-category-note>
-                      <Info aria-hidden="true" weight="bold" />
-                      <span>{c.note[locale]}</span>
-                    </p>
-                  )}
                   {why && (
                     <p id={whyId} className={styles.why}>
                       <Prohibit aria-hidden="true" weight="bold" />

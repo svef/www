@@ -25,7 +25,7 @@ export const AwardEditions: CollectionConfig = {
       localized: true,
       admin: {
         description:
-          'Heading for the ceremony block, e.g. "14. nóvember í Hörpu". Written rather than composed from the date and venue above, because Icelandic declines the venue name ("Harpa" → "í Hörpu") and no amount of formatting gets there. Left empty, the block falls back to the date and venue as they are.',
+          'Heading for the ceremony block, e.g. "14. nóvember í Gamla bíói". Written rather than composed from the date and venue above, because Icelandic declines the venue name ("Gamla bíó" → "í Gamla bíói") and no amount of formatting gets there. Left empty, the block falls back to the date and venue as they are.',
       },
     },
     {

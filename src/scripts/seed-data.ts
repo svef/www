@@ -535,14 +535,13 @@ export const awardEditions: AwardEditionFixture[] = [
     year: 2026,
     // Iceland keeps UTC all year, so this Z timestamp is the local time exactly.
     ceremonyDate: '2027-03-19T19:30:00.000Z',
-    venue: 'Harpa, Silfurberg',
-    headline: '19. mars í Hörpu',
-    headlineEn: '19 March at Harpa',
+    headline: '19. mars',
+    headlineEn: '19 March',
     // No submission deadline and no ticket date. Both were left over from the
     // November 2026 ceremony and had already passed; the date of the ceremony is
     // the only thing settled so far. The page renders neither line when unset.
   },
-  { year: 2025, ceremonyDate: '2025-11-15T12:00:00.000Z', venue: 'Harpa' },
+  { year: 2025, ceremonyDate: '2025-11-15T12:00:00.000Z' },
   { year: 2024 },
   { year: 2023 },
   { year: 2022 },
@@ -672,7 +671,7 @@ export const homePage = {
   },
   awardsSection: {
     lines: [{ text: 'Íslensku' }, { text: 'vefverðlaunin' }],
-    meta: '19. mars 2026 · Harpa',
+    meta: '19. mars 2027',
     teaser: 'Opnað verður fyrir innsendingar 8. desember 2026',
     openLinkLabel: 'Senda inn verkefni',
   },
@@ -710,7 +709,7 @@ export const homePageEn = {
   },
   awardsSection: {
     lines: [{ text: 'The Icelandic' }, { text: 'Web Awards' }],
-    meta: '19th of March 2026 · Harpa',
+    meta: '19 March 2027',
     teaser: 'Submissions open 8 December 2026',
     openLinkLabel: 'Send in a submission',
   },
@@ -917,7 +916,7 @@ export const faq: FaqFixture[] = [
   },
   {
     question: 'Hvenær eru Íslensku vefverðlaunin haldin?',
-    answer: 'Í nóvember ár hvert. Árið 2026 verða þau haldin 14. nóvember í Hörpu.',
+    answer: 'Vefverðlaunin 2026 verða afhent 19. mars 2027.',
   },
   {
     question: 'Hvernig sendi ég inn vef í keppnina?',
@@ -1078,7 +1077,7 @@ export const membershipEn = {
  * as the date.
  */
 export const awardsIntro: Block[] = [
-  'Árleg verðlaun SVEF fyrir framúrskarandi vefi, öpp og stafrænar lausnir. Dómnefnd fagfólks metur innsendingar í 13 flokkum — og verðlaunin eru afhent í Hörpu.',
+  'Árleg verðlaun SVEF fyrir framúrskarandi vefi, öpp og stafrænar lausnir. Dómnefnd fagfólks metur innsendingar í 13 flokkum — og verðlaunin eru afhent 19. mars 2027.',
 ]
 
 /**
@@ -1095,5 +1094,5 @@ export const awardsIntro: Block[] = [
  * downgrade for anyone.
  */
 export const awardsIntroEn: Block[] = [
-  "SVEF's annual awards for outstanding websites, apps and digital solutions. A jury of professionals judges entries across 13 categories — and the awards are presented at Harpa.",
+  "SVEF's annual awards for outstanding websites, apps and digital solutions. A jury of professionals judges entries across 13 categories — and the awards are presented on 19 March 2027.",
 ]

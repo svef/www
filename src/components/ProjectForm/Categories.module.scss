@@ -343,14 +343,6 @@
   overflow-wrap: anywhere;
 }
 
-.clear {
-  @include ui.button-secondary;
-  @include ui.button-small;
-  position: relative;
-  z-index: 2;
-  justify-self: start;
-}
-
 // ---- Prices ------------------------------------------------------------------------
 
 .prices {

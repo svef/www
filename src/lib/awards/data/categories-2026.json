@@ -239,7 +239,7 @@
       },
       "description": {
         "is": "Flokkur fyrir verkefni sem krefjast innskráningar, svo sem „mínar síður“, þjónustugáttir og innri vefir. Við innsendingu skulu fylgja innskráningarupplýsingar og skýrar leiðbeiningar fyrir dómara. Dómarar starfa undir nafnleynd og þurfa að geta skráð sig inn án þess að gefa upp nafn, persónulegt netfang eða aðrar persónugreinanlegar upplýsingar. Aðgangurinn þarf að virka í gegnum allt dómaratímabilið. Myndbönd og skjáskot koma ekki í stað aðgangs að verkefninu.",
-        "en": "A category for projects that require logging in, such as “my pages”, service portals and intranets. Submissions must include login details and clear instructions for the judges. Judges work anonymously and must be able to log in without giving their name, a personal email address or any other personally identifiable information. The access has to work throughout the judging period. Videos and screenshots are no substitute for access to the project."
+        "en": "A category for projects that require users to log in, such as “my pages”, customer portals and intranets. Submissions must include login details and clear instructions for the jury. Jury members judge anonymously and must be able to log in without providing their name, personal email address or any other personally identifiable information. Access must remain active throughout the entire judging period. Videos and screenshots are not a substitute for access to the project."
       },
       "price": 38900,
       "exclusive": true,

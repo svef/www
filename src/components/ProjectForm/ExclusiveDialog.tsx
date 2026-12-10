@@ -10,7 +10,8 @@ import styles from './Submit.module.scss'
 
 /**
  * Asks before a category choice that clashes with an exclusive category (Logged-In Platform):
- * switch (and deselect what the switch drops) or keep the current choice. Nothing is ever
+ * switch (and deselect what the switch drops) or keep the current choice. The exclusive
+ * category's note (why it can't be combined) leads the body; it is shown nowhere else. Nothing is ever
  * deselected without this answer. Escape and the backdrop count as "keep".
  */
 export function ExclusiveDialog({
@@ -41,6 +42,7 @@ export function ExclusiveDialog({
   const x = q(plan.exclusive)
   const c = q(plan.candidate)
   const to = plan.direction === 'to'
+  const note = getCategory(plan.exclusive)?.note?.[locale]
 
   useEffect(() => {
     const d = ref.current
@@ -62,7 +64,10 @@ export function ExclusiveDialog({
         <h2 id={titleId} className={styles.dialogTitle}>
           {to ? copy.toTitle(x) : copy.fromTitle(c)}
         </h2>
-        <p id={bodyId}>{to ? copy.toBody(x, list(plan.drop)) : copy.fromBody(x, c)}</p>
+        <div id={bodyId} className={styles.dialogText}>
+          {note && <p data-exclusive-note>{note}</p>}
+          <p>{to ? copy.toBody(x, list(plan.drop)) : copy.fromBody(x, c)}</p>
+        </div>
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondary} onClick={onKeep} data-exclusive-keep>
             {to ? copy.toKeep : copy.fromKeep(x)}
