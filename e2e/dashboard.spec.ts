@@ -245,6 +245,9 @@ test.describe('with projects', () => {
     await page.keyboard.press('Space')
     await expect(first).toBeChecked()
     await expect(page.locator('[data-selected-count]')).toHaveText('1 selected')
+    // The first row is Beta's entry awaiting clarification: neither submittable nor withdrawable.
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Change billing profile'])
+    await page.locator(`[data-entry="${s.alphaDraft}"] input[type="checkbox"]`).check()
     await expect(bar.getByRole('button', { name: 'Submit', exact: true })).toBeVisible()
     expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe('sticky')
     await page.getByRole('checkbox', { name: 'Select all shown' }).check()

@@ -208,6 +208,17 @@ section.section {
   font-size: 0.95rem;
 }
 
+// The confirmation that a draft was deleted (its row is gone, so it takes focus).
+.deletedNotice {
+  @include ui.notice(var(--color-violet));
+  margin: 0;
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
 .none {
   margin: 0;
   padding-top: 20px;
@@ -269,6 +280,19 @@ section.section {
   flex-wrap: wrap;
   gap: 8px;
   margin: 0;
+}
+
+// "Delete draft": at the end of the head row, wrapping under the title when it must.
+.deleteDraft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  align-self: center;
+
+  svg {
+    flex: none;
+  }
 }
 
 .lock {

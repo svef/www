@@ -376,3 +376,135 @@ test.describe('dashboard bulk actions', () => {
     await context.close()
   })
 })
+
+test.describe('the bulk bar offers only what applies', () => {
+  test('drafts only: Submit and billing, no Withdraw; a submitted entry of mine adds Withdraw', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    const bjarni = await createUser('Bjarni', true)
+    const draft = await project(anna.id, 'Drög')
+    const sent = await project(anna.id, 'Sent', { submitted: true })
+    const theirs = await project(bjarni, 'Þeirra', { submitted: true })
+    await db().insert(schema.projectPerson).values({
+      projectId: theirs, kind: 'collaborator', name: 'Anna', canEdit: true, userId: anna.id, acceptedAt: new Date(),
+    })
+    const { page } = anna
+    await listView(page)
+    const bar = page.locator('[data-slot="bulk-actions"]')
+    const row = (projectId: string) => page.locator(`[data-project="${projectId}"] [data-entry] input[type="checkbox"]`)
+
+    await row(draft).check()
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Change billing profile'])
+
+    // Someone else's submitted entry cannot be withdrawn by Anna, so it does not add Withdraw.
+    await row(theirs).check()
+    await expect(bar.locator('[data-bulk="withdraw"]')).toHaveCount(0)
+
+    await row(sent).check()
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Withdraw', 'Change billing profile'])
+    await row(draft).uncheck()
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Withdraw', 'Change billing profile'])
+
+    // The mixed case still lists what is skipped and why.
+    await row(draft).check()
+    await bar.locator('[data-bulk="withdraw"]').click()
+    const d = page.getByRole('dialog', { name: 'Withdraw the selected entries' })
+    await expect(d.locator('[data-bulk-item]')).toHaveCount(1)
+    await expect(d.locator('[data-bulk-skip="not_submitted"]')).toContainText('Drög')
+    await expect(d.locator('[data-bulk-skip="not_creator"]')).toContainText('Þeirra')
+    await anna.context.close()
+  })
+})
+
+test.describe('deleting a draft', () => {
+  test('the creator deletes a draft project from the dashboard; it is gone everywhere', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    const draft = await project(anna.id, 'Gömul drög')
+    const sent = await project(anna.id, 'Innsent verk', { submitted: true })
+    const { page } = anna
+    await listView(page)
+
+    // Only the all-draft project offers it.
+    await expect(page.locator(`[data-project="${sent}"] [data-delete-project]`)).toHaveCount(0)
+    const button = page.getByRole('button', { name: 'Delete the draft “Gömul drög”' })
+    await button.click()
+    const d = page.getByRole('dialog', { name: 'Delete this draft?' })
+    await expect(d).toContainText('“Gömul drög” will be deleted with everything in it')
+    await expect(d.locator('[data-delete-nothing-submitted]')).toHaveText(
+      'Nothing in it has been submitted, so it is not entered in the awards and nothing will be invoiced.',
+    )
+    await expect(d).toContainText('App')
+    expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([])
+
+    // Cancel changes nothing and gives focus back.
+    await page.keyboard.press('Escape')
+    await expect(d).toHaveCount(0)
+    await expect(button).toBeFocused()
+
+    await button.click()
+    await d.locator('[data-confirm-delete]').click()
+    await expect(d).toHaveCount(0)
+    const notice = page.locator('[data-deleted-notice]')
+    await expect(notice).toHaveText('“Gömul drög” was deleted.')
+    await expect(notice).toBeFocused()
+    await expect(page.locator(`[data-project="${draft}"]`)).toHaveCount(0)
+    await expect(page.locator(`[data-project="${sent}"]`)).toBeVisible()
+
+    const { rows } = await awardsPool().query(
+      `select p.deleted_at is not null as gone, (select count(*) from entry e where e.project_id = p.id and e.deleted_at is null)::int as live
+         from project p where p.id = $1`,
+      [draft],
+    )
+    expect(rows[0]).toEqual({ gone: true, live: 0 })
+    // The project page is gone too.
+    const res = await page.goto(urlFor('en', `/minar-sidur/verkefni/${draft}`))
+    expect(res?.status()).toBe(404)
+    await anna.context.close()
+  })
+
+  test('an editor is not offered it, and someone editing blocks it', async ({ browser }) => {
+    const owner = await person(browser, 'Owner')
+    const helper = await person(browser, 'Helper')
+    const projectId = await project(owner.id, 'Sameiginleg drög')
+    await editing(projectId, helper.id)
+    await helper.page.goto(DASH)
+    await expect(helper.page.locator(`[data-project="${projectId}"]`)).toBeVisible()
+    await expect(helper.page.locator(`[data-project="${projectId}"] [data-delete-project]`)).toHaveCount(0)
+
+    await listView(owner.page)
+    await owner.page.locator(`[data-project="${projectId}"] [data-delete-project]`).click()
+    const d = owner.page.getByRole('dialog', { name: 'Delete this draft?' })
+    await d.locator('[data-confirm-delete]').click()
+    await expect(d.locator('[data-delete-error]')).toHaveText(
+      'Someone else is editing the project, so it was not deleted.',
+    )
+    expect(await statusOf(projectId)).toBe('draft')
+    const { rows } = await awardsPool().query(`select deleted_at from project where id = $1`, [projectId])
+    expect(rows[0].deleted_at).toBeNull()
+    await owner.context.close()
+    await helper.context.close()
+  })
+
+  test('Icelandic, on a phone: the button and dialog fit', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    await project(anna.id, 'Mjög langt heiti á drögum sem þarf að brjótast á milli lína')
+    await anna.context.close()
+    const context = await browser.newContext({ baseURL: baseURL(), viewport: { width: 390, height: 800 } })
+    await actAs(context, baseURL(), anna.id, EARLY)
+    const page = await context.newPage()
+    await page.goto(urlFor('is', '/minar-sidur/verkefni'))
+    await settle(page)
+    await page.getByRole('button', { name: /^Eyða drögunum „Mjög langt/ }).click()
+    const d = page.getByRole('dialog', { name: 'Eyða drögunum?' })
+    await expect(d.locator('[data-delete-nothing-submitted]')).toHaveText(
+      'Ekkert í því hefur verið sent inn, svo það tekur ekki þátt í verðlaununum og enginn reikningur verður sendur.',
+    )
+    const overflow = await d.evaluate((el) => {
+      const w = window.innerWidth
+      return [...el.querySelectorAll('h2, h3, p, li, span, button')]
+        .map((n) => n.getBoundingClientRect())
+        .filter((r) => r.width > 0 && (r.right > w + 1 || r.left < -1)).length
+    })
+    expect(overflow).toBe(0)
+    await context.close()
+  })
+})

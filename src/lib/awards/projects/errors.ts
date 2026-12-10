@@ -31,6 +31,7 @@ export type AwardsErrorCode =
   | 'terms_required'
   | 'nothing_to_submit'
   | 'not_withdrawable'
+  | 'not_deletable'
   | 'invite_not_allowed'
   | 'invite_too_soon'
   | 'storage_unavailable'

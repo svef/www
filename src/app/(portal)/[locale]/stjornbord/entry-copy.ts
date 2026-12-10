@@ -96,6 +96,7 @@ export const entryCopy = {
     system: 'Kerfi',
     events: {
       project_created: 'Verkefni stofnað',
+      project_deleted: 'Drögum eytt',
       field_changed: 'Reitur breyttur',
       status_changed: 'Staða breytt',
       eligibility_changed: 'Hæfi skráð',
@@ -220,6 +221,7 @@ export const entryCopy = {
     system: 'System',
     events: {
       project_created: 'Project created',
+      project_deleted: 'Draft deleted',
       field_changed: 'Field changed',
       status_changed: 'Status changed',
       eligibility_changed: 'Eligibility set',

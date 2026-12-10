@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Trash } from '@phosphor-icons/react'
 import { inputClass } from '@/components/FormParts/FormParts'
 import { GrowText } from '@/components/GrowText/GrowText'
 import type { DeadlineLine } from '@/lib/awards/dashboard/deadline'
@@ -14,11 +15,15 @@ import type {
   DashboardEntry,
   DashboardProject,
 } from '@/lib/awards/dashboard/types'
+import { availableBulkActions } from '@/lib/awards/bulk/available'
+import { deleteRefusal } from '@/lib/awards/projects/delete-rules'
 import { ENTRY_STATUSES, type EntryStatus } from '@/lib/awards/types'
 import { localePath, type Locale } from '@/lib/i18n'
 import { PORTAL } from '@/lib/portal/paths'
 import { BulkDialog, type BillingChoice, type BulkRequest } from './BulkDialog'
 import { bulkCopy } from './bulk-copy'
+import { DeleteDraftDialog } from './DeleteDraftDialog'
+import { deleteCopy } from './delete-copy'
 import { lastDayBefore } from '@/components/ProjectForm/format'
 import {
   dashboardCopy,
@@ -225,7 +230,17 @@ function Projects({
   const [dialog, setDialog] = useState<BulkRequest | null>(null)
   const [filter, setFilter] = useState<ListFilter>(NO_FILTER)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [deleting, setDeleting] = useState<DashboardProject | null>(null)
+  const [deleted, setDeleted] = useState<string | null>(null)
+  const deletedRef = useRef<HTMLParagraphElement>(null)
   const ids = useId()
+  const d = deleteCopy[locale]
+  const actions = availableBulkActions(projects, selected)
+
+  // The deleted project's row is gone, so the confirmation takes focus (and is read out).
+  useEffect(() => {
+    if (deleted) deletedRef.current?.focus()
+  }, [deleted])
 
   const categories = useMemo(() => {
     const seen = new Map<string, string>()
@@ -343,6 +358,12 @@ function Projects({
         </p>
       </div>
 
+      {deleted && (
+        <p ref={deletedRef} tabIndex={-1} role="status" className={styles.deletedNotice} data-deleted-notice>
+          {d.done(deleted)}
+        </p>
+      )}
+
       {shown.length === 0 ? (
         <p className={styles.none}>{c.list.none}</p>
       ) : (
@@ -358,6 +379,15 @@ function Projects({
               selected={selected}
               toggle={toggle}
               withdraw={(entryId) => setDialog({ kind: 'withdraw', entryIds: [entryId] })}
+              deletable={
+                deleteRefusal({
+                  role: p.role,
+                  statuses: p.entries.map((e) => e.status),
+                  now,
+                  intakeClosesBefore: edition.intakeClosesBefore,
+                }) === null
+              }
+              remove={() => setDeleting(p)}
             />
           ))}
         </ul>
@@ -373,7 +403,7 @@ function Projects({
         </p>
         {selected.size > 0 && (
           <ul className={styles.bulkActions} aria-label={b.barLabel}>
-            {(['submit', 'withdraw', 'billing'] as const).map((kind) => (
+            {actions.map((kind) => (
               <li key={kind}>
                 <button
                   type="button"
@@ -413,6 +443,23 @@ function Projects({
           onChanged={() => router.refresh()}
         />
       )}
+
+      {deleting && (
+        <DeleteDraftDialog
+          key={deleting.id}
+          locale={locale}
+          projectId={deleting.id}
+          title={titleOf(deleting, c)}
+          categories={deleting.entries.map((e) => e.categoryName[locale])}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => {
+            const gone = new Set(deleting.entries.map((e) => e.id))
+            setSelected((s) => new Set([...s].filter((id) => !gone.has(id))))
+            setDeleted(titleOf(deleting, c))
+            router.refresh()
+          }}
+        />
+      )}
     </>
   )
 }
@@ -426,6 +473,8 @@ function ProjectRow({
   selected,
   toggle,
   withdraw,
+  deletable,
+  remove,
 }: {
   p: DashboardProject
   c: DashboardCopy
@@ -435,9 +484,13 @@ function ProjectRow({
   selected: ReadonlySet<string>
   toggle: (id: string) => void
   withdraw: (entryId: string) => void
+  /** The viewer may delete this project (deleteRefusal): all drafts, their own, intake open. */
+  deletable: boolean
+  remove: () => void
 }) {
   const headingId = useId()
   const b = bulkCopy[locale]
+  const d = deleteCopy[locale]
   const href = localePath(PORTAL.project(p.id), locale)
   return (
     <li>
@@ -460,6 +513,18 @@ function ProjectRow({
               )}
               {p.role === 'editor' && <span className={styles.tag}>{c.roleEditor}</span>}
             </p>
+          )}
+          {deletable && (
+            <button
+              type="button"
+              className={clsx(styles.destructiveSmall, styles.deleteDraft)}
+              aria-label={d.buttonLabel(titleOf(p, c))}
+              data-delete-project={p.id}
+              onClick={remove}
+            >
+              <Trash aria-hidden="true" weight="bold" />
+              {d.button}
+            </button>
           )}
           {p.lock && (
             <p className={styles.lock} data-lock>
