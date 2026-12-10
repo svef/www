@@ -276,7 +276,7 @@ test.describe('submit', () => {
 
     await goToStep(page, 'The project')
     await page.locator('[data-field="links"] input').first().fill('https://example.is')
-    await goToStep(page, 'Category questions')
+    await goToStep(page, 'Additional information')
     const period = page.locator('[data-field="campaignPeriod"]')
     await period.getByLabel('From').fill('2026-05-01')
     await period.getByLabel('To').fill('2026-06-01')
