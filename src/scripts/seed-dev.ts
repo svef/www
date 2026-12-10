@@ -31,6 +31,7 @@ import { SKIP_REVALIDATE } from '../payload/hooks/revalidate'
 import {
   aboutStats,
   aboutStory,
+  aboutStoryEn,
   awardCategories,
   awardEditions,
   awardWinners,
@@ -468,6 +469,7 @@ async function seed(payload: Payload): Promise<void> {
     context: SEED_CONTEXT,
     data: {
       boardIntro: 'The people on the SVEF board this year bring a broad mix of backgrounds and expertise. What they share is a passion for the web.',
+      story: richText(aboutStoryEn),
       stats: (aboutIs.stats ?? []).map((row, index) => ({
         id: row.id,
         value: row.value,

@@ -888,8 +888,11 @@ export const pageTextEn = {
 }
 
 export const aboutStory: Block[] = [
-  'SVEF — Samtök vefiðnaðarins — voru stofnuð árið 2005 og eru félag fólks sem starfar við vefinn á Íslandi. Í dag eru félagar um 300 talsins: forritarar, hönnuðir, markaðsfólk, verkefnastjórar og UX-fólk.',
-  'Við miðlum þekkingu og eflum fagleg vinnubrögð í greininni — með viðburðum, Íslensku vefverðlaununum og samtali milli fólks sem annars myndi aldrei hittast. Samtökin eru rekin af sex manna sjálfboðaliðastjórn.',
+  'Samtök vefiðnaðarins (SVEF) voru stofnuð árið 2005 og eru fagsamtök þeirra er starfa að vefmálum á Íslandi. Samtökin hafa það að markmiði að miðla þekkingu og efla fagleg vinnubrögð í greininni, vera samræðuvettvangur félagsmanna og andlit stéttarinnar út á við.',
+]
+
+export const aboutStoryEn: Block[] = [
+  'SVEF, the Icelandic Web Industry Association, was founded in 2005 and is the professional association for people working in the web industry in Iceland. Our aim is to share knowledge and raise professional standards, create a space where members can connect and exchange ideas, and represent the industry publicly.',
 ]
 
 export type FaqFixture = { question: string; answer: string }

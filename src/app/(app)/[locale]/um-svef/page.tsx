@@ -37,6 +37,14 @@ export const generateMetadata = cardMetadata('um-svef')
  */
 export const revalidate = 300
 
+/**
+ * The figures row and the press list are switched off for now (2026-12-10) and will come
+ * back. Their content stays in the CMS (`about-page` stats and press), so turning one back on
+ * is flipping its constant.
+ */
+const SHOW_FIGURES = false
+const SHOW_PRESS = false
+
 export default async function AboutPage({
   params,
 }: {
@@ -103,7 +111,7 @@ export default async function AboutPage({
       </PageSection>
 
       {/* The figures row is the CMS's; with none entered it is left out. */}
-      {about.stats.length > 0 && (
+      {SHOW_FIGURES && about.stats.length > 0 && (
         <PageSection>
           <StatsRow
             items={about.stats.map((stat) => ({
@@ -115,24 +123,26 @@ export default async function AboutPage({
         </PageSection>
       )}
 
-      <PageSection aria-labelledby="h-press">
-        <SectionHead id="h-press" title={t.about.pressTitle}>
-          {icelandicOnly}
-        </SectionHead>
-        {about.press.length === 0 ? (
-          <EmptyState
-            title={t.about.press.empty.title}
-            body={t.about.press.empty.body}
-            headingLevel={3}
-          />
-        ) : (
-          <PressList
-            items={pressItems}
-            lang={DEFAULT_LOCALE}
-            dateLang={locale === DEFAULT_LOCALE ? undefined : locale}
-          />
-        )}
-      </PageSection>
+      {SHOW_PRESS && (
+        <PageSection aria-labelledby="h-press">
+          <SectionHead id="h-press" title={t.about.pressTitle}>
+            {icelandicOnly}
+          </SectionHead>
+          {about.press.length === 0 ? (
+            <EmptyState
+              title={t.about.press.empty.title}
+              body={t.about.press.empty.body}
+              headingLevel={3}
+            />
+          ) : (
+            <PressList
+              items={pressItems}
+              lang={DEFAULT_LOCALE}
+              dateLang={locale === DEFAULT_LOCALE ? undefined : locale}
+            />
+          )}
+        </PageSection>
+      )}
 
       <BrandKit copy={t.about.brand} files={brandFiles} />
       <div className={styles.end} />

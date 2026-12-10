@@ -11,12 +11,11 @@ const h1Of = (name: string, locale: (typeof LOCALES)[number]) =>
 
 for (const locale of LOCALES) {
   test.describe(`about pages (${locale})`, () => {
-    test('about: heading, press list and brand kit sections', async ({ page }) => {
+    test('about: heading and brand kit sections', async ({ page }) => {
       await page.goto(urlFor(locale, '/um-svef'))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         h1Of('about', locale),
       )
-      await expect(page.locator('#h-press')).toBeVisible()
       await expect(page.locator('#h-brand')).toBeVisible()
       // Ten logo versions and a download for the primary mark.
       await expect(
@@ -27,18 +26,12 @@ for (const locale of LOCALES) {
       expect((await page.request.get('/brand/logo-02.svg')).ok()).toBe(true)
     })
 
-    test('about: the stats row and a press date come from the CMS', async ({ page }) => {
+    // Switched off for now (SHOW_FIGURES / SHOW_PRESS in the page); the content stays in the CMS.
+    test('about: the figures row and the press list are hidden for now', async ({ page }) => {
       await page.goto(urlFor(locale, '/um-svef'))
-      const stats = page.locator('main ul', { has: page.locator('b:text-is("2005")') })
-      await expect(stats.locator('li')).toHaveCount(3)
-      await expect(stats.locator('li b')).toHaveText(['2005', '300', '6'])
-      await expect(stats.locator('li span')).toHaveText(
-        locale === 'is' ? ['Stofnað', 'Félagar', 'Í stjórn'] : ['Founded', 'Members', 'On the board'],
-      )
-      // Month and year under the outlet, in the page's language.
-      const date = page.locator('section[aria-labelledby="h-press"] ol time').first()
-      await expect(date).toHaveText(locale === 'is' ? 'Mars 2025' : 'March 2025')
-      await expect(date).toHaveAttribute('datetime', /^2025-03-01/)
+      await expect(page.locator('#h-brand')).toBeVisible()
+      await expect(page.locator('#h-press')).toHaveCount(0)
+      await expect(page.locator('main b:text-is("2005")')).toHaveCount(0)
     })
 
     test('brand kit: a swatch copies its hex code, by keyboard, and says so', async ({
