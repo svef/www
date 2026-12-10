@@ -220,4 +220,65 @@ describe.skipIf(!url)('bulk actions', () => {
     const plan = await planBulk(db, { userId: eve.id, kind: 'submit', entryIds: p.ids, now: EARLY })
     expect(plan.items).toEqual([])
   })
+
+  it('deletes the selected draft projects and skips, with reasons, a submitted one, an editor’s and a busy one', async () => {
+    const anna = await makeUser(db, 'Anna')
+    const bjarni = await makeUser(db, 'Bjarni')
+    const one = await ready(anna, 'Eitt', ['app', 'marketing-website'])
+    const two = await ready(anna, 'Tvö')
+    const sent = await ready(anna, 'Sent')
+    await runBulk(db, { userId: anna.id, kind: 'submit', entryIds: sent.ids, now: EARLY }, { send: mail() })
+    const theirs = await ready(bjarni, 'Þeirra')
+    await db.insert(schema.projectPerson).values({
+      projectId: theirs.id, kind: 'collaborator', name: 'A', canEdit: true, userId: anna.id, acceptedAt: EARLY,
+    })
+    const busy = await ready(anna, 'Upptekið')
+    await db.insert(schema.projectPerson).values({
+      projectId: busy.id, kind: 'collaborator', name: 'B', canEdit: true, userId: bjarni.id, acceptedAt: EARLY,
+    })
+    await acquireEditLock(db, { userId: bjarni.id, projectId: busy.id, now: EARLY })
+
+    // One entry of a two-entry project stands for the whole project.
+    const entryIds = [one.ids[0], ...two.ids, ...sent.ids, ...theirs.ids, ...busy.ids]
+    const plan = await planBulk(db, { userId: anna.id, kind: 'delete', entryIds, now: EARLY })
+    expect(plan.kind).toBe('delete')
+    expect(plan.items.map((i) => i.projectId).sort()).toEqual([one.id, two.id].sort())
+
+    const r = await runBulk(db, { userId: anna.id, kind: 'delete', entryIds, now: EARLY })
+    expect(r.done.map((d) => d.projectId).sort()).toEqual([one.id, two.id].sort())
+    expect(r.skipped.map((x) => [x.projectId, x.reason]).sort()).toEqual(
+      [
+        [sent.id, 'has_submitted'],
+        [theirs.id, 'delete_not_creator'],
+        [busy.id, 'locked'],
+      ].sort(),
+    )
+    for (const id of [one.id, two.id]) {
+      const [row] = await db.select().from(schema.project).where(eq(schema.project.id, id))
+      expect(row.deletedAt).toEqual(EARLY)
+      expect((await entriesOf(db, id)).every((e) => e.deletedAt !== null)).toBe(true)
+      expect(await eventsOf(db, id, 'project_deleted')).toHaveLength(1)
+      expect(await lockRow(id)).toBeUndefined()
+    }
+    for (const id of [sent.id, theirs.id, busy.id]) {
+      const [row] = await db.select().from(schema.project).where(eq(schema.project.id, id))
+      expect(row.deletedAt).toBeNull()
+    }
+    expect((await lockRow(busy.id))?.holderUserId).toBe(bjarni.id)
+  })
+
+  it('a project someone starts editing after the confirmation is skipped as locked when it runs, with who', async () => {
+    const anna = await makeUser(db, 'Anna')
+    const bjarni = await makeUser(db, 'Bjarni')
+    const p = await ready(anna, 'Seint')
+    await db.insert(schema.projectPerson).values({
+      projectId: p.id, kind: 'collaborator', name: 'B', canEdit: true, userId: bjarni.id, acceptedAt: EARLY,
+    })
+    const plan = await planBulk(db, { userId: anna.id, kind: 'delete', entryIds: p.ids, now: EARLY })
+    expect(plan.items).toHaveLength(1)
+    await acquireEditLock(db, { userId: bjarni.id, projectId: p.id, now: EARLY })
+    const r = await runBulk(db, { userId: anna.id, kind: 'delete', entryIds: p.ids, now: EARLY })
+    expect(r.skipped).toMatchObject([{ projectId: p.id, reason: 'locked', detail: 'Bjarni' }])
+  })
 })
+

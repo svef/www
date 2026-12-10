@@ -13,7 +13,7 @@ import { getCurrentUserId, getRequestNow } from '@/lib/awards/session'
  */
 export type BulkInput = { kind: BulkKind; entryIds: string[]; billingProfileId?: string }
 
-const KINDS: readonly BulkKind[] = ['submit', 'withdraw', 'billing']
+const KINDS: readonly BulkKind[] = ['submit', 'withdraw', 'billing', 'delete']
 const MAX_ENTRIES = 500
 
 function valid(input: BulkInput): boolean {

@@ -3,7 +3,7 @@ import type { Locale } from '@/lib/i18n'
 
 /** Interface copy for the dashboard's bulk actions (svef/www#166). Presentation lives in `Dashboard.module.scss`. */
 
-export type BulkKindName = 'submit' | 'withdraw' | 'billing'
+export type BulkKindName = 'submit' | 'withdraw' | 'billing' | 'delete'
 
 export type BulkCopy = {
   barLabel: string
@@ -17,6 +17,8 @@ export type BulkCopy = {
   submitIntro: (n: number) => string
   withdrawIntro: (n: number) => string
   billingIntro: (n: number) => string
+  deleteIntro: (n: number) => string
+  deleteNothingSubmitted: (n: number) => string
   total: string
   tierEarly: string
   tierRegular: string
@@ -47,13 +49,14 @@ export type BulkCopy = {
 
 const en: BulkCopy = {
   barLabel: 'Actions for the selected entries',
-  actions: { submit: 'Submit', withdraw: 'Withdraw', billing: 'Change billing profile' },
+  actions: { submit: 'Submit', withdraw: 'Withdraw', billing: 'Change billing profile', delete: 'Delete drafts' },
   rowWithdraw: 'Withdraw',
   rowWithdrawLabel: (p, c) => `Withdraw ${c} in ${p}`,
   title: {
     submit: 'Submit the selected entries',
     withdraw: 'Withdraw the selected entries',
     billing: 'Change billing profile',
+    delete: 'Delete the selected drafts',
   },
   planning: 'Checking what can be done…',
   planFailed: 'Could not check the selection. Try again.',
@@ -61,12 +64,21 @@ const en: BulkCopy = {
     submit: 'Will be submitted',
     withdraw: 'Will be withdrawn',
     billing: 'Will be changed',
+    delete: 'Will be deleted',
   },
   submitIntro: (n) =>
     `${n} ${n === 1 ? 'entry' : 'entries'} will be submitted. Prices lock now, and a receipt is emailed for each project.`,
   withdrawIntro: (n) =>
     `${n} ${n === 1 ? 'entry' : 'entries'} will be withdrawn. Their prices stop being locked, and they are not invoiced unless you submit them again.`,
   billingIntro: (n) => `${n} ${n === 1 ? 'project' : 'projects'} will change who is invoiced.`,
+  deleteIntro: (n) =>
+    n === 1
+      ? '1 draft project will be deleted with everything in it: its answers, files and chosen categories. You will not be able to open it again.'
+      : `${n} draft projects will be deleted with everything in them: their answers, files and chosen categories. You will not be able to open them again.`,
+  deleteNothingSubmitted: (n) =>
+    n === 1
+      ? 'Nothing in it has been submitted, so it is not entered in the awards and nothing will be invoiced.'
+      : 'Nothing in them has been submitted, so they are not entered in the awards and nothing will be invoiced.',
   total: 'Total locked price',
   tierEarly: 'early-bird price',
   tierRegular: 'regular price',
@@ -97,6 +109,8 @@ const en: BulkCopy = {
     not_submittable: 'it is not a draft or a withdrawn entry',
     not_creator: 'only the person who created the project can withdraw its entries',
     not_submitted: 'it is not a submitted entry',
+    delete_not_creator: 'only the person who created the project can delete it',
+    has_submitted: 'an entry in it has been submitted; withdraw it instead',
     unchanged: 'it already uses this billing profile',
     profile_not_found: 'the billing profile could not be found',
     unexpected: 'something went wrong',
@@ -106,6 +120,7 @@ const en: BulkCopy = {
     submit: (n) => `Submit ${n} ${n === 1 ? 'entry' : 'entries'}`,
     withdraw: (n) => `Withdraw ${n} ${n === 1 ? 'entry' : 'entries'}`,
     billing: (n) => `Change ${n} ${n === 1 ? 'project' : 'projects'}`,
+    delete: (n) => `Delete ${n} ${n === 1 ? 'draft' : 'drafts'}`,
   },
   cancel: 'Cancel',
   close: 'Close',
@@ -115,6 +130,7 @@ const en: BulkCopy = {
     submit: (n) => `${n} ${n === 1 ? 'entry' : 'entries'} submitted`,
     withdraw: (n) => `${n} ${n === 1 ? 'entry' : 'entries'} withdrawn`,
     billing: (n) => `${n} ${n === 1 ? 'project' : 'projects'} changed`,
+    delete: (n) => `${n} ${n === 1 ? 'draft' : 'drafts'} deleted`,
   },
   noneDone: 'Nothing was changed.',
   receipts: (s, f) =>
@@ -127,13 +143,14 @@ const en: BulkCopy = {
 
 const is: BulkCopy = {
   barLabel: 'Aðgerðir fyrir valdar innsendingar',
-  actions: { submit: 'Senda inn', withdraw: 'Draga til baka', billing: 'Breyta greiðanda' },
+  actions: { submit: 'Senda inn', withdraw: 'Draga til baka', billing: 'Breyta greiðanda', delete: 'Eyða drögum' },
   rowWithdraw: 'Draga til baka',
   rowWithdrawLabel: (p, c) => `Draga ${c} í ${p} til baka`,
   title: {
     submit: 'Senda valdar innsendingar inn',
     withdraw: 'Draga valdar innsendingar til baka',
     billing: 'Breyta greiðanda',
+    delete: 'Eyða völdum drögum',
   },
   planning: 'Athuga hvað er hægt að gera…',
   planFailed: 'Ekki tókst að athuga valið. Reyndu aftur.',
@@ -141,12 +158,21 @@ const is: BulkCopy = {
     submit: 'Verður sent inn',
     withdraw: 'Verður dregið til baka',
     billing: 'Verður breytt',
+    delete: 'Verður eytt',
   },
   submitIntro: (n) =>
     `${n} ${n === 1 ? 'innsending verður send' : 'innsendingar verða sendar'} inn. Verðið er fest núna og kvittun er send í tölvupósti fyrir hvert verkefni.`,
   withdrawIntro: (n) =>
     `${n} ${n === 1 ? 'innsending verður dregin' : 'innsendingar verða dregnar'} til baka. Verðið er þá ekki lengur fest og þær eru ekki rukkaðar nema þú sendir þær aftur inn.`,
   billingIntro: (n) => `Greiðanda reiknings verður breytt í ${n} ${n === 1 ? 'verkefni' : 'verkefnum'}.`,
+  deleteIntro: (n) =>
+    n === 1
+      ? '1 verkefni í drögum verður eytt ásamt öllu sem í því er: svörum, skrám og völdum flokkum. Þú getur ekki opnað það aftur.'
+      : `${n} verkefnum í drögum verður eytt ásamt öllu sem í þeim er: svörum, skrám og völdum flokkum. Þú getur ekki opnað þau aftur.`,
+  deleteNothingSubmitted: (n) =>
+    n === 1
+      ? 'Ekkert í því hefur verið sent inn, svo það tekur ekki þátt í verðlaununum og enginn reikningur verður sendur.'
+      : 'Ekkert í þeim hefur verið sent inn, svo þau taka ekki þátt í verðlaununum og enginn reikningur verður sendur.',
   total: 'Fest verð samtals',
   tierEarly: 'snemmskráningarverð',
   tierRegular: 'almennt verð',
@@ -177,6 +203,8 @@ const is: BulkCopy = {
     not_submittable: 'hún er hvorki drög né innsending sem var dregin til baka',
     not_creator: 'aðeins sá sem stofnaði verkefnið getur dregið innsendingar þess til baka',
     not_submitted: 'hún er ekki innsend',
+    delete_not_creator: 'aðeins sá sem stofnaði verkefnið getur eytt því',
+    has_submitted: 'innsending í því hefur verið send inn; dragðu hana til baka í staðinn',
     unchanged: 'verkefnið notar þegar þennan greiðanda',
     profile_not_found: 'greiðandinn fannst ekki',
     unexpected: 'eitthvað fór úrskeiðis',
@@ -186,6 +214,7 @@ const is: BulkCopy = {
     submit: (n) => `Senda ${n} inn`,
     withdraw: (n) => `Draga ${n} til baka`,
     billing: (n) => `Breyta greiðanda (${n})`,
+    delete: (n) => `Eyða drögum (${n})`,
   },
   cancel: 'Hætta við',
   close: 'Loka',
@@ -195,6 +224,7 @@ const is: BulkCopy = {
     submit: (n) => `${n} ${n === 1 ? 'innsending send' : 'innsendingar sendar'} inn`,
     withdraw: (n) => `${n} ${n === 1 ? 'innsending dregin' : 'innsendingar dregnar'} til baka`,
     billing: (n) => `${n} ${n === 1 ? 'verkefni breytt' : 'verkefnum breytt'}`,
+    delete: (n) => `${n} ${n === 1 ? 'verkefni í drögum eytt' : 'verkefnum í drögum eytt'}`,
   },
   noneDone: 'Engu var breytt.',
   receipts: (s, f) =>

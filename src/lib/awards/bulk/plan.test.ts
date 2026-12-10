@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { planBilling, planSubmit, planWithdraw, type PlanContext, type PlanEntry, type PlanProject } from './plan'
+import { planBilling, planDelete, planSubmit, planWithdraw, type PlanContext, type PlanEntry, type PlanProject } from './plan'
 
 /** The bulk planners are pure: states in, what would be done and what is skipped (with reasons) out. */
 const CTX: PlanContext = {
@@ -191,5 +191,39 @@ describe('planBilling', () => {
   it('an editor may change the billing profile (it needs edit rights, not creation)', () => {
     const plan = planBilling([project({ role: 'editor', entries: [entry()] })], CTX, target)
     expect(plan.items.length).toBe(1)
+  })
+})
+
+describe('planDelete', () => {
+  it('one item per project, with all its categories, however many of its entries are selected', () => {
+    const a = entry()
+    const b = entry({ category: 'marketing-website' })
+    const p = project({ entries: [a, b], selected: [a.id], title: 'Drög' })
+    const plan = planDelete([p], CTX)
+    expect(plan.skipped).toEqual([])
+    expect(plan.items).toEqual([{ projectId: p.id, projectTitle: 'Drög', categories: ['app', 'marketing-website'] }])
+  })
+
+  it('a project with an entry that has been submitted, even unselected or withdrawn, is skipped', () => {
+    const draft = entry()
+    const sent = project({ entries: [draft, entry({ status: 'submitted' })], selected: [draft.id] })
+    const back = project({ entries: [entry({ status: 'withdrawn' })] })
+    expect(reasons(planDelete([sent, back], CTX).skipped)).toEqual(['has_submitted', 'has_submitted'])
+  })
+
+  it('is the creator’s alone, never forces a lock, and stops when intake closes', () => {
+    const editor = project({ entries: [entry()], role: 'editor' })
+    const stranger = project({ entries: [entry()], role: null })
+    const busy = project({ entries: [entry()], lockedBy: 'Bjarni' })
+    const plan = planDelete([editor, stranger, busy], CTX)
+    expect(plan.items).toEqual([])
+    expect(reasons(plan.skipped)).toEqual(['delete_not_creator', 'no_access', 'locked'])
+    expect(plan.skipped[2].detail).toBe('Bjarni')
+    const closed = { ...CTX, now: CTX.intakeClosesBefore }
+    expect(reasons(planDelete([project({ entries: [entry()] })], closed).skipped)).toEqual(['closed'])
+  })
+
+  it('ignores projects with nothing selected', () => {
+    expect(planDelete([project({ entries: [entry()], selected: [] })], CTX)).toEqual({ kind: 'delete', items: [], skipped: [] })
   })
 })

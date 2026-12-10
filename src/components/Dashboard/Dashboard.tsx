@@ -90,25 +90,25 @@ export function Dashboard(props: DashboardProps) {
         )}
       </section>
 
-      {data.projects.length === 0 ? (
-        <div className={styles.empty} data-empty>
-          <h2>{c.emptyTitle}</h2>
-          <p>{c.emptyBody}</p>
-          <Link href={hrefNew} className={`btn-grow ${styles.primaryButton}`}>
-            <GrowText>{c.newSubmission}</GrowText>
-          </Link>
-        </div>
-      ) : (
-        <Projects
-          locale={locale}
-          c={c}
-          projects={data.projects}
-          urgent={urgent}
-          billingProfiles={props.billingProfiles}
-          edition={data.edition}
-          now={data.now}
-        />
-      )}
+      {/* Mounted even with no projects, so a dialog that deleted the last one stays to report it. */}
+      <Projects
+        locale={locale}
+        c={c}
+        projects={data.projects}
+        urgent={urgent}
+        billingProfiles={props.billingProfiles}
+        edition={data.edition}
+        now={data.now}
+        empty={
+          <div className={styles.empty} data-empty>
+            <h2>{c.emptyTitle}</h2>
+            <p>{c.emptyBody}</p>
+            <Link href={hrefNew} className={`btn-grow ${styles.primaryButton}`}>
+              <GrowText>{c.newSubmission}</GrowText>
+            </Link>
+          </div>
+        }
+      />
     </div>
   )
 }
@@ -216,10 +216,13 @@ function Projects({
   billingProfiles,
   edition,
   now,
+  empty,
 }: {
   locale: Locale
   c: DashboardCopy
   projects: DashboardProject[]
+  /** Shown instead of the filters and the list when there are no projects. */
+  empty: React.ReactNode
   urgent: Set<string>
   billingProfiles: BillingChoice[]
   edition: DashboardData['edition']
@@ -235,7 +238,10 @@ function Projects({
   const deletedRef = useRef<HTMLParagraphElement>(null)
   const ids = useId()
   const d = deleteCopy[locale]
-  const actions = availableBulkActions(projects, selected)
+  const actions = availableBulkActions(projects, selected, {
+    now,
+    intakeClosesBefore: edition.intakeClosesBefore,
+  })
 
   // The deleted project's row is gone, so the confirmation takes focus (and is read out).
   useEffect(() => {
@@ -277,120 +283,127 @@ function Projects({
 
   return (
     <>
-      <form
-        className={styles.filters}
-        role="search"
-        aria-label={c.list.filterLabel}
-        onSubmit={(ev) => ev.preventDefault()}
-      >
-        <div className={clsx(styles.field, styles.searchField)}>
-          <label htmlFor={`${ids}-q`}>{c.list.search}</label>
-          <input
-            id={`${ids}-q`}
-            className={inputClass}
-            type="search"
-            name="q"
-            value={filter.query}
-            onChange={(ev) => setFilter({ ...filter, query: ev.target.value })}
-            aria-describedby={`${ids}-hint`}
-            autoComplete="off"
-          />
-          <span id={`${ids}-hint`} className={styles.hint}>
-            {c.list.searchHint}
-          </span>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={`${ids}-status`}>{c.list.status}</label>
-          <select
-            id={`${ids}-status`}
-            className={inputClass}
-            name="status"
-            value={filter.status}
-            onChange={(ev) =>
-              setFilter({ ...filter, status: ev.target.value as EntryStatus | '' })
-            }
-          >
-            <option value="">{c.list.all}</option>
-            {ENTRY_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {c.status[s]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={`${ids}-category`}>{c.list.category}</label>
-          <select
-            id={`${ids}-category`}
-            className={inputClass}
-            name="category"
-            value={filter.category}
-            onChange={(ev) => setFilter({ ...filter, category: ev.target.value })}
-          >
-            <option value="">{c.list.all}</option>
-            {categories.map((x) => (
-              <option key={x.slug} value={x.slug}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="button"
-          className={styles.quiet}
-          onClick={() => setFilter(NO_FILTER)}
-          disabled={!filtered}
-        >
-          {c.list.reset}
-        </button>
-      </form>
-
-      <div className={styles.listBar}>
-        {/* Above the list, not in a header row: it must work at every width. */}
-        {shownIds.length > 0 && (
-          <label className={styles.selectAll}>
-            <input type="checkbox" checked={allSelected} onChange={toggleAll} />
-            <span>{c.list.selectAll}</span>
-          </label>
-        )}
-        <p className={styles.results} role="status" data-results>
-          {c.list.results(shownIds.length, totalEntries)}
-        </p>
-      </div>
-
       {deleted && (
         <p ref={deletedRef} tabIndex={-1} role="status" className={styles.deletedNotice} data-deleted-notice>
           {d.done(deleted)}
         </p>
       )}
 
-      {shown.length === 0 ? (
-        <p className={styles.none}>{c.list.none}</p>
+      {projects.length === 0 ? (
+        empty
       ) : (
-        <ul className={styles.projects} aria-label={c.list.caption}>
-          {shown.map((p) => (
-            <ProjectRow
-              key={p.id}
-              p={p}
-              c={c}
-              locale={locale}
-              now={now}
-              urgent={urgent.has(p.id)}
-              selected={selected}
-              toggle={toggle}
-              withdraw={(entryId) => setDialog({ kind: 'withdraw', entryIds: [entryId] })}
-              deletable={
-                deleteRefusal({
-                  role: p.role,
-                  statuses: p.entries.map((e) => e.status),
-                  now,
-                  intakeClosesBefore: edition.intakeClosesBefore,
-                }) === null
-              }
-              remove={() => setDeleting(p)}
-            />
-          ))}
-        </ul>
+        <>
+          <form
+            className={styles.filters}
+            role="search"
+            aria-label={c.list.filterLabel}
+            onSubmit={(ev) => ev.preventDefault()}
+          >
+            <div className={clsx(styles.field, styles.searchField)}>
+              <label htmlFor={`${ids}-q`}>{c.list.search}</label>
+              <input
+                id={`${ids}-q`}
+                className={inputClass}
+                type="search"
+                name="q"
+                value={filter.query}
+                onChange={(ev) => setFilter({ ...filter, query: ev.target.value })}
+                aria-describedby={`${ids}-hint`}
+                autoComplete="off"
+              />
+              <span id={`${ids}-hint`} className={styles.hint}>
+                {c.list.searchHint}
+              </span>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor={`${ids}-status`}>{c.list.status}</label>
+              <select
+                id={`${ids}-status`}
+                className={inputClass}
+                name="status"
+                value={filter.status}
+                onChange={(ev) =>
+                  setFilter({ ...filter, status: ev.target.value as EntryStatus | '' })
+                }
+              >
+                <option value="">{c.list.all}</option>
+                {ENTRY_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {c.status[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor={`${ids}-category`}>{c.list.category}</label>
+              <select
+                id={`${ids}-category`}
+                className={inputClass}
+                name="category"
+                value={filter.category}
+                onChange={(ev) => setFilter({ ...filter, category: ev.target.value })}
+              >
+                <option value="">{c.list.all}</option>
+                {categories.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              className={styles.quiet}
+              onClick={() => setFilter(NO_FILTER)}
+              disabled={!filtered}
+            >
+              {c.list.reset}
+            </button>
+          </form>
+
+          <div className={styles.listBar}>
+            {/* Above the list, not in a header row: it must work at every width. */}
+            {shownIds.length > 0 && (
+              <label className={styles.selectAll}>
+                <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+                <span>{c.list.selectAll}</span>
+              </label>
+            )}
+            <p className={styles.results} role="status" data-results>
+              {c.list.results(shownIds.length, totalEntries)}
+            </p>
+          </div>
+
+          {shown.length === 0 ? (
+            <p className={styles.none}>{c.list.none}</p>
+          ) : (
+            <ul className={styles.projects} aria-label={c.list.caption}>
+              {shown.map((p) => (
+                <ProjectRow
+                  key={p.id}
+                  p={p}
+                  c={c}
+                  locale={locale}
+                  now={now}
+                  urgent={urgent.has(p.id)}
+                  selected={selected}
+                  toggle={toggle}
+                  withdraw={(entryId) => setDialog({ kind: 'withdraw', entryIds: [entryId] })}
+                  deletable={
+                    deleteRefusal({
+                      role: p.role,
+                      statuses: p.entries.map((e) => e.status),
+                      now,
+                      intakeClosesBefore: edition.intakeClosesBefore,
+                    }) === null
+                  }
+                  remove={() => setDeleting(p)}
+                />
+              ))}
+            </ul>
+          )}
+
+        </>
       )}
 
       {/* Always mounted, so the count is announced; it only shows itself once something is chosen. */}
@@ -411,7 +424,7 @@ function Projects({
                     'btn-grow',
                     kind === 'submit'
                       ? styles.primarySmall
-                      : kind === 'withdraw'
+                      : kind === 'withdraw' || kind === 'delete'
                         ? styles.destructiveSmall
                         : styles.secondarySmall,
                   )}

@@ -378,7 +378,7 @@ test.describe('dashboard bulk actions', () => {
 })
 
 test.describe('the bulk bar offers only what applies', () => {
-  test('drafts only: Submit and billing, no Withdraw; a submitted entry of mine adds Withdraw', async ({ browser }) => {
+  test('drafts only: Submit, billing and Delete, no Withdraw; a submitted entry of mine adds Withdraw', async ({ browser }) => {
     const anna = await person(browser, 'Anna')
     const bjarni = await createUser('Bjarni', true)
     const draft = await project(anna.id, 'Drög')
@@ -393,14 +393,14 @@ test.describe('the bulk bar offers only what applies', () => {
     const row = (projectId: string) => page.locator(`[data-project="${projectId}"] [data-entry] input[type="checkbox"]`)
 
     await row(draft).check()
-    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Change billing profile'])
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Change billing profile', 'Delete drafts'])
 
     // Someone else's submitted entry cannot be withdrawn by Anna, so it does not add Withdraw.
     await row(theirs).check()
     await expect(bar.locator('[data-bulk="withdraw"]')).toHaveCount(0)
 
     await row(sent).check()
-    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Withdraw', 'Change billing profile'])
+    await expect(bar.locator('[data-bulk]')).toHaveText(['Submit', 'Withdraw', 'Change billing profile', 'Delete drafts'])
     await row(draft).uncheck()
     await expect(bar.locator('[data-bulk]')).toHaveText(['Withdraw', 'Change billing profile'])
 
@@ -505,6 +505,105 @@ test.describe('deleting a draft', () => {
         .filter((r) => r.width > 0 && (r.right > w + 1 || r.left < -1)).length
     })
     expect(overflow).toBe(0)
+    await context.close()
+  })
+})
+
+test.describe('deleting drafts in bulk', () => {
+  test('deletes the selected draft projects and lists what is skipped and why', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    const bjarni = await createUser('Bjarni', true)
+    const one = await project(anna.id, 'Fyrstu drög')
+    const two = await project(anna.id, 'Önnur drög')
+    const sent = await project(anna.id, 'Innsent verk', { submitted: true })
+    const busy = await project(anna.id, 'Upptekin drög')
+    await editing(busy, bjarni)
+    const theirs = await project(bjarni, 'Drög Bjarna')
+    await db().insert(schema.projectPerson).values({
+      projectId: theirs, kind: 'collaborator', name: 'Anna', canEdit: true, userId: anna.id, acceptedAt: new Date(),
+    })
+
+    const { page } = anna
+    await listView(page)
+    await selectAll(page)
+    await page.getByRole('button', { name: 'Delete drafts' }).click()
+    const d = page.getByRole('dialog', { name: 'Delete the selected drafts' })
+    await expect(d.locator('[data-bulk-item]')).toHaveCount(2)
+    await expect(d).toContainText(
+      '2 draft projects will be deleted with everything in them: their answers, files and chosen categories. You will not be able to open them again.',
+    )
+    await expect(d.locator('[data-bulk-nothing-submitted]')).toHaveText(
+      'Nothing in them has been submitted, so they are not entered in the awards and nothing will be invoiced.',
+    )
+    await expect(d.locator(`[data-bulk-item="${one}"]`)).toContainText('App')
+    await expect(d.locator('[data-bulk-skip="has_submitted"]')).toContainText(
+      'Innsent verk – an entry in it has been submitted; withdraw it instead',
+    )
+    await expect(d.locator('[data-bulk-skip="delete_not_creator"]')).toContainText(
+      'only the person who created the project can delete it',
+    )
+    await expect(d.locator('[data-bulk-skip="locked"]')).toContainText('Bjarni is editing it')
+    await expect(d.locator('[data-bulk-confirm]')).toHaveText('Delete 2 drafts')
+    expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([])
+
+    await d.locator('[data-bulk-confirm]').click()
+    const result = d.locator('[data-bulk-result]')
+    await expect(result).toContainText('2 drafts deleted')
+    await expect(result).toContainText('Skipped (3)')
+    await expect(result).toBeFocused()
+    await d.getByRole('button', { name: 'Close' }).click()
+    await expect(page.locator(`[data-project="${one}"]`)).toHaveCount(0)
+    await expect(page.locator(`[data-project="${two}"]`)).toHaveCount(0)
+    for (const id of [sent, busy, theirs]) await expect(page.locator(`[data-project="${id}"]`)).toBeVisible()
+
+    const { rows } = await awardsPool().query(
+      `select id, deleted_at is not null as gone from project where id = any($1::uuid[])`,
+      [[one, two, sent, busy, theirs]],
+    )
+    const gone = new Map(rows.map((r: { id: string; gone: boolean }) => [r.id, r.gone]))
+    expect([one, two, sent, busy, theirs].map((id) => gone.get(id))).toEqual([true, true, false, false, false])
+    await anna.context.close()
+  })
+
+  test('not offered when no selected project can be deleted', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    await project(anna.id, 'Innsent', { submitted: true })
+    const { page } = anna
+    await listView(page)
+    await selectAll(page)
+    await expect(page.locator('[data-bulk="withdraw"]')).toBeVisible()
+    await expect(page.locator('[data-bulk="delete"]')).toHaveCount(0)
+    await anna.context.close()
+  })
+
+  test('Icelandic, on a phone: one draft, the dialog fits', async ({ browser }) => {
+    const anna = await person(browser, 'Anna')
+    await project(anna.id, 'Mjög langt heiti á drögum sem þarf að brjótast á milli lína')
+    await anna.context.close()
+    const context = await browser.newContext({ baseURL: baseURL(), viewport: { width: 390, height: 800 } })
+    await actAs(context, baseURL(), anna.id, EARLY)
+    const page = await context.newPage()
+    await page.goto(urlFor('is', '/minar-sidur/verkefni'))
+    await settle(page)
+    await page.getByRole('checkbox', { name: 'Velja allt sem er sýnt' }).check()
+    await page.locator('[data-bulk="delete"]').click()
+    const d = page.getByRole('dialog', { name: 'Eyða völdum drögum' })
+    await expect(d).toContainText(
+      '1 verkefni í drögum verður eytt ásamt öllu sem í því er: svörum, skrám og völdum flokkum. Þú getur ekki opnað það aftur.',
+    )
+    await expect(d.locator('[data-bulk-nothing-submitted]')).toHaveText(
+      'Ekkert í því hefur verið sent inn, svo það tekur ekki þátt í verðlaununum og enginn reikningur verður sendur.',
+    )
+    await expect(d.locator('[data-bulk-confirm]')).toHaveText('Eyða drögum (1)')
+    const overflow = await d.evaluate((el) => {
+      const w = window.innerWidth
+      return [...el.querySelectorAll('h2, h3, p, li, span, a, button')]
+        .map((n) => n.getBoundingClientRect())
+        .filter((r) => r.width > 0 && (r.right > w + 1 || r.left < -1)).length
+    })
+    expect(overflow).toBe(0)
+    await d.locator('[data-bulk-confirm]').click()
+    await expect(d.locator('[data-bulk-result]')).toContainText('1 verkefni í drögum eytt')
     await context.close()
   })
 })

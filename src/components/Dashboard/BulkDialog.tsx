@@ -238,6 +238,23 @@ export function BulkDialog({
                 </ul>
               </>
             )}
+            {plan.kind === 'delete' && count > 0 && (
+              <>
+                <p>{c.deleteIntro(count)}</p>
+                <p data-bulk-nothing-submitted>{c.deleteNothingSubmitted(count)}</p>
+                <h3 className={styles.dialogHeading}>{c.willHeading.delete}</h3>
+                <ul className={styles.planList} data-bulk-items>
+                  {plan.items.map((i) => (
+                    <li key={i.projectId} data-bulk-item={i.projectId}>
+                      <span>{i.projectTitle || c.untitled}</span>
+                      {i.categories.length > 0 && (
+                        <span className={styles.muted}>{i.categories.map(name).join(', ')}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {count === 0 && <p data-bulk-nothing>{c.nothing}</p>}
             <SkippedList c={c} locale={locale} skipped={plan.skipped} name={name} />
           </>
@@ -287,7 +304,9 @@ export function BulkDialog({
                   type="button"
                   className={clsx(
                     'btn-grow',
-                    request.kind === 'withdraw' ? styles.destructiveButton : styles.primaryButton,
+                    request.kind === 'withdraw' || request.kind === 'delete'
+                      ? styles.destructiveButton
+                      : styles.primaryButton,
                   )}
                   onClick={() => void confirm()}
                   aria-disabled={busy || phase.kind !== 'ready' || count === 0}

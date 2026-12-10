@@ -17,7 +17,10 @@ const theirs: SelectableProject = {
     { id: 's2', status: 'submitted' },
   ],
 }
-const offered = (...ids: string[]) => availableBulkActions([mine, theirs], new Set(ids))
+const OPEN = { now: '2026-12-15T12:00:00Z', intakeClosesBefore: '2027-02-02T00:00:00Z' }
+const offered = (...ids: string[]) => availableBulkActions([mine, theirs], new Set(ids), OPEN)
+const drafts: SelectableProject = { role: 'creator', entries: [{ id: 'x1', status: 'draft' }, { id: 'x2', status: 'draft' }] }
+const shared: SelectableProject = { role: 'editor', entries: [{ id: 'y1', status: 'draft' }] }
 
 describe('availableBulkActions', () => {
   it('offers nothing for an empty selection', () => {
@@ -52,5 +55,23 @@ describe('availableBulkActions', () => {
 
   it('ignores ids that are not on the list', () => {
     expect(offered('nope')).toEqual(['billing'])
+  })
+
+  describe('delete', () => {
+    const all = (ids: string[], clock = OPEN) => availableBulkActions([mine, theirs, drafts, shared], new Set(ids), clock)
+
+    it('is offered when a selected project of mine is all drafts', () => {
+      expect(all(['x1'])).toEqual(['submit', 'billing', 'delete'])
+      expect(all(['x1', 's1'])).toEqual(['submit', 'withdraw', 'billing', 'delete'])
+    })
+
+    it('judges the whole project: a draft beside a submitted entry does not offer it', () => {
+      expect(all(['d1'])).not.toContain('delete')
+    })
+
+    it('is not offered for someone else’s draft project, or once intake closes', () => {
+      expect(all(['y1'])).not.toContain('delete')
+      expect(all(['x1'], { ...OPEN, now: OPEN.intakeClosesBefore })).not.toContain('delete')
+    })
   })
 })

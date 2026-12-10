@@ -1,5 +1,6 @@
 import { getCategory } from '../categories'
 import { priceFor } from '../pricing'
+import { deleteRefusal } from '../projects/delete-rules'
 import { can } from '../status'
 import { selectionViolations } from '../selection'
 import { validateEntryAnswers, validateProjectAnswers } from '../validation'
@@ -15,10 +16,10 @@ import type { EntryStatus } from '../types'
  *
  * Rules that apply to all three actions:
  *  - Bulk actions never force an edit lock: a project someone else is editing is skipped.
- *  - A person only acts on projects they can edit; withdraw is the creator's alone.
+ *  - A person only acts on projects they can edit; withdraw and delete are the creator's alone.
  */
 
-export type BulkKind = 'submit' | 'withdraw' | 'billing'
+export type BulkKind = 'submit' | 'withdraw' | 'billing' | 'delete'
 
 export type BulkSkipReason =
   | 'no_access'
@@ -34,6 +35,8 @@ export type BulkSkipReason =
   | 'not_submittable'
   | 'not_creator'
   | 'not_submitted'
+  | 'delete_not_creator'
+  | 'has_submitted'
   | 'unchanged'
   | 'profile_not_found'
   | 'unexpected'
@@ -114,6 +117,13 @@ export type WithdrawItem = {
 
 export type BillingItem = { projectId: string; projectTitle: string }
 
+export type DeleteItem = {
+  projectId: string
+  projectTitle: string
+  /** Every live entry's category: the draft goes as a whole. */
+  categories: string[]
+}
+
 export type SubmitPlan = { kind: 'submit'; items: SubmitItem[]; skipped: Skipped[]; total: number }
 export type WithdrawPlan = {
   kind: 'withdraw'
@@ -123,7 +133,8 @@ export type WithdrawPlan = {
   givesUpEarlyBird: boolean
 }
 export type BillingPlan = { kind: 'billing'; items: BillingItem[]; skipped: Skipped[] }
-export type BulkPlan = SubmitPlan | WithdrawPlan | BillingPlan
+export type DeletePlan = { kind: 'delete'; items: DeleteItem[]; skipped: Skipped[] }
+export type BulkPlan = SubmitPlan | WithdrawPlan | BillingPlan | DeletePlan
 
 const skip = (
   p: PlanProject,
@@ -286,4 +297,33 @@ export function planBilling(
     else items.push({ projectId: p.id, projectTitle: p.title })
   }
   return { kind: 'billing', items, skipped }
+}
+
+/**
+ * Delete draft projects. Projects, not entries, like billing: a selected entry stands for its
+ * whole project, and the project goes only if `deleteRefusal` allows it for every one of its live
+ * entries (not just the selected ones). Someone editing it skips it, as everywhere else.
+ */
+export function planDelete(projects: PlanProject[], ctx: PlanContext): DeletePlan {
+  const items: DeleteItem[] = []
+  const skipped: Skipped[] = []
+  for (const p of projects) {
+    if (p.selected.length === 0) continue
+    if (p.role === null) {
+      skipped.push(skip(p, 'no_access'))
+      continue
+    }
+    const refused = deleteRefusal({
+      role: p.role,
+      statuses: p.entries.map((e) => e.status),
+      now: ctx.now,
+      intakeClosesBefore: ctx.intakeClosesBefore,
+    })
+    if (refused === 'not_creator') skipped.push(skip(p, 'delete_not_creator'))
+    else if (refused === 'submitted') skipped.push(skip(p, 'has_submitted'))
+    else if (refused === 'closed') skipped.push(skip(p, 'closed'))
+    else if (p.lockedBy) skipped.push(skip(p, 'locked', null, p.lockedBy))
+    else items.push({ projectId: p.id, projectTitle: p.title, categories: p.entries.map((e) => e.category) })
+  }
+  return { kind: 'delete', items, skipped }
 }

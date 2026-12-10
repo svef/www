@@ -11,9 +11,11 @@ import {
   type Clock,
 } from '../projects/service'
 import { submitEntries, type SubmitDeps } from '../projects/submit'
+import { deleteDraftProject } from '../projects/delete'
 import { withdrawEntry } from '../projects/withdraw'
 import {
   planBilling,
+  planDelete,
   planSubmit,
   planWithdraw,
   type BulkKind,
@@ -144,6 +146,7 @@ async function load(db: AwardsDb, args: BulkRequest): Promise<Loaded> {
 function makePlan(kind: BulkKind, loaded: Loaded, profileId?: string): BulkPlan {
   if (kind === 'submit') return planSubmit(loaded.projects, loaded.ctx)
   if (kind === 'withdraw') return planWithdraw(loaded.projects, loaded.ctx)
+  if (kind === 'delete') return planDelete(loaded.projects, loaded.ctx)
   return planBilling(loaded.projects, loaded.ctx, {
     profileId: profileId ?? '',
     profileFound: loaded.profileFound,
@@ -158,7 +161,7 @@ export async function planBulk(db: AwardsDb, args: BulkRequest): Promise<BulkPla
 export type DoneItem = {
   projectId: string
   projectTitle: string
-  /** Null for a project-level action (billing). */
+  /** Null for a project-level action (billing, delete). */
   entryId: string | null
   category: string | null
   /** Submit: the price that was locked. */
@@ -186,6 +189,7 @@ const REASON_OF_CODE: Partial<Record<string, BulkSkipReason>> = {
   forbidden: 'no_access',
   not_found: 'no_access',
   not_withdrawable: 'not_submitted',
+  not_deletable: 'has_submitted',
 }
 
 /**
@@ -343,6 +347,18 @@ export async function runBulk(
             category: i.category,
             reason: failure(e),
           })
+      }
+    }
+  } else if (plan.kind === 'delete') {
+    // The delete service takes (and, the project gone, removes) the lock itself, never forcing one.
+    for (const i of plan.items) {
+      const base = { projectId: i.projectId, projectTitle: i.projectTitle, entryId: null, category: null }
+      try {
+        await deleteDraftProject(db, { userId, projectId: i.projectId, now, ttlMs: args.ttlMs })
+        result.done.push(base)
+      } catch (e) {
+        const holder = e instanceof AwardsError && e.code === 'lock_required' ? e.details.lock?.holderName : undefined
+        result.skipped.push({ ...base, reason: failure(e), ...(holder ? { detail: holder } : {}) })
       }
     }
   } else {
