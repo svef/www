@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 import Link from 'next/link'
-import { getDictionary, isUnlinkedPath, isLocale, localePath } from '@/lib/i18n'
+import { getDictionary, isLocale, localePath } from '@/lib/i18n'
 import { resolveContentLocale } from '@/lib/localized'
 import { HOME_EVENT_COUNT, getAwardsMeta, getHomeSettings } from '@/lib/content/home'
 import { listEvents } from '@/lib/content/events'
@@ -91,13 +91,14 @@ export default async function HomePage({
     locale,
   )
 
-  // The hero's buttons: label and target both from the `home-page` global. A button needs
-  // both, and one pointing at a hidden or unlinked page is left out.
+  // The hero's buttons: label and target both from the `home-page` global, shown exactly as
+  // the editor set them. A button needs both; where it points is the editor's call, so a
+  // link to a page that is switched off is fixed in the CMS, not dropped here.
   const actions = [
     { label: settings.primaryLabel, href: resolveLinkTarget(settings.primaryLink, locale) },
     { label: settings.secondaryLabel, href: resolveLinkTarget(settings.secondaryLink, locale) },
   ].flatMap(({ label, href }) =>
-    label && href && !isUnlinkedPath(href) ? [{ label: label.text, lang: label.lang, href }] : [],
+    label && href ? [{ label: label.text, lang: label.lang, href }] : [],
   )
 
   // The note is the first thing inside `<main>`, so the skip link lands on it rather

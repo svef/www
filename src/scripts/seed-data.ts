@@ -682,9 +682,9 @@ export const homePage = {
     { text: 'sem býr til' },
     { text: 'vefinn á Íslandi.' },
   ],
-  heroPrimaryLabel: 'Gerast félagi',
+  heroPrimaryLabel: 'Senda inn verkefni',
   // Not localized: written once, linked in the reader's language.
-  heroPrimaryLink: '/skraning',
+  heroPrimaryLink: '/innsendingar',
   heroSecondaryLabel: 'Sjá viðburði',
   heroSecondaryLink: '/vidburdir',
   introBand: {
@@ -723,7 +723,7 @@ export const homePage = {
 export const homePageEn = {
   heroSentence: 'The people who build the web in Iceland.',
   heroLines: [{ text: 'The people who' }, { text: 'build the web' }, { text: 'in Iceland.' }],
-  heroPrimaryLabel: 'Become a member',
+  heroPrimaryLabel: 'Send in a submission',
   heroSecondaryLabel: 'See events',
   introBand: {
     text: 'We are the people behind the web in Iceland. We meet at events, host the Icelandic Web Awards and learn from each other.',
