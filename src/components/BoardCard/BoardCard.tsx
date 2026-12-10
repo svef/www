@@ -44,6 +44,19 @@ export interface BoardCardProps {
   companyPrefix?: string
   /** Language of `role`, when it is not the page's. */
   roleLang?: string
+  /** A few paragraphs about the person, under the name and role. Blank lines split paragraphs. */
+  bio?: string | null
+  /** Language of `bio`, when it is not the page's. */
+  bioLang?: string
+}
+
+/** The bio's paragraphs: split on blank lines; a single line break stays a line break. */
+export function bioParagraphs(bio: string | null | undefined): string[] {
+  if (!bio) return []
+  return bio
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
 }
 
 /**
@@ -54,7 +67,8 @@ export interface BoardCardProps {
  * The portrait is optional because `board-members.photo` is not a required field: with no
  * photo the box keeps its shape as a striped placeholder, so a half-filled board still reads
  * as a grid. The caption is a `figcaption`, which puts the name and role in reading order
- * with the figure.
+ * with the figure. The bio follows the role inside the
+ * caption, so it stays with the person it describes.
  */
 export function BoardCard({
   name,
@@ -66,7 +80,10 @@ export function BoardCard({
   company,
   companyPrefix,
   roleLang,
+  bio,
+  bioLang,
 }: BoardCardProps) {
+  const paragraphs = bioParagraphs(bio)
   const roleLine = company
     ? [role, companyPrefix, company].filter(Boolean).join(' ')
     : role
@@ -101,6 +118,13 @@ export function BoardCard({
         <span className={styles.role} lang={roleLang}>
           {roleLine}
         </span>
+        {paragraphs.length > 0 && (
+          <div className={styles.bio} lang={bioLang} data-board-bio>
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        )}
       </figcaption>
     </figure>
   )

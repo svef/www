@@ -48,6 +48,7 @@ export default async function BoardPage({
     [
       ...localesOf(text.board.title),
       ...board.map((member) => member.roleLocale),
+      ...board.flatMap((member) => (member.bio ? [member.bioLocale] : [])),
       ...(about.boardIntro ? [about.boardIntroLocale] : []),
     ],
     locale,
@@ -96,6 +97,8 @@ export default async function BoardPage({
                 companyPrefix={companyPrefix(member.roleLocale)}
                 portrait={member.portrait}
                 roleLang={langOf(member.roleLocale)}
+                bio={member.bio}
+                bioLang={member.bio ? langOf(member.bioLocale) : undefined}
                 accent={ACCENTS[i % ACCENTS.length]}
                 side={i % 2 === 0 ? 'right' : 'left'}
                 index={i}

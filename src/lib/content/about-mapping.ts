@@ -57,6 +57,10 @@ export type BoardMemberView = {
   portrait: BoardPortrait | null
   /** The language `role` is actually written in, for `lang` on the card. */
   roleLocale: Locale
+  /** A few paragraphs about the person; null when no editor has written one. */
+  bio: string | null
+  /** The language `bio` is actually written in. */
+  bioLocale: Locale
 }
 
 export type FaqItemView = {
@@ -124,12 +128,15 @@ function toPortrait(
 
 export function toBoardMember(doc: BoardMemberAllLocales, locale: Locale): BoardMemberView {
   const role = pickLocalized(doc.role, locale)
+  const bio = pickLocalized(doc.bio, locale)
   return {
     name: doc.name,
     role: role.value ?? '',
     company: doc.company ?? null,
     portrait: toPortrait(doc.photo, locale),
     roleLocale: role.locale,
+    bio: bio.value?.trim() || null,
+    bioLocale: bio.locale,
   }
 }
 

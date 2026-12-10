@@ -20,7 +20,10 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*', 'application/pdf'],
   },
   fields: [
-    { name: 'alt', type: 'text', required: true, localized: true },
+    // Optional: most pages render a photo as decoration next to text that already says what
+    // it shows (a board portrait under the person's name), where the right alt is empty.
+    // When an editor writes one it is announced; the mappers turn a missing one into ''.
+    { name: 'alt', type: 'text', localized: true },
     { name: 'caption', type: 'text', localized: true },
     {
       name: 'credit',

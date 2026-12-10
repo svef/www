@@ -62,6 +62,15 @@ for (const locale of LOCALES) {
       }
     })
 
+    test('board: a member with a bio has it under the name and role', async ({ page }) => {
+      await page.goto(urlFor(locale, '/stjorn'))
+      // The dev seed gives the chair a two-paragraph bio.
+      const chair = page.locator('main figure').first()
+      const bio = chair.locator('figcaption [data-board-bio]')
+      await expect(bio).toBeVisible()
+      await expect(bio.locator('p')).toHaveCount(2)
+    })
+
     test('bylaws: the articles are listed under a title, with the note after', async ({
       page,
     }) => {

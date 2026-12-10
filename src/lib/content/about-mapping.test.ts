@@ -59,6 +59,19 @@ describe('toBoardMember', () => {
     expect(view.roleLocale).toBe('en')
   })
 
+  it('has no bio when none is written, blank included', () => {
+    const blank = { ...member, bio: { is: '   ', en: null } } as unknown as BoardDoc
+    expect(toBoardMember(member, 'is').bio).toBeNull()
+    expect(toBoardMember(blank, 'is').bio).toBeNull()
+  })
+
+  it('falls back to the Icelandic bio on /en and reports its language', () => {
+    const withBio = { ...member, bio: { is: ' Hönnuður. ', en: null } } as unknown as BoardDoc
+    const view = toBoardMember(withBio, 'en')
+    expect(view.bio).toBe('Hönnuður.')
+    expect(view.bioLocale).toBe('is')
+  })
+
   it('has no portrait when the photo is unset', () => {
     expect(toBoardMember(member, 'is').portrait).toBeNull()
   })

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { BoardCard } from './BoardCard'
+import { BoardCard, bioParagraphs } from './BoardCard'
 import { BoardGrid } from './BoardGrid'
 
 // Shape measures the DOM on mount; its own tests cover that.
@@ -71,6 +71,36 @@ describe('BoardCard', () => {
     const [a, b, c] = screen.getAllByRole('figure').map((f) => f.getAttribute('data-look'))
     expect(a).toBe(b)
     expect(a).not.toBe(c)
+  })
+})
+
+describe('BoardCard bio', () => {
+  it('renders the bio in the caption, under the name and role, one paragraph per blank line', () => {
+    render(<BoardCard name="Anna" role="Formaður" bio={'Fyrsta málsgrein.\n\nÖnnur málsgrein.'} />)
+    const caption = screen.getByRole('figure').querySelector('figcaption')!
+    const bio = caption.querySelector('[data-board-bio]')!
+    expect(bio.querySelectorAll('p')).toHaveLength(2)
+    expect(caption.lastElementChild).toBe(bio)
+    expect(bio).toHaveTextContent('Fyrsta málsgrein.')
+  })
+
+  it('renders nothing for an empty bio', () => {
+    render(<BoardCard name="Anna" role="Formaður" bio={null} />)
+    expect(screen.getByRole('figure').querySelector('[data-board-bio]')).toBeNull()
+  })
+
+  it('marks a bio in another language', () => {
+    render(<BoardCard name="Anna" role="Chair" bio="Works on things." bioLang="is" />)
+    expect(screen.getByRole('figure').querySelector('[data-board-bio]')).toHaveAttribute('lang', 'is')
+  })
+
+  it('splits paragraphs on blank lines, keeps single line breaks, drops empty ones', () => {
+    expect(bioParagraphs(' Eitt.\nSama málsgrein.\n \n\nTvö. \n\n')).toEqual([
+      'Eitt.\nSama málsgrein.',
+      'Tvö.',
+    ])
+    expect(bioParagraphs('   ')).toEqual([])
+    expect(bioParagraphs(undefined)).toEqual([])
   })
 })
 

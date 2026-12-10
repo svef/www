@@ -432,13 +432,26 @@ export type BoardMemberFixture = {
   name: string
   role: string
   company?: string
+  /** Dev fixture text, long enough to exercise the board page's layout. The real bios live in the CMS. */
+  bio?: string
   order: number
 }
 
 export const boardMembers: BoardMemberFixture[] = [
-  { name: 'Salena Raquel Kauffman', role: 'Formaður · UX/UI hönnuður', company: 'JúnÍ Digital', order: 1 },
+  {
+    name: 'Salena Raquel Kauffman',
+    role: 'Formaður · UX/UI hönnuður',
+    company: 'JúnÍ Digital',
+    bio: 'Prófunartexti fyrir þróunarumhverfið. Hér kemur stutt lýsing á stjórnarmanni: við hvað hann starfar, hvar hann hefur unnið og hvað hann vill leggja af mörkum í starfi SVEF.\n\nSeinni málsgrein, til að sýna bil á milli málsgreina í lengri texta.',
+    order: 1,
+  },
   { name: 'Sigurður Snær Eiríksson', role: 'Gjaldkeri & vefstjóri · forritari', company: 'Dacoda', order: 2 },
-  { name: 'Sveinn Steinarsson', role: 'Ritari · vefþróun', order: 3 },
+  {
+    name: 'Sveinn Steinarsson',
+    role: 'Ritari · vefþróun',
+    bio: 'Prófunartexti fyrir þróunarumhverfið, ein málsgrein sem sýnir hvernig styttri lýsing fer undir nafni og hlutverki.',
+    order: 3,
+  },
   { name: 'Margrét Rúnarsdóttir', role: 'Meðstjórnandi · markaðsmál', order: 4 },
   { name: 'Kolfinna Pétursdóttir', role: 'Meðstjórnandi · viðburðir', order: 5 },
   { name: 'Brian Johannessen', role: 'Meðstjórnandi · hönnun', order: 6 },
