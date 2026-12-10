@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { validateLinkTarget } from '@/lib/link-target'
 import { revalidateGlobal } from '@/payload/hooks/revalidate'
 
 /**
@@ -14,6 +15,10 @@ import { revalidateGlobal } from '@/payload/hooks/revalidate'
  * photos strips). They stay in the schema so a database that other branches still build
  * against keeps its columns; drop them together once the redesign has landed.
  */
+/** Shared by the hero's two link fields. Not localized: a site page is linked in the reader's language. */
+const LINK_DESCRIPTION =
+  'Where the button goes: a page on this site, starting with “/” (e.g. /vidburdir, /innsendingar), or a full address (https://…). Site pages open in the reader’s language. Empty: no button.'
+
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
   access: { read: () => true },
@@ -36,13 +41,25 @@ export const HomePage: GlobalConfig = {
       name: 'heroPrimaryLabel',
       type: 'text',
       localized: true,
-      admin: { description: 'Label of the hero’s first button (membership). Hidden while that page is.' },
+      admin: { description: 'Label of the hero’s first button. Shown only with a link below.' },
+    },
+    {
+      name: 'heroPrimaryLink',
+      type: 'text',
+      validate: validateLinkTarget,
+      admin: { description: LINK_DESCRIPTION },
     },
     {
       name: 'heroSecondaryLabel',
       type: 'text',
       localized: true,
-      admin: { description: 'Label of the hero’s second button (events).' },
+      admin: { description: 'Label of the hero’s second button. Shown only with a link below.' },
+    },
+    {
+      name: 'heroSecondaryLink',
+      type: 'text',
+      validate: validateLinkTarget,
+      admin: { description: LINK_DESCRIPTION },
     },
     {
       name: 'introBand',

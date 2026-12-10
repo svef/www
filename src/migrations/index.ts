@@ -8,6 +8,7 @@ import * as migration_20261208_162100_page_text_cms_copy from './20261208_162100
 import * as migration_20261208_164519_jury_nominations from './20261208_164519_jury_nominations'
 import * as migration_20261210_141500_media_storage_prefix from './20261210_141500_media_storage_prefix'
 import * as migration_20261210_150000_media_alt_optional from './20261210_150000_media_alt_optional'
+import * as migration_20261210_155925_hero_links_board_socials from './20261210_155925_hero_links_board_socials'
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261210_150000_media_alt_optional.up,
     down: migration_20261210_150000_media_alt_optional.down,
     name: '20261210_150000_media_alt_optional',
+  },
+  {
+    up: migration_20261210_155925_hero_links_board_socials.up,
+    down: migration_20261210_155925_hero_links_board_socials.down,
+    name: '20261210_155925_hero_links_board_socials',
   },
 ]

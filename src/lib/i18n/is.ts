@@ -185,6 +185,15 @@ export const is = {
     boardTitle: 'Stjórn SVEF',
     // Joins a board role to the employer it belongs to: "… hjá Dacoda".
     boardCompanyPrefix: 'hjá',
+    /** A board member's profile links: each icon's accessible name is `<network>: <name>`. */
+    boardLinks: {
+      website: 'Vefsíða',
+      linkedin: 'LinkedIn',
+      x: 'X',
+      instagram: 'Instagram',
+      tiktok: 'TikTok',
+      facebook: 'Facebook',
+    },
     // Shown on `/stjorn` in place of the grid when no board members are
     // recorded yet — svef/www#76. A board with no members reads as a broken
     // page, not a quiet one, so this says so rather than leaving the heading

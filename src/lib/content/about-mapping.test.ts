@@ -72,6 +72,18 @@ describe('toBoardMember', () => {
     expect(view.bioLocale).toBe('is')
   })
 
+  it('lists the filled-in profile links in a fixed order, dropping empty and invalid ones', () => {
+    const withLinks = {
+      ...member,
+      links: { facebook: 'https://facebook.com/b', website: ' https://brian.is ', x: '', linkedin: 'not a url', tiktok: null },
+    } as unknown as BoardDoc
+    expect(toBoardMember(withLinks, 'is').links).toEqual([
+      { network: 'website', url: 'https://brian.is' },
+      { network: 'facebook', url: 'https://facebook.com/b' },
+    ])
+    expect(toBoardMember(member, 'is').links).toEqual([])
+  })
+
   it('has no portrait when the photo is unset', () => {
     expect(toBoardMember(member, 'is').portrait).toBeNull()
   })

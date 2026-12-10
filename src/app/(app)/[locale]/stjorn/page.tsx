@@ -98,6 +98,10 @@ export default async function BoardPage({
                 portrait={member.portrait}
                 roleLang={langOf(member.roleLocale)}
                 bio={member.bio}
+                links={member.links.map((link) => ({
+                  ...link,
+                  label: `${t.about.boardLinks[link.network]}: ${member.name}`,
+                }))}
                 bioLang={member.bio ? langOf(member.bioLocale) : undefined}
                 accent={ACCENTS[i % ACCENTS.length]}
                 side={i % 2 === 0 ? 'right' : 'left'}

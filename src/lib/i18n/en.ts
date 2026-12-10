@@ -164,6 +164,15 @@ export const en = {
     title: 'About SVEF',
     boardTitle: 'The board',
     boardCompanyPrefix: 'at',
+    /** A board member's profile links: each icon's accessible name is `<network>: <name>`. */
+    boardLinks: {
+      website: 'Website',
+      linkedin: 'LinkedIn',
+      x: 'X',
+      instagram: 'Instagram',
+      tiktok: 'TikTok',
+      facebook: 'Facebook',
+    },
     boardEmpty: {
       title: 'No board members listed yet',
       body: 'Board members appear here as they are added.',

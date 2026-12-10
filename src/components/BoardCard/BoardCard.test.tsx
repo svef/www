@@ -104,6 +104,32 @@ describe('BoardCard bio', () => {
   })
 })
 
+describe('BoardCard links', () => {
+  it('renders each profile link as a named icon link, after the bio', () => {
+    render(
+      <BoardCard
+        name="Anna"
+        role="Formaður"
+        bio="Hönnuður."
+        links={[
+          { network: 'website', url: 'https://anna.is', label: 'Vefsíða: Anna' },
+          { network: 'linkedin', url: 'https://linkedin.com/in/anna', label: 'LinkedIn: Anna' },
+        ]}
+      />,
+    )
+    const site = screen.getByRole('link', { name: 'Vefsíða: Anna' })
+    expect(site).toHaveAttribute('href', 'https://anna.is')
+    expect(screen.getByRole('link', { name: 'LinkedIn: Anna' })).toBeInTheDocument()
+    const caption = screen.getByRole('figure').querySelector('figcaption')!
+    expect(caption.lastElementChild).toHaveAttribute('data-board-links')
+  })
+
+  it('renders no list without links', () => {
+    render(<BoardCard name="Anna" role="Formaður" />)
+    expect(screen.getByRole('figure').querySelector('[data-board-links]')).toBeNull()
+  })
+})
+
 describe('BoardGrid', () => {
   it('holds its cards', () => {
     render(

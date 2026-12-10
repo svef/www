@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import clsx from 'clsx'
 import { Shape } from '@/components/Shape/Shape'
+import { SocialIcon, type SocialIconKey } from '@/components/SocialIcon/SocialIcon'
 import styles from './BoardCard.module.scss'
 
 export type Accent = 'violet' | 'pink' | 'yellow' | 'red'
@@ -48,6 +49,8 @@ export interface BoardCardProps {
   bio?: string | null
   /** Language of `bio`, when it is not the page's. */
   bioLang?: string
+  /** Profile links, shown as icons under the bio. `label` is the link's accessible name. */
+  links?: { network: SocialIconKey; url: string; label: string }[]
 }
 
 /** The bio's paragraphs: split on blank lines; a single line break stays a line break. */
@@ -82,6 +85,7 @@ export function BoardCard({
   roleLang,
   bio,
   bioLang,
+  links = [],
 }: BoardCardProps) {
   const paragraphs = bioParagraphs(bio)
   const roleLine = company
@@ -124,6 +128,17 @@ export function BoardCard({
               <p key={i}>{p}</p>
             ))}
           </div>
+        )}
+        {links.length > 0 && (
+          <ul className={styles.links} data-board-links>
+            {links.map((link) => (
+              <li key={link.network}>
+                <a href={link.url} aria-label={link.label} title={link.label}>
+                  <SocialIcon name={link.network} size={20} />
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
       </figcaption>
     </figure>

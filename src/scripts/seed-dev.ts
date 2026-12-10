@@ -288,6 +288,7 @@ async function seed(payload: Payload): Promise<void> {
       { name: { equals: member.name } },
       {
         bio: member.bio ?? null,
+        links: member.links ?? {},
         company: member.company ?? null,
         name: member.name,
         order: member.order,

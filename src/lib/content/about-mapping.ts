@@ -1,4 +1,6 @@
 import { pickLocalized, type AllLocales } from '@/lib/localized'
+import { BOARD_LINK_NETWORKS, type BoardLinkNetwork } from './board-links'
+import { validateExternalUrl } from '@/lib/link-target'
 import type { Locale } from '@/lib/i18n'
 import type { AboutPage, BoardMember, Media } from '@/payload-types'
 
@@ -61,6 +63,8 @@ export type BoardMemberView = {
   bio: string | null
   /** The language `bio` is actually written in. */
   bioLocale: Locale
+  /** Profile links that are filled in, in `BOARD_LINK_NETWORKS` order. */
+  links: { network: BoardLinkNetwork; url: string }[]
 }
 
 export type FaqItemView = {
@@ -137,6 +141,10 @@ export function toBoardMember(doc: BoardMemberAllLocales, locale: Locale): Board
     roleLocale: role.locale,
     bio: bio.value?.trim() || null,
     bioLocale: bio.locale,
+    links: BOARD_LINK_NETWORKS.flatMap((network) => {
+      const url = doc.links?.[network]?.trim()
+      return url && validateExternalUrl(url) === true ? [{ network, url }] : []
+    }),
   }
 }
 

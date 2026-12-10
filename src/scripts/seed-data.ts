@@ -434,6 +434,8 @@ export type BoardMemberFixture = {
   company?: string
   /** Dev fixture text, long enough to exercise the board page's layout. The real bios live in the CMS. */
   bio?: string
+  /** Fixture profile links (example.com), to exercise the icons. */
+  links?: Partial<Record<'website' | 'linkedin' | 'x' | 'instagram' | 'tiktok' | 'facebook', string>>
   order: number
 }
 
@@ -443,6 +445,14 @@ export const boardMembers: BoardMemberFixture[] = [
     role: 'Formaður · UX/UI hönnuður',
     company: 'JúnÍ Digital',
     bio: 'Prófunartexti fyrir þróunarumhverfið. Hér kemur stutt lýsing á stjórnarmanni: við hvað hann starfar, hvar hann hefur unnið og hvað hann vill leggja af mörkum í starfi SVEF.\n\nSeinni málsgrein, til að sýna bil á milli málsgreina í lengri texta.',
+    links: {
+      website: 'https://example.com',
+      linkedin: 'https://www.linkedin.com/in/example',
+      x: 'https://x.com/example',
+      instagram: 'https://www.instagram.com/example',
+      tiktok: 'https://www.tiktok.com/@example',
+      facebook: 'https://www.facebook.com/example',
+    },
     order: 1,
   },
   { name: 'Sigurður Snær Eiríksson', role: 'Gjaldkeri & vefstjóri · forritari', company: 'Dacoda', order: 2 },
@@ -673,7 +683,10 @@ export const homePage = {
     { text: 'vefinn á Íslandi.' },
   ],
   heroPrimaryLabel: 'Gerast félagi',
+  // Not localized: written once, linked in the reader's language.
+  heroPrimaryLink: '/skraning',
   heroSecondaryLabel: 'Sjá viðburði',
+  heroSecondaryLink: '/vidburdir',
   introBand: {
     text: 'Við erum fólkið á bak við vefinn á Íslandi. Við hittumst á viðburðum, veitum Íslensku vefverðlaunin og lærum hvert af öðru.',
   },

@@ -14,6 +14,7 @@ import { PageSection } from '@/components/PageSection/PageSection'
 import { PageStickers } from '@/components/Sticker/PageStickers'
 import { ButtonLink } from '@/components/ButtonLink/ButtonLink'
 import { SoonButton } from '@/components/SoonButton/SoonButton'
+import { resolveLinkTarget } from '@/lib/link-target'
 import { EventPoster } from '@/components/EventPoster/EventPoster'
 import { EventZigzag } from '@/components/EventPoster/EventZigzag'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
@@ -90,13 +91,14 @@ export default async function HomePage({
     locale,
   )
 
-  // The hero's first button is the membership page's, which is on hold (`HIDDEN_PAGES`).
+  // The hero's buttons: label and target both from the `home-page` global. A button needs
+  // both, and one pointing at a hidden or unlinked page is left out.
   const actions = [
-    { label: settings.primaryLabel, href: localePath('/skraning', locale) },
-    { label: settings.secondaryLabel, href: localePath('/vidburdir', locale) },
-  ]
-    .filter((action) => !isUnlinkedPath(action.href))
-    .flatMap(({ label, href }) => (label ? [{ label: label.text, lang: label.lang, href }] : []))
+    { label: settings.primaryLabel, href: resolveLinkTarget(settings.primaryLink, locale) },
+    { label: settings.secondaryLabel, href: resolveLinkTarget(settings.secondaryLink, locale) },
+  ].flatMap(({ label, href }) =>
+    label && href && !isUnlinkedPath(href) ? [{ label: label.text, lang: label.lang, href }] : [],
+  )
 
   // The note is the first thing inside `<main>`, so the skip link lands on it rather
   // than past it. It renders nothing when the content is already in the locale asked for.

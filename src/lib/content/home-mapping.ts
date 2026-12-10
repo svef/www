@@ -49,7 +49,10 @@ export type HomeSettings = {
   /** The headline, one entry per line. Empty when nothing is written. */
   hero: Lines
   primaryLabel: Copy | null
+  /** The first button's target as the editor typed it; resolved per locale by the page. */
+  primaryLink: string | null
   secondaryLabel: Copy | null
+  secondaryLink: string | null
   /** The statement in the intro band. */
   introText: Copy | null
   awardsLines: Lines
@@ -84,7 +87,9 @@ export function toHomeSettings(doc: HomePageAllLocales, locale: Locale): HomeSet
   const settings = {
     hero: toLines(doc.heroLines, 'text', locale),
     primaryLabel: c(doc.heroPrimaryLabel),
+    primaryLink: doc.heroPrimaryLink?.trim() || null,
     secondaryLabel: c(doc.heroSecondaryLabel),
+    secondaryLink: doc.heroSecondaryLink?.trim() || null,
     introText: c(doc.introBand?.text),
     awardsLines: toLines(doc.awardsSection?.lines, 'text', locale),
     awardsMeta: c(doc.awardsSection?.meta),
