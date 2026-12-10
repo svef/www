@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { cfImage } from '@/lib/cloudflare-image'
 import { revalidateCollection } from '@/payload/hooks/revalidate'
 
 export const Media: CollectionConfig = {
@@ -9,13 +10,13 @@ export const Media: CollectionConfig = {
   // the whole site; see `hooks/paths.ts`.
   hooks: revalidateCollection('media'),
   upload: {
-    adminThumbnail: 'thumbnail',
-    imageSizes: [
-      { name: 'thumbnail', width: 400, height: 300, position: 'centre' },
-      { name: 'medium', width: 800, height: undefined, position: 'centre' },
-      { name: 'large', width: 1200, height: undefined, position: 'centre' },
-      { name: 'hero', width: 1920, height: undefined, position: 'centre' },
-    ],
+    // No pre-generated sizes: Cloudflare resizes on request (`src/lib/cloudflare-image.ts`),
+    // and generating four copies per upload in a Vercel function was slow and redundant. The
+    // old `sizes_*` columns stay in the database until the cutover, since `main` still
+    // declares them (#35).
+    imageSizes: [],
+    adminThumbnail: ({ doc }) =>
+      cfImage(typeof doc?.url === 'string' ? doc.url : null, { width: 320, format: 'auto', quality: 70 }),
     mimeTypes: ['image/*', 'application/pdf'],
   },
   fields: [

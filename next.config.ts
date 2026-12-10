@@ -8,16 +8,16 @@ const nextConfig: NextConfig = {
   sassOptions: {
     silenceDeprecations: ['legacy-js-api'],
   },
-  // No `remotePatterns` here on purpose. `payload.config.ts`'s `s3Storage` plugin
-  // sets no `generateFileURL`, so Payload hands back its own relative URLs
-  // (`/api/media/file/<filename>`) rather than absolute R2 URLs — `next/image`
-  // serves those from this app's own origin and never consults the allowlist.
-  // The two configs used to disagree about this (one assumed public R2 URLs
-  // were already in use, the other didn't serve them) — svef/www#77. If public
-  // R2 URLs become the intent, add `generateFileURL` there and reinstate a
-  // `remotePatterns` entry derived from a *required* `R2_PUBLIC_URL` (fail the
-  // build if it's unset, not just at request time).
-  images: {},
+  images: {
+    // Images are resized by Cloudflare at the edge, not by Vercel: media lives in R2 behind
+    // `NEXT_PUBLIC_ASSET_URL`, and the loader turns a `next/image` request into a
+    // `/cdn-cgi/image/...` URL there. Anything else (files in `public/`, Payload's
+    // `/api/media/file/...` route locally) passes through unresized. Registered globally
+    // because the `loader` prop cannot be passed from a Server Component.
+    loaderFile: './src/lib/image-loader.ts',
+    // Next 16 only honours a quality it has been told about.
+    qualities: [75, 80, 85, 90],
+  },
 
   /**
    * The seeded sponsor logos (`npm run seed:dev`).

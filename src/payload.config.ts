@@ -50,6 +50,70 @@ function isLocalDatabase(url: string | undefined): boolean {
   }
 }
 
+/**
+ * A value that is really there. `vercel env pull` writes a Sensitive variable as the literal
+ * string `[SENSITIVE]`, since Vercel will not hand those back, and a present-but-unusable
+ * value is worse than an absent one: the adapter mounts and the first upload fails at signing
+ * time with an error that names nothing. Unset placeholders on Vercel did exactly that.
+ */
+const supplied = (value: string | undefined): string | undefined =>
+  value && value.trim() && value !== '[SENSITIVE]' ? value.trim() : undefined
+
+/** The bucket's host, `<account id>.r2.cloudflarestorage.com`, without a scheme. */
+const r2Endpoint = supplied(process.env.R2_ENDPOINT)?.replace(/^https?:\/\//, '')
+
+/**
+ * Whether media goes to R2 or to disk. Local development without credentials writes to disk
+ * (`media/`, gitignored) and Payload serves it at `/api/media/file/<filename>`.
+ */
+const hasR2Credentials = Boolean(
+  supplied(process.env.R2_BUCKET) &&
+    r2Endpoint?.includes('.') &&
+    supplied(process.env.R2_ACCESS_KEY_ID) &&
+    supplied(process.env.R2_SECRET_ACCESS_KEY),
+)
+
+/** The bucket's public custom domain (`https://assets.svef.is`), where reads go. */
+const assetUrl = supplied(process.env.NEXT_PUBLIC_ASSET_URL)?.replace(/\/+$/, '')
+
+/*
+ * Always mounted, enabled only when there are credentials to use. `alwaysInsertFields` keeps
+ * the adapter's `prefix` column in the schema either way, so the database schema does not
+ * depend on whether a developer has R2 credentials.
+ */
+const mediaStorage = s3Storage({
+  enabled: hasR2Credentials,
+  alwaysInsertFields: true,
+  // The browser PUTs the file straight to R2 and then creates the document with a receipt,
+  // instead of posting the bytes through a Vercel function: Vercel caps a request body at
+  // 4.5 MB, and a photo off a phone is routinely larger. Needs the bucket's CORS policy to
+  // allow PUT from every origin the admin is opened at (README, "CMS media").
+  clientUploads: true,
+  collections: {
+    media: {
+      prefix: 'media',
+      // Payload's `url` field points at the asset domain rather than `/api/media/file/...`,
+      // so every reader of `media.url` gets a URL Cloudflare can transform. Only with R2
+      // enabled: on disk the Payload route is the only place the file is.
+      ...(hasR2Credentials && assetUrl
+        ? {
+            generateFileURL: ({ filename, prefix }: { filename: string; prefix?: string }) =>
+              `${assetUrl}/${[prefix, filename].filter(Boolean).join('/')}`,
+          }
+        : {}),
+    },
+  },
+  bucket: supplied(process.env.R2_BUCKET) ?? '',
+  config: {
+    region: 'auto',
+    endpoint: r2Endpoint ? `https://${r2Endpoint}` : undefined,
+    credentials: {
+      accessKeyId: supplied(process.env.R2_ACCESS_KEY_ID) ?? '',
+      secretAccessKey: supplied(process.env.R2_SECRET_ACCESS_KEY) ?? '',
+    },
+  },
+})
+
 export default buildConfig({
   csrf: getTrustedOrigins(),
   admin: {
@@ -122,26 +186,9 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // No `generateFileURL` here on purpose: Payload hands back its own relative
-    // URLs (`/api/media/file/<filename>`) rather than absolute R2 URLs, and
-    // `next.config.ts` is written to match — no `images.remotePatterns`, since
-    // nothing requests an absolute R2 host today. See svef/www#77. If public R2
-    // URLs become the intent, add `generateFileURL` here and update
-    // `next.config.ts` together, driven by a *required* `R2_PUBLIC_URL`.
-    s3Storage({
-      collections: { media: true },
-      bucket: process.env.R2_BUCKET || '',
-      config: {
-        credentials: {
-          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
-        },
-        endpoint: process.env.R2_ACCOUNT_ID
-          ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
-          : undefined,
-        region: 'auto',
-      },
-    }),
+    // CMS media lives in R2 and is served from its custom domain, where Cloudflare resizes it
+    // (`src/lib/cloudflare-image.ts`). See `mediaStorage` above.
+    mediaStorage,
     seoPlugin({
       collections: ['events', 'news'],
       uploadsCollection: 'media',

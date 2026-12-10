@@ -6,6 +6,7 @@ import * as migration_20261117_200331_home_page_copy from './20261117_200331_hom
 import * as migration_20261117_200500_submissions_lock_rels from './20261117_200500_submissions_lock_rels'
 import * as migration_20261208_162100_page_text_cms_copy from './20261208_162100_page_text_cms_copy'
 import * as migration_20261208_164519_jury_nominations from './20261208_164519_jury_nominations'
+import * as migration_20261210_141500_media_storage_prefix from './20261210_141500_media_storage_prefix'
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261208_164519_jury_nominations.up,
     down: migration_20261208_164519_jury_nominations.down,
     name: '20261208_164519_jury_nominations',
+  },
+  {
+    up: migration_20261210_141500_media_storage_prefix.up,
+    down: migration_20261210_141500_media_storage_prefix.down,
+    name: '20261210_141500_media_storage_prefix',
   },
 ]

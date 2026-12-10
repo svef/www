@@ -114,6 +114,49 @@ npm run awards:grant-superadmin -- someone@example.com
 It writes to whatever `AWARDS_DATABASE_URL_UNPOOLED` (or `AWARDS_DATABASE_URL`) points at,
 and prints the host it used.
 
+## CMS media
+
+Payload's media collection (everything uploaded in the admin) lives in a Cloudflare R2 bucket
+served from its custom domain, `assets.svef.is`, where Cloudflare's Image Transformations resize
+it on request. The same setup as the other Payload sites. Code: `mediaStorage` in
+`src/payload.config.ts`, `src/lib/cloudflare-image.ts` and the global `next/image` loader in
+`src/lib/image-loader.ts`.
+
+- **Uploads go straight from the browser to R2** (`clientUploads`), not through a Vercel
+  function, which caps a request body at 4.5 MB.
+- **Payload's `url` field is the asset-domain URL** (`https://assets.svef.is/media/<file>`), so
+  every reader of `media.url` gets a URL Cloudflare can transform. No sizes are generated on
+  upload; `next/image` asks Cloudflare for the widths it needs.
+- **Locally, with no `R2_*` variables, storage is off**: uploads go to `media/` (gitignored) and
+  Payload serves them at `/api/media/file/<file>`, unresized.
+
+Setup, once, in Cloudflare:
+
+1. An R2 bucket, with `assets.svef.is` connected under Settings, Custom Domains (Cloudflare adds
+   the proxied DNS record; svef.is is a Cloudflare zone). Leave the `r2.dev` URL off.
+2. Transformations enabled for the svef.is zone (Images, Transformations), with `assets.svef.is`
+   listed under Sources.
+3. An R2 API token with object read and write on this bucket only.
+4. A CORS policy on the bucket allowing every origin the admin is opened at:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://svef.is", "https://dev.svef.is", "http://localhost:3000"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Then on Vercel (Production and Preview): `R2_ENDPOINT` (`<account id>.r2.cloudflarestorage.com`),
+`R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `NEXT_PUBLIC_ASSET_URL`
+(`https://assets.svef.is`), and `NEXT_PUBLIC_IMAGE_TRANSFORMS=on` once step 2 is done. Until
+then images are served full size; with it on too early, every `/cdn-cgi/image/...` URL 404s.
+`NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
+
 ## Awards uploads
 
 Entrants' presentation images go to a **private** S3-compatible bucket, separate from the

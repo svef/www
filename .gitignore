@@ -46,3 +46,6 @@ next-env.d.ts
 
 # awards local email outbox (see src/lib/awards/email)
 /.awards-outbox/
+
+# Payload media uploads when no R2 bucket is configured (local development)
+/media/

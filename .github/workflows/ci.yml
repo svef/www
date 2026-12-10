@@ -19,13 +19,9 @@ concurrency:
 env:
   # Fake values only — never real secrets. Both jobs override DATABASE_URL with
   # a real service container (see each job), because both of them render pages
-  # that read Payload. R2 is never contacted: the fixtures create no uploads.
+  # that read Payload. No R2 variables: without them media storage is disabled, and the
+  # fixtures create no uploads.
   PAYLOAD_SECRET: ci-dummy-secret-not-a-real-secret-0123456789
-  R2_ACCOUNT_ID: dummy-account-id
-  R2_ACCESS_KEY_ID: dummy-access-key
-  R2_SECRET_ACCESS_KEY: dummy-secret-key
-  R2_BUCKET: svef-assets-ci
-  R2_PUBLIC_URL: https://assets.example.com
   NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
 jobs:
