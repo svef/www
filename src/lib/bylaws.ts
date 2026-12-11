@@ -108,7 +108,7 @@ async function fetchBylawsMarkdown(attempts: number, backoffMs: number): Promise
 
 /**
  * Fetch the SVEF bylaws (Lög) as Markdown at build time. Icelandic-only for now; an
- * EN translation lands before launch. A GitHub Action on svef/Laws pings a Vercel
+ * EN translation is still to come. A GitHub Action on svef/Laws pings a Vercel
  * Deploy Hook so edits to the bylaws trigger a rebuild.
  *
  * Throws by default rather than degrading silently — see the module comment and

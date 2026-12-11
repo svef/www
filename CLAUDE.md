@@ -27,7 +27,7 @@ trade-off comes up, favour the choice that would hold up as an example.
 src/
   app/(app)/[locale]/   # public site (is | en)
   app/(payload)/        # Payload admin + API (framework files)
-  app/(landing)/        # temporary landing one-pager, served at /is and /en
+  app/(landing)/        # landing one-pager, served at /is and /en only while LANDING_ONLY is on
   payload/              # collections, globals
   components/           # colocated .tsx + .module.scss + .stories.tsx
   lib/                  # payload client, i18n, theme, site-mode
@@ -36,34 +36,24 @@ src/
 
 ## Branches and what each renders
 
-`src/lib/site-mode.ts` holds a compile-time `LANDING_ONLY` constant, so behaviour is pinned
-per branch rather than by environment variable:
+The full site has been live on svef.is since 2026-12-11 (#35), when `dev` was merged into
+`main`. Both branches now serve it:
 
-- **`main`** — `LANDING_ONLY = true` → only the landing one-pager is served. Vercel production → svef.is.
-- **`dev`** — `LANDING_ONLY = false` → the full site under construction. **Default branch**; branch from here.
+- **`main`** — production → svef.is. Changes reach it by merging `dev`.
+- **`dev`** — staging → dev.svef.is. **Default branch**; branch from here.
 
-Both branches carry the whole codebase. `main` is not "the landing branch" — it holds the
-full site too, with the flag turned on so only the landing is reachable. The flag decides
-*what is served*, never *what exists*.
+`main` should only ever be behind `dev`, never beside it. **Never rebase or reset `dev` to
+match `main`** — that discards work. A fix that cannot wait for the next merge may go to
+`main` directly; merge or fast-forward `main` back into `dev` straight after, so branching
+from `dev` never silently drops something (svef/www#112).
 
-`dev` carries the full-site work and diverges from `main` as that work lands. **Never
-rebase or reset `dev` to match `main`** — the two are not meant to stay one commit apart,
-and forcing it discards merged work. Do keep `dev` current, though: merge or fast-forward
-`main` into it whenever `main` gains work, so branching from `dev` never silently drops
-something (svef/www#112).
+**`LANDING_ONLY` stays.** `src/lib/site-mode.ts` holds it as a compile-time constant, now
+`false` on both branches. It is standing capability: setting it to `true` on `main` puts the
+whole site behind the landing one-pager (`(landing)`), for example around the Awards. The
+flag decides *what is served*, never *what exists*. Two consequences worth keeping in mind:
 
-A landing-only fix — a date that has passed, a typo on the one-pager — targets `main`
-directly, since that is what production renders. Anything else branches from `dev`.
-
-Launch is a deliberate cutover: `dev` merges into `main` and the constant flips.
-
-**The flag outlives the launch.** It is standing capability, not scaffolding: a way to put
-the site behind a single page temporarily, for example around the Awards. So the cutover
-flips `LANDING_ONLY` to `false` and leaves the `(landing)` route group, the proxy branch
-and the allowlist in place. Two consequences worth keeping in mind:
-
-- After the cutover **nothing exercises the landing path in normal operation**, so it can
-  rot unnoticed and the first person to need it finds out the hard way. Keep a test on it.
+- **Nothing exercises the landing path in normal operation**, so it can rot unnoticed and
+  the first person to need it finds out the hard way. Keep a test on it.
 - The allowlist in `src/proxy.ts` (`LANDING_PAGES`) decides what stays reachable while the
   flag is on. Today that is the two forms (`/abendingar`, `/erindi`) and the awards
   submissions page (`/innsendingar`). For a future blackout it would likely be a different
@@ -78,7 +68,7 @@ and the allowlist in place. Two consequences worth keeping in mind:
   English, so `Accept-Language` would send native speakers to the English page.
 - Handled in `src/proxy.ts` (Next 16 Proxy — the rename of `middleware.ts`). This routing
   is permanent: `LANDING_ONLY` changes *what* renders at a locale, never *where* things
-  live, so the URLs survive the cutover from landing page to full site unchanged.
+  live, so the URLs are the same whether the flag is on or off.
 - **Pages are named in the reader's language**: `/is/vidburdir` and `/en/events`. The
   directories under `src/app/(app)/[locale]/` keep their Icelandic names and the proxy
   rewrites the English form onto them, so only the visible URL changes. The map is
@@ -91,8 +81,7 @@ and the allowlist in place. Two consequences worth keeping in mind:
 - While `LANDING_ONLY` is set, `/is` and `/en` are rewritten to `/landing/<locale>`, an
   internal path reached only by that rewrite. A short allowlist in `src/proxy.ts` lets a
   few real pages through alongside it — currently the two forms and `/innsendingar`, which
-  already live under `(app)/[locale]`. The cutover drops the rewrite and the allowlist, not
-  the pages.
+  live under `(app)/[locale]` either way.
 - **Some built pages are switched off** with `HIDDEN_PAGES` in `src/lib/i18n/routes.ts`:
   today the Web Awards page, the membership sign-up and the FAQ. A hidden page answers 404
   in both languages, and the nav, footer, home page, sitemap and Open Graph cards drop it.
@@ -305,15 +294,15 @@ verification is the gate; that is not a figure of speech.
 - **Every branch pushed to GitHub gets a Vercel preview build, and every build runs
   `npm run migrate` (`vercel.json`) against the Preview environment's database — which is
   currently the production database, deliberately.** So pushing *any* branch that carries a
-  new migration applies it to production. **Until launch, migrations are approved in
-  advance** (the maintainer's standing decision, #121): every piece of content on the site is
-  a placeholder, so there is nothing to lose. Still, migrations reach production only through
-  `dev` — never push a side branch "for safekeeping". After launch, a migration needs the
-  maintainer's explicit OK before anything carrying it is pushed.
-- **While `dev` and `main` share a database, only additive migrations go through `dev`.**
-  `main` still runs the old code against the same tables, so a migration that drops or
-  renames a column `main` still declares breaks production. Drops and renames wait for the
-  cutover (#35 lists the ones held back).
+  new migration applies it to production. **The site is live, so a migration needs the
+  maintainer's explicit OK before anything carrying it is pushed** (until launch they were
+  approved in advance, #121). Migrations reach production only through `dev` or `main` —
+  never push a side branch "for safekeeping".
+- **`dev` and `main` share a database, so a migration must not break the code `main` is
+  running.** Adding is safe. A drop or rename waits until `main`'s code no longer uses the
+  column: ship the code change first, the migration after — or push the commit carrying both
+  to `dev` and `main` together, accepting a minute where the old deployment sees the new
+  schema.
 - Run the full local gate before pushing.
 - If you're blocked, stop and say precisely what and why. Don't improvise around it.
 - Report what you actually did, including what didn't work.

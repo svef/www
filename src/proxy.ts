@@ -16,16 +16,16 @@ import { legacyPortalPath } from '@/lib/portal/legacy'
 // Every page lives under an explicit locale prefix: /is for Icelandic, /en for
 // English. The root is not a page — it only decides which language to send you
 // to. That decision is permanent routing: `LANDING_ONLY` changes *what* renders
-// at a locale, never *where* things live, so these URLs survive the cutover from
-// the landing page to the full site untouched.
+// at a locale, never *where* things live, so these URLs are the same whether the
+// flag is on or off.
 
 /**
  * Pages that exist while `LANDING_ONLY` is set, beyond the landing page itself.
  *
  * Keyed on the directory name under `(app)/[locale]/`, which is also the path.
- * The pages themselves already live where they will live after the cutover; this
- * list only decides which of them stay reachable while the flag is on. It is not
- * cutover scaffolding — see the note on `LANDING_ONLY` below.
+ * The pages live where they always do; this list only decides which of them stay
+ * reachable while the flag is on. Pick the set for the occasion: a future blackout
+ * may want different pages from the ones open before launch.
  */
 const LANDING_PAGES = new Set(['abendingar', 'erindi', 'innsendingar'])
 
@@ -84,21 +84,18 @@ export function proxy(request: NextRequest) {
   // when it did not.
   if (!isLocale(segment)) return redirectTo(localePath(pathname, DEFAULT_LOCALE))
 
-  // Landing mode (main branch): the one-pager is the only page that exists, so
-  // any deeper path falls back to the locale root. The page itself is rendered
-  // from /landing/<locale>, an internal path reached only by this rewrite — the
-  // public URL stays /is or /en, so the cutover changes nothing about where things
-  // live.
+  // Landing mode: the one-pager is the only page that exists, so any deeper path
+  // falls back to the locale root. The page itself is rendered from
+  // /landing/<locale>, an internal path reached only by this rewrite — the public
+  // URL stays /is or /en, so the flag changes nothing about where things live.
   //
-  // This block is permanent. The launch flips `LANDING_ONLY` to false and leaves
-  // the mechanism standing, because putting the whole site behind one page is a
-  // capability the association wants to keep — around the Awards, for instance.
-  // Note the consequence: once the flag is false in production, nothing exercises
-  // this path in normal use, so it is covered by tests rather than by traffic.
+  // This block is permanent. The flag has been false in production since launch,
+  // but putting the whole site behind one page is a capability the association
+  // wants to keep — around the Awards, for instance. Nothing exercises this path
+  // in normal use, so it is covered by tests rather than by traffic.
   if (LANDING_ONLY) {
-    // A few real pages are reachable before the rest of the site is. They live
-    // where they will live afterwards, under `(app)/[locale]`, so the cutover
-    // moves nothing — it only drops this check.
+    // A few real pages stay reachable while the rest of the site is behind the
+    // landing. They live where they always do, under `(app)/[locale]`.
     // `innsendingar` has an English name, so it goes through the same naming
     // rules as the full site; the two forms are the same in both languages.
     const parts = pathname.split('/').slice(2)

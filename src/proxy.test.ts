@@ -72,8 +72,8 @@ describe('proxy, with LANDING_ONLY on', () => {
   })
 
   it('lets the allowlisted pages through, in both locales', async () => {
-    // These live where they will live after the cutover; the list is what decides which
-    // pages stay reachable while the flag is on.
+    // These live where they always do; the list is what decides which pages stay
+    // reachable while the flag is on.
     for (const path of ['/is/abendingar', '/is/erindi', '/en/abendingar', '/en/erindi']) {
       expect((await run(path, true)).next, path).toBe(true)
     }
