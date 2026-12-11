@@ -778,7 +778,7 @@ export const pageText = {
     title: 'Innsendingar',
     lead: 'Sendu inn verkefni í Íslensku vefverðlaunin {year}. Hér finnur þú flokkana, verðskrána og helstu dagsetningar.',
     categoriesLead:
-      'Hægt er að senda sama verkefni í fleiri en einn flokk. Snemmskráningarverð er {percent}% lægra og fæst með því að senda inn fyrir lok snemmskráningar. Verð eru í íslenskum krónum.',
+      'Hægt er að senda sama verkefni í fleiri en einn flokk. Snemmskráningarverð er {percent}% lægra og fæst með því að senda inn fyrir lok snemmskráningar.',
     needTitle: 'Þetta þarftu að hafa við höndina',
     need: [
       { item: 'Hlekk á vefinn eða appið.' },
@@ -858,7 +858,7 @@ export const pageTextEn = {
     title: 'Submissions',
     lead: 'Submit a project to the Icelandic Web Awards {year}. Here you’ll find the categories, prices and key dates.',
     categoriesLead:
-      'A project can be entered in more than one category. The early-bird price is {percent}% lower and applies when you submit before the early bird ends. Prices are in Icelandic krónur.',
+      'A project can be entered in more than one category. The early-bird price is {percent}% lower and applies when you submit before the early bird ends.',
     needTitle: 'What you will need',
     need: [
       { item: 'A link to the website or app.' },
