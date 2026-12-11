@@ -675,7 +675,6 @@ export const siteSettingsEn = {
 }
 
 export const homePage = {
-  heroSentence: 'Félag fólksins sem býr til vefinn á Íslandi.',
   // One row per line, as the export breaks the headline.
   heroLines: [
     { text: 'Félag fólksins' },
@@ -701,9 +700,7 @@ export const homePage = {
     teaser: 'Opnað verður fyrir innsendingar 11. desember 2026',
     openLinkLabel: 'Senda inn verkefni',
   },
-  newsSection: { heading: 'Fréttir', linkLabel: 'Allar fréttir' },
   showUpcomingEvents: true,
-  showLatestNews: true,
 }
 
 /**
@@ -716,7 +713,6 @@ export const homePage = {
  * Icelandic-only in these fixtures.
  */
 export const homePageEn = {
-  heroSentence: 'The people who build the web in Iceland.',
   heroLines: [{ text: 'The people who' }, { text: 'build the web' }, { text: 'in Iceland.' }],
   heroPrimaryLabel: 'Send in a submission',
   heroSecondaryLabel: 'See events',
@@ -734,7 +730,6 @@ export const homePageEn = {
     teaser: 'Submissions open 11 December 2026',
     openLinkLabel: 'Send in a submission',
   },
-  newsSection: { heading: 'News', linkLabel: 'All news' },
 }
 
 /**

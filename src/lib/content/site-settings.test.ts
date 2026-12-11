@@ -18,7 +18,6 @@ vi.mock('@/lib/payload', async () => {
 
 const settings = {
   id: 1,
-  tagline: { is: 'Samtök vefiðnaðarins', en: null },
   footerBlurb: {
     is: 'SVEF er félag fólks sem starfar við vefinn.',
     en: 'SVEF is the association of people who build the web.',

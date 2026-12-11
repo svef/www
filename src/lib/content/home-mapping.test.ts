@@ -37,14 +37,6 @@ describe('toHomeSettings: the hero', () => {
     expect(s.hero.lines).toEqual(['Eitt', 'Tvö'])
   })
 
-  it('ignores the old one-sentence field: one long line is what ran off the screen', () => {
-    const s = toHomeSettings(
-      global({ heroSentence: { is: 'Félag fólksins sem býr til vefinn á Íslandi.' } } as unknown as Partial<HomePageAllLocales>),
-      'is',
-    )
-    expect(s.hero.lines).toEqual([])
-  })
-
   it('is empty, in the page’s language, with nothing written: no headline stands in', () => {
     const s = toHomeSettings(global(), 'en')
     expect(s.hero).toEqual({ lines: [], locale: 'en', lang: undefined })

@@ -20,8 +20,7 @@ import type { SiteSetting } from '@/payload-types'
  */
 
 /** The `site-settings` global as a `locale: 'all'` read actually returns it. */
-type SiteSettingsAllLocales = Omit<SiteSetting, 'tagline' | 'footerBlurb' | 'meta' | 'footer'> & {
-  tagline: AllLocales<string>
+type SiteSettingsAllLocales = Omit<SiteSetting, 'footerBlurb' | 'meta' | 'footer'> & {
   footerBlurb: AllLocales<string>
   meta?: { title?: AllLocales<string>; description?: AllLocales<string> } | null
   footer?: {

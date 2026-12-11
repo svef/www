@@ -70,9 +70,6 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
-    // Read by nothing since the redesign. Hidden rather than dropped: `main` still declares
-    // it and shares this database, so the column goes at the cutover (#35).
-    { name: 'tagline', type: 'text', localized: true, admin: { hidden: true } },
     { name: 'contactEmail', type: 'text', defaultValue: 'svef@svef.is' },
     {
       name: 'social',

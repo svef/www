@@ -29,7 +29,6 @@ export type HomePageAllLocales = Omit<
   | 'introBand'
   | 'awardsSection'
   | 'eventsSection'
-  | 'aboutSection'
 > & {
   heroLines?: Rows
   heroPrimaryLabel?: AllLocales<string>
@@ -39,7 +38,6 @@ export type HomePageAllLocales = Omit<
     | (Group<{ meta: string; teaser: string; openLinkLabel: string }> & { lines?: Rows })
     | null
   eventsSection?: Group<{ heading: string; lead: string; linkLabel: string }>
-  aboutSection?: Group<{ heading: string; text: string; linkLabel: string }>
 }
 
 /** A heading set one line per row, and the language it is in. */
@@ -70,9 +68,6 @@ export type HomeSettings = {
 
 /**
  * The global, resolved for a locale.
- *
- * The old one-sentence `heroSentence` is deliberately not read: the headline is set on
- * separate lines, and one long line is what ran off the screen (#129).
  *
  * The section switch's default is applied here rather than trusted from Payload:
  * `defaultValue` on a global field applies when a document is *created*, so a `home-page`

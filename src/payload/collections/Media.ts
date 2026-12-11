@@ -11,9 +11,7 @@ export const Media: CollectionConfig = {
   hooks: revalidateCollection('media'),
   upload: {
     // No pre-generated sizes: Cloudflare resizes on request (`src/lib/cloudflare-image.ts`),
-    // and generating four copies per upload in a Vercel function was slow and redundant. The
-    // old `sizes_*` columns stay in the database until the cutover, since `main` still
-    // declares them (#35).
+    // and generating four copies per upload in a Vercel function was slow and redundant.
     imageSizes: [],
     adminThumbnail: ({ doc }) =>
       cfImage(typeof doc?.url === 'string' ? doc.url : null, { width: 320, format: 'auto', quality: 70 }),
