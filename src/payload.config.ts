@@ -25,6 +25,8 @@ import { AboutPage } from './payload/globals/pages/AboutPage'
 import { MembershipPage } from './payload/globals/pages/MembershipPage'
 import { AwardsPage } from './payload/globals/pages/AwardsPage'
 import { PageText } from './payload/globals/pages/PageText'
+import { resendAdapter } from '@payloadcms/email-resend'
+import { parseSender } from './lib/email-from'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -114,7 +116,25 @@ const mediaStorage = s3Storage({
   },
 })
 
+/**
+ * Payload's own email: password resets and invitations for CMS editors. Sent through Resend
+ * from the same sender as the awards emails (`AWARDS_EMAIL_FROM`), when both it and the key
+ * are really set. Otherwise no adapter, and Payload writes the message to the server log,
+ * which is what local work wants.
+ */
+const emailApiKey = supplied(process.env.RESEND_API_KEY)
+const emailSender = parseSender(supplied(process.env.AWARDS_EMAIL_FROM))
+const email =
+  emailApiKey && emailSender
+    ? resendAdapter({
+        apiKey: emailApiKey,
+        defaultFromAddress: emailSender.address,
+        defaultFromName: emailSender.name,
+      })
+    : undefined
+
 export default buildConfig({
+  email,
   csrf: getTrustedOrigins(),
   admin: {
     user: Users.slug,

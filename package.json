@@ -36,6 +36,7 @@
     "@mantine/hooks": "^8.3.17",
     "@mantine/notifications": "^8.3.17",
     "@payloadcms/db-postgres": "^3.79.1",
+    "@payloadcms/email-resend": "^3.87.0",
     "@payloadcms/next": "^3.79.1",
     "@payloadcms/plugin-seo": "^3.79.1",
     "@payloadcms/richtext-lexical": "^3.79.1",
