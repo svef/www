@@ -19,6 +19,7 @@ export const en = {
         invalid: 'That email address does not look right.',
         tooLong: 'That is too long.',
         invalidLink: 'That does not look like a web address.',
+        sendFailed: 'Your message could not be sent. Try again in a moment, or email us directly.',
         summary: 'Something is missing. See the fields marked below.',
       },
       feedback: {

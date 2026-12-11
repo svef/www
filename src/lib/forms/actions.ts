@@ -3,6 +3,9 @@
 import { getPayload } from '@/lib/payload'
 import { isLocale, DEFAULT_LOCALE } from '@/lib/i18n'
 import { postToSlack, type SlackField } from './slack'
+import { sendEmail } from '@/lib/awards/email/send'
+import { getSiteChrome } from '@/lib/content/site-settings'
+import { contactEmail } from './contact-email'
 import { isFeedbackSubject, isTalkTopic, LIMITS } from './options'
 import type { FieldErrors, FormState } from './state'
 
@@ -166,6 +169,52 @@ export async function submitTalkProposal(
   const slack = await postToSlack('talks', 'Nýtt erindi í boði á svef.is', fields)
   if (!slack.ok) {
     console.error(`[forms] talk proposal saved, Slack ${slack.reason}: ${slack.detail ?? ''}`)
+  }
+
+  return { status: 'success' }
+}
+
+/**
+ * The contact form: an email to the association's address (`site-settings`), with the
+ * visitor as reply-to so the board answers with Reply.
+ *
+ * Unlike the forms above, nothing is stored first, so the email is the only copy. That
+ * changes what failure means: if it cannot be sent, the visitor is told so, rather than
+ * thanked for a message nobody will receive. The page shows the address beside the form,
+ * so they have somewhere to go.
+ */
+export async function submitContact(
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  if (looksAutomated(data)) return { status: 'success' }
+
+  const name = text(data, 'name')
+  const email = text(data, 'email')
+  const message = text(data, 'message')
+
+  const errors: FieldErrors = {}
+  if (!name) errors.name = 'required'
+  if (!email) errors.email = 'required'
+  else if (!EMAIL.test(email)) errors.email = 'invalid'
+  if (!message) errors.message = 'required'
+  checkLength(errors, 'name', name, LIMITS.name)
+  checkLength(errors, 'email', email, LIMITS.email)
+  checkLength(errors, 'message', message, LIMITS.longText)
+
+  if (Object.keys(errors).length > 0) return { status: 'error', errors }
+  // Unreachable, for the same reason as above.
+  if (!name || !email || !message) {
+    return { status: 'error', errors: { message: 'required' } }
+  }
+
+  const locale = localeOf(data)
+  try {
+    const { contactEmail: to } = await getSiteChrome(DEFAULT_LOCALE)
+    await sendEmail({ to, replyTo: email, ...contactEmail({ name, email, message, locale }) })
+  } catch (error) {
+    console.error('[forms] contact message not sent:', error)
+    return { status: 'error', errors: { form: 'sendFailed' } }
   }
 
   return { status: 'success' }

@@ -86,13 +86,14 @@ export function buildMailto(
 /**
  * The membership application, as an email the visitor sends.
  *
- * There is no server-side submission yet — email delivery is svef/www#32 and
- * nothing is provisioned behind it. So this form does not pretend: pressing
+ * There is no server-side submission for it yet. The contact form now emails
+ * the association through Resend (`submitContact`, svef/www#32), and this form
+ * could follow; until then it does not pretend: pressing
  * "Senda umsókn" validates the fields and hands the finished application to the
  * visitor's own mail client, and the status line says, in as many words, that
  * it has not reached SVEF until they send it. Nothing here ever tells someone
- * their application was received. `ContactForm` does exactly that and is the
- * bug this deliberately does not copy.
+ * their application was received. `ContactForm` used to do exactly that; it was
+ * the bug this deliberately did not copy.
  *
  * The consequence worth stating: the visitor is the sender, so a missing mail
  * client is visible to them (nothing opens) and the fallback link is there for

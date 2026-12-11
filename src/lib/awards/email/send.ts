@@ -5,6 +5,8 @@ import type { EmailContent } from './templates'
 
 export interface OutgoingEmail extends EmailContent {
   to: string
+  /** Where a reply goes, when not the sender: the visitor, for a contact-form message. */
+  replyTo?: string
 }
 
 /** Where messages go when no Resend key is set (never in production). */
@@ -34,6 +36,7 @@ export async function sendEmail(message: OutgoingEmail): Promise<void> {
       subject: message.subject,
       text: message.text,
       html: message.html,
+      ...(message.replyTo ? { replyTo: message.replyTo } : {}),
     })
     if (error) throw new Error(`Resend rejected the message: ${error.message}`)
     return

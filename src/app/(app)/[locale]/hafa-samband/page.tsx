@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { isLocale, type Locale } from '@/lib/i18n'
+import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
 import { PageHead } from '@/components/PageHead/PageHead'
 import { PageSection } from '@/components/PageSection/PageSection'
 import { FormHead } from '@/components/FormParts/FormParts'
@@ -79,7 +79,7 @@ export default async function ContactPage({
               </ul>
             )}
           </FormHead>
-          <ContactForm labels={c.labels} />
+          <ContactForm locale={locale} copy={getDictionary(locale).forms} labels={c.labels} />
         </div>
       </PageSection>
     </>

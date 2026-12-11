@@ -23,6 +23,8 @@ export const is = {
         invalid: 'Þetta netfang lítur ekki rétt út.',
         tooLong: 'Þetta er of langt.',
         invalidLink: 'Þetta lítur ekki út eins og vefslóð.',
+        sendFailed:
+          'Ekki tókst að senda skilaboðin. Reyndu aftur eftir smástund eða sendu okkur tölvupóst beint.',
         summary: 'Eitthvað vantar. Sjáðu reitina sem eru merktir hér fyrir neðan.',
       },
       feedback: {
