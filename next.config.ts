@@ -1,6 +1,7 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import { PORTAL_ROUTES, ACCOUNT_ROUTES, publicPrefixes } from './src/lib/seo/private-pages'
+import { OLD_SITE_REDIRECTS } from './src/lib/seo/old-site-redirects'
 
 const nextConfig: NextConfig = {
   // Don't auto-generate AGENTS.md/CLAUDE.md in the repo.
@@ -46,6 +47,10 @@ const nextConfig: NextConfig = {
     }
   },
 
+  // The old WordPress site's addresses for pages that moved (`old-site-redirects.ts`).
+  async redirects() {
+    return OLD_SITE_REDIRECTS
+  },
   /**
    * Keep preview deployments out of search results.
    *
