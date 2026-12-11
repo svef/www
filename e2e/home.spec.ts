@@ -4,7 +4,7 @@ import { dynamicHrefsInMain, LOCALES, settle, urlFor } from './pages'
 
 /**
  * The home page's content, `/is` and `/en` (#129): the export's `forsida` — hero, intro
- * band, the Web Awards section, the events zig-zag and the about block, and nothing else.
+ * band, the Web Awards section and the events zig-zag, and nothing else.
  *
  * The route-level sweeps already cover this page (smoke, headings, links, axe); what they
  * deliberately do not do is assert what is *on* it. Everything here is read from the
@@ -184,15 +184,6 @@ test.describe('home', () => {
       const b2 = (await items.nth(1).boundingBox())!
       expect(b2.x).toBe(a2.x)
       expect(b2.y).toBeGreaterThanOrEqual(a2.y + a2.height)
-    })
-
-    test(`${locale}: the about block links to the About page`, async ({ page }) => {
-      await page.goto(urlFor(locale, ''))
-      await settle(page)
-      const about = page.locator('section[aria-labelledby="home-about"]')
-      await expect(about.locator('h2')).toHaveText(/Um SVEF|About SVEF/)
-      await expect(about.locator('p')).toHaveCount(1)
-      await expect(about.locator(`a[href="${urlFor(locale, '/um-svef')}"]`)).toHaveCount(1)
     })
   }
 })

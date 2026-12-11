@@ -1,5 +1,6 @@
 // The export's home page sections after the opening: the Web Awards section (`.aw-link`),
-// `.ev-zig` (`.ev-head`, `.ev-h`, `.ev-aside`, `.sh-p`) and `.about-home` (`.ah-text`).
+// and `.ev-zig` (`.ev-head`, `.ev-h`, `.ev-aside`, `.sh-p`). The export's `.about-home` is left
+// out: About SVEF is in the main menu.
 @use '../../../styles/breakpoints' as bp;
 
 // The export's extra space above both sections
@@ -7,8 +8,7 @@
 // the section's own padding. The stickers sit against the events section. `section.`
 // outranks `PageSection`'s own `margin: 0 auto`.
 section.awards,
-section.events,
-section.about {
+section.events {
   position: relative;
   margin-top: clamp(80px, 10vw, 180px);
 }
@@ -66,37 +66,10 @@ h2.eventsTitle {
   line-height: 1.15;
 }
 
-// `[aria-labelledby="h-um"] { padding-bottom: … }`, then the page's own bottom padding.
-section.about {
+// The last section before the footer: the export's closing space (`[aria-labelledby="h-um"]
+// { padding-bottom: … }`), then the page's own bottom padding.
+section.events {
   padding-bottom: calc(clamp(100px, 12vw, 220px) + var(--page-pad-bottom));
-}
-
-// `.about-home .ah-text`: one column, centred, the text set from its left edge.
-.aboutText {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 720px);
-  margin-inline: auto;
-}
-
-h2.aboutTitle {
-  margin: 0 0 clamp(20px, 2.4vw, 32px);
-  font-weight: 850;
-  letter-spacing: -0.02em;
-}
-
-// `.ah-text p`: as with the lead, the running-text width is what renders.
-.about .aboutBody {
-  margin: 0;
-  font-family: var(--font-display);
-  font-stretch: var(--stretch-body);
-  font-size: clamp(1.6rem, 2.8vw, 2.6rem);
-  font-weight: 500;
-  line-height: 1.1;
-}
-
-.aboutButton {
-  margin-top: clamp(24px, 2.8vw, 40px);
 }
 
 // The Web Awards section: the date · venue line over the big headline, with the award-night

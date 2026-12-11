@@ -634,7 +634,7 @@ export const siteSettings = {
     involvedHeading: 'Taktu þátt',
   },
   footerBlurb:
-    'SVEF er félag fólks sem starfar við vefinn á Íslandi. Við miðlum þekkingu og eflum fagleg vinnubrögð í greininni.',
+    'Samtök vefiðnaðarins eru fagsamtök þeirra er starfa að vefmálum á Íslandi.',
   contactEmail: 'svef@svef.is',
   // The association's real profiles, as used on the landing page.
   social: {
@@ -671,7 +671,7 @@ export const siteSettingsEn = {
     involvedHeading: 'Get involved',
   },
   footerBlurb:
-    'SVEF is the association of people who build the web in Iceland. We share knowledge and raise professional standards in the field.',
+    'The Icelandic Web Industry Association is the professional body for people who work on the web in Iceland.',
 }
 
 export const homePage = {
@@ -702,11 +702,6 @@ export const homePage = {
     openLinkLabel: 'Senda inn verkefni',
   },
   newsSection: { heading: 'Fréttir', linkLabel: 'Allar fréttir' },
-  aboutSection: {
-    heading: 'Um SVEF',
-    text: 'SVEF — Samtök vefiðnaðarins — er félag fólks sem starfar við vefinn á Íslandi: forritarar, hönnuðir, markaðsfólk, verkefnastjórar og UX-fólk.',
-    linkLabel: 'Meira um SVEF',
-  },
   showUpcomingEvents: true,
   showLatestNews: true,
 }
@@ -740,11 +735,6 @@ export const homePageEn = {
     openLinkLabel: 'Send in a submission',
   },
   newsSection: { heading: 'News', linkLabel: 'All news' },
-  aboutSection: {
-    heading: 'About SVEF',
-    text: 'SVEF — the Icelandic Web Industry Association — is a community of people who work on the web in Iceland: developers, designers, marketers, project managers and UX people.',
-    linkLabel: 'More about SVEF',
-  },
 }
 
 /**

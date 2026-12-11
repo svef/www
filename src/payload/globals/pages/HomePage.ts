@@ -5,14 +5,14 @@ import { revalidateGlobal } from '@/payload/hooks/revalidate'
 /**
  * The home page's copy and switches.
  *
- * Redesign (#129): the page is the export's `forsida` — hero, intro band, events, about.
+ * Redesign (#129): the page is the export's `forsida` — hero, intro band, awards, events.
  * The copy here is the only source of the home page's text: a field left empty shows
  * nothing on the page, and nothing in the code stands in for it.
  *
- * The fields marked "unused" below are hidden from the admin: the one-sentence headline
- * and the news section (the export's home has no news), and what belonged to the page
- * before the redesign (a hero lede, the "happening now" spotlight, the winners and
- * photos strips). They stay in the schema so a database that other branches still build
+ * The fields marked "unused" below are hidden from the admin: the one-sentence headline,
+ * the news section (the export's home has no news), the About block (About SVEF is in the
+ * main menu), and what belonged to the page before the redesign (a hero lede, the
+ * "happening now" spotlight, the winners and photos strips). They stay in the schema so a database that other branches still build
  * against keeps its columns; drop them together once the redesign has landed.
  */
 /** Shared by the hero's two link fields. Not localized: a site page is linked in the reader's language. */
@@ -126,18 +126,20 @@ export const HomePage: GlobalConfig = {
         { name: 'linkLabel', type: 'text', localized: true, admin: { description: 'Label of the link to all events.' } },
       ],
     },
-    {
-      name: 'aboutSection',
-      type: 'group',
-      fields: [
-        { name: 'heading', type: 'text', localized: true },
-        { name: 'text', type: 'textarea', localized: true },
-        { name: 'linkLabel', type: 'text', localized: true, admin: { description: 'Label of the link to the About page.' } },
-      ],
-    },
     { name: 'showUpcomingEvents', type: 'checkbox', defaultValue: true },
 
     // ---- Unused since the redesign (see above) -----------------------------------------
+    // The home page's About block, dropped 2026-12-11: About SVEF is in the main menu.
+    {
+      name: 'aboutSection',
+      type: 'group',
+      admin: { hidden: true },
+      fields: [
+        { name: 'heading', type: 'text', localized: true },
+        { name: 'text', type: 'textarea', localized: true },
+        { name: 'linkLabel', type: 'text', localized: true },
+      ],
+    },
     { name: 'heroSentence', type: 'text', localized: true, admin: { hidden: true } },
     {
       name: 'newsSection',

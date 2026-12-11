@@ -45,8 +45,8 @@ export async function generateMetadata({
 }
 
 /**
- * The export's `forsida`: the hero and the intro band, the Web Awards section, the events
- * zig-zag, and the about block. The Web Awards section has no button: the export's goes to the
+ * The export's `forsida`: the hero and the intro band, the Web Awards section, and the events
+ * zig-zag. There is no About block: About SVEF is in the main menu. The Web Awards section has no button: the export's goes to the
  * awards page, which is on hold (#128), so there is nothing to link to.
  *
  * Every piece of copy comes from the `home-page` global, and only from there: a field left
@@ -215,28 +215,6 @@ export default async function HomePage({
           )}
         </PageSection>
       )}
-
-      <PageSection aria-labelledby="home-about" className={styles.about}>
-        <div className={styles.aboutText}>
-          <h2 id="home-about" className={`h2 ${styles.aboutTitle}`} lang={settings.aboutHeading?.lang}>
-            {settings.aboutHeading?.text}
-          </h2>
-          {settings.aboutText && (
-            <p className={styles.aboutBody} lang={settings.aboutText.lang}>
-              {settings.aboutText.text}
-            </p>
-          )}
-          {settings.aboutLinkLabel && (
-            <ButtonLink
-              href={localePath('/um-svef', locale)}
-              lang={settings.aboutLinkLabel.lang}
-              className={styles.aboutButton}
-            >
-              {settings.aboutLinkLabel.text}
-            </ButtonLink>
-          )}
-        </div>
-      </PageSection>
     </>
   )
 }

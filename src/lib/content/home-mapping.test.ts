@@ -57,18 +57,17 @@ describe('toHomeSettings: copy', () => {
     expect(s.primaryLabel).toBeNull()
     expect(s.introText).toBeNull()
     expect(s.eventsLead).toBeNull()
-    expect(s.aboutText).toBeNull()
     expect(s.awardsTeaser).toBeNull()
     expect(s.awardsLines.lines).toEqual([])
   })
 
   it('treats a blank field as unwritten', () => {
     const s = toHomeSettings(
-      global({ introBand: { text: { is: '   ', en: '' } }, aboutSection: { text: { is: '' } } }),
+      global({ introBand: { text: { is: '   ', en: '' } }, eventsSection: { lead: { is: '' } } }),
       'en',
     )
     expect(s.introText).toBeNull()
-    expect(s.aboutText).toBeNull()
+    expect(s.eventsLead).toBeNull()
   })
 
   it('marks copy that fell back to Icelandic with its language', () => {

@@ -64,9 +64,6 @@ export type HomeSettings = {
   eventsHeading: Copy | null
   eventsLead: Copy | null
   eventsLinkLabel: Copy | null
-  aboutHeading: Copy | null
-  aboutText: Copy | null
-  aboutLinkLabel: Copy | null
   /** Every language the copy above is actually in, for the translation note. */
   locales: Locale[]
 }
@@ -99,9 +96,6 @@ export function toHomeSettings(doc: HomePageAllLocales, locale: Locale): HomeSet
     eventsHeading: c(doc.eventsSection?.heading),
     eventsLead: c(doc.eventsSection?.lead),
     eventsLinkLabel: c(doc.eventsSection?.linkLabel),
-    aboutHeading: c(doc.aboutSection?.heading),
-    aboutText: c(doc.aboutSection?.text),
-    aboutLinkLabel: c(doc.aboutSection?.linkLabel),
   }
 
   const lines = [settings.hero, settings.awardsLines].filter((l) => l.lines.length > 0)
@@ -119,9 +113,6 @@ export function toHomeSettings(doc: HomePageAllLocales, locale: Locale): HomeSet
         settings.eventsHeading,
         settings.eventsLead,
         settings.eventsLinkLabel,
-        settings.aboutHeading,
-        settings.aboutText,
-        settings.aboutLinkLabel,
       ),
     ],
   }
