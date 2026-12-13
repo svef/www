@@ -9,6 +9,7 @@ import { passwordResetEmail, sendEmail, verificationEmail } from '@/lib/awards/e
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n'
 import { parseSignUpProfile } from '@/lib/portal/profile'
 import { AUTH_BASE_PATH } from './paths'
+import { getTrustedOrigins } from '@/lib/site-url'
 
 function localeOf(value: unknown): Locale {
   return typeof value === 'string' && isLocale(value) ? value : DEFAULT_LOCALE
@@ -22,6 +23,12 @@ function createAuth() {
     // Optional. Left unset, the base URL is taken from each request, which is
     // what previews and the e2e server (own port) need.
     baseURL: process.env.BETTER_AUTH_URL || undefined,
+    // Better Auth rejects a request whose `Origin` is not its base URL's ("Invalid origin"),
+    // and production's base URL is the bare svef.is while the site is served from
+    // www.svef.is, so every sign-in and reset failed. Trust the same hosts Payload does:
+    // both production domains, dev.svef.is and the deployment's own Vercel URLs. Empty off
+    // Vercel, where the base URL comes from the request and is trusted anyway.
+    trustedOrigins: getTrustedOrigins(),
     database: drizzleAdapter(getAwardsDb(), {
       provider: 'pg',
       schema: { user, session, account, verification, rateLimit },

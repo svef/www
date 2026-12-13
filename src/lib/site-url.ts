@@ -21,7 +21,8 @@ export function getSiteUrl(): string {
 const KNOWN_ORIGINS = ['https://svef.is', 'https://www.svef.is', 'https://dev.svef.is']
 
 /**
- * The origins Payload trusts (`csrf` in `payload.config.ts`): which `Origin` a cookie-signed
+ * The origins Payload (`csrf` in `payload.config.ts`) and the awards accounts (Better Auth's
+ * `trustedOrigins`) trust: which `Origin` a cookie-signed
  * request to its API may come from, and which `Host` it will believe when it builds an
  * absolute link (a Payload password-reset email) without a `serverURL`.
  *
