@@ -261,48 +261,7 @@ export function Chips({
   )
 }
 
-export function Chip({
-  id,
-  type,
-  name,
-  value,
-  label,
-  lang,
-  checked,
-  invalid,
-  onChange,
-}: {
-  id: string
-  type: 'radio' | 'checkbox'
-  name: string
-  value: string
-  label: string
-  /** `lang` of the label, when it is not the page's. */
-  lang?: string
-  checked: boolean
-  invalid?: boolean
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <div className={styles.chip}>
-      <input
-        id={id}
-        type={type}
-        name={name}
-        value={value}
-        className={styles.chipInput}
-        checked={checked}
-        aria-invalid={invalid ? true : undefined}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <label htmlFor={id} className={styles.chipLabel} lang={lang}>
-        <span className={styles.chipText} data-text={label}>
-          {label}
-        </span>
-      </label>
-    </div>
-  )
-}
+export { Chip } from './Chip'
 
 /** Indented under a chip group, for a field that only matters once a chip is chosen. */
 export function Reveal({ children }: { children: ReactNode }) {
