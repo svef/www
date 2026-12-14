@@ -154,6 +154,15 @@ describe('seed fixtures', () => {
     expect(value.root.children).toHaveLength(2)
     expect(value.root.children[0]?.type).toBe('paragraph')
     expect(value.root.children[1]).toMatchObject({ tag: 'h2', type: 'heading' })
-    expect(value.root.children[0]?.children[0]?.text).toBe('Halló')
+    expect(value.root.children[0]?.children[0]).toMatchObject({ text: 'Halló' })
+  })
+
+  it('builds bulleted lists, one list item per entry', () => {
+    const value = richText([{ ul: ['Eitt', 'Tvö'] }])
+    expect(value.root.children[0]).toMatchObject({ type: 'list', listType: 'bullet', tag: 'ul' })
+    expect(value.root.children[0]?.children).toMatchObject([
+      { type: 'listitem', value: 1, children: [{ text: 'Eitt' }] },
+      { type: 'listitem', value: 2, children: [{ text: 'Tvö' }] },
+    ])
   })
 })

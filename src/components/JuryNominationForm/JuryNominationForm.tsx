@@ -18,6 +18,7 @@ import {
   FormRoot,
   Honeypot,
   Pending,
+  Reveal,
   Send,
   Step,
   SubmitButton,
@@ -59,12 +60,16 @@ export function JuryNominationForm({
   const [workplace, setWorkplace] = useState('')
   const [link, setLink] = useState('')
   const [expertise, setExpertise] = useState<string[]>([])
+  const [expertiseOther, setExpertiseOther] = useState('')
   const [reason, setReason] = useState('')
+  const [ties, setTies] = useState('')
+  const [canAttend, setCanAttend] = useState(false)
   const [nominatorName, setNominatorName] = useState('')
   const [nominatorEmail, setNominatorEmail] = useState('')
   const [informed, setInformed] = useState(false)
 
   const reasonRef = useAutoGrow(reason)
+  const tiesRef = useAutoGrow(ties)
   const summaryRef = useRef<HTMLDivElement>(null)
   const successRef = useRef<HTMLDivElement>(null)
 
@@ -82,6 +87,7 @@ export function JuryNominationForm({
   const self = kind === 'self'
   const other = kind === 'other'
   const who = kind ?? 'other'
+  const otherExpertise = expertise.includes('other')
 
   return (
     <>
@@ -107,7 +113,10 @@ export function JuryNominationForm({
               ['nomineeEmail', 'jn-nominee-email', t.nomineeEmail],
               ['nomineeWorkplace', 'jn-workplace', t.workplace],
               ['nomineeLink', 'jn-link', t.link],
+              ['expertiseOther', 'jn-expertise-other-text', t.expertiseOther],
               ['reason', 'jn-reason', t.reason[who]],
+              ['knownTies', 'jn-ties', t.ties],
+              ['canAttend', 'jn-can-attend', t.canAttend],
               ['nominatorName', 'jn-nominator-name', t.nominatorName],
               ['nominatorEmail', 'jn-nominator-email', t.nominatorEmail],
             ]}
@@ -245,6 +254,23 @@ export function JuryNominationForm({
                   />
                 ))}
               </Chips>
+              {otherExpertise && (
+                <Reveal>
+                  <Field id="jn-expertise-other-text" label={t.expertiseOther} error={err('expertiseOther')}>
+                    <input
+                      id="jn-expertise-other-text"
+                      name="expertiseOther"
+                      type="text"
+                      required
+                      autoComplete="off"
+                      className={inputClass}
+                      value={expertiseOther}
+                      onChange={(e) => setExpertiseOther(e.target.value)}
+                      {...describe('jn-expertise-other-text', err('expertiseOther'))}
+                    />
+                  </Field>
+                </Reveal>
+              )}
             </Step>
 
             <Step
@@ -269,9 +295,31 @@ export function JuryNominationForm({
               </Field>
             </Step>
 
+            <Step
+              num="05"
+              title={t.ties}
+              labelFor="jn-ties"
+              optionalText={copy.optional}
+              hint={t.tiesHint[kind]}
+              hintId="jn-ties-hint"
+            >
+              <Field id="jn-ties" error={err('knownTies')}>
+                <textarea
+                  id="jn-ties"
+                  name="knownTies"
+                  rows={3}
+                  ref={tiesRef}
+                  className={textareaClass}
+                  value={ties}
+                  onChange={(e) => setTies(e.target.value)}
+                  {...describe('jn-ties', err('knownTies'), 'jn-ties-hint')}
+                />
+              </Field>
+            </Step>
+
             {other && (
               <Step
-                num="05"
+                num="06"
                 title={t.nominatorStep}
                 hint={t.nominatorHint}
                 hintId="jn-nominator-hint"
@@ -322,7 +370,34 @@ export function JuryNominationForm({
               </Step>
             )}
 
-            <Step num={other ? '06' : '05'} title={copy.steps.send}>
+            <Step
+              num={other ? '07' : '06'}
+              title={copy.steps.send}
+              hint={self ? t.canAttendHint : undefined}
+              hintId="jn-can-attend-hint"
+            >
+              {self && (
+                <>
+                  <Chips
+                    role="group"
+                    labelledBy="jn-can-attend-hint"
+                    describedBy={err('canAttend') ? 'jn-can-attend-error' : undefined}
+                    invalid={Boolean(err('canAttend'))}
+                  >
+                    <Chip
+                      id="jn-can-attend"
+                      type="checkbox"
+                      name="canAttend"
+                      value="on"
+                      label={t.canAttend}
+                      checked={canAttend}
+                      invalid={Boolean(err('canAttend'))}
+                      onChange={setCanAttend}
+                    />
+                  </Chips>
+                  {err('canAttend') && <FieldError id="jn-can-attend-error" message={err('canAttend')!} />}
+                </>
+              )}
               <Send>
                 <SubmitButton label={t.submit} pending={pending} />
                 <Pending text={pending ? copy.sending : null} />

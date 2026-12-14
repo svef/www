@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fill, fillCopy, toCopy, toFeedbackSubjects, toLines } from './page-text-mapping'
+import { fill, fillCopy, toCopy, toFeedbackSubjects, toLines, toSchedule } from './page-text-mapping'
 import { toPageText } from './page-text'
 
 describe('toCopy', () => {
@@ -24,6 +24,20 @@ describe('toLines', () => {
     expect(toLines({ is: rows('a'), en: rows('b') }, 'text', 'en').lines).toEqual(['b'])
     expect(toLines({ is: rows('a', ' ') }, 'text', 'en')).toEqual({ lines: ['a'], locale: 'is', lang: 'is' })
     expect(toLines(null, 'text', 'en')).toEqual({ lines: [], locale: 'en', lang: undefined })
+  })
+})
+
+describe('toSchedule', () => {
+  it('takes the locale’s complete rows, else Icelandic’s, else none', () => {
+    const is = [{ when: '1. feb', what: 'Frestur' }]
+    const en = [{ when: '1 Feb', what: 'Deadline' }, { when: '2 Feb', what: ' ' }]
+    expect(toSchedule({ is, en }, 'en')).toEqual({
+      steps: [{ when: '1 Feb', what: 'Deadline' }],
+      locale: 'en',
+      lang: undefined,
+    })
+    expect(toSchedule({ is, en: [] }, 'en')).toEqual({ steps: is, locale: 'is', lang: 'is' })
+    expect(toSchedule(null, 'is')).toEqual({ steps: [], locale: 'is', lang: undefined })
   })
 })
 

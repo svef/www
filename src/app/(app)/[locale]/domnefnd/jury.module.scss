@@ -1,0 +1,38 @@
+@use '../../../../styles/breakpoints' as bp;
+
+// What being on the jury involves: a reading column of the editor's sections.
+.body {
+  max-width: 62ch;
+}
+
+// The schedule: when on the left, what happens on the right, ruled like the submissions
+// page's key dates. One column on small screens.
+.schedule {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  max-width: 80ch;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  gap: 6px 24px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+
+  @include bp.below(bp.$sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.when {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.what {
+  color: var(--muted);
+}

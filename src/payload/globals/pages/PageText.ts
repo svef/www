@@ -232,6 +232,32 @@ export const PageText: GlobalConfig = {
       title('the jury nomination page'),
       lead('the jury nomination page'),
       {
+        name: 'body',
+        type: 'richText',
+        localized: true,
+        admin: {
+          description:
+            'What being on the jury involves, shown above the form: sections with headings. Keep the judging criteria and scoring out of it.',
+        },
+      },
+      {
+        name: 'timelineTitle',
+        type: 'text',
+        localized: true,
+        admin: { description: 'The heading above the schedule. Leave it empty to hide the schedule.' },
+      },
+      {
+        name: 'timeline',
+        type: 'array',
+        localized: true,
+        labels: { singular: 'Step', plural: 'Schedule' },
+        admin: { description: 'The jury schedule, in order: when, and what happens.' },
+        fields: [
+          { name: 'when', type: 'text', required: true },
+          { name: 'what', type: 'textarea', required: true },
+        ],
+      },
+      {
         name: 'heading',
         type: 'text',
         localized: true,

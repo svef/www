@@ -16,6 +16,7 @@ export const en = {
       sending: 'Sending…',
       errors: {
         required: 'This needs filling in.',
+        mustConfirm: 'Tick this to confirm.',
         invalid: 'That email address does not look right.',
         tooLong: 'That is too long.',
         invalidLink: 'That does not look like a web address.',
@@ -77,6 +78,14 @@ export const en = {
         linkHint: 'A link that tells us more about their work.',
         expertiseLegend: 'Expertise',
         expertiseHint: 'Choose the areas that apply.',
+        expertiseOther: 'Which area?',
+        ties: 'Ties to companies or websites likely to enter',
+        tiesHint: {
+          self: "For example your workplace, clients, or websites you have worked on. Ties don't rule anyone out, but they help us put the jury together.",
+          other: "For example their workplace, clients, or websites they have worked on, if you know of any. Ties don't rule anyone out, but they help us put the jury together.",
+        },
+        canAttend: "I can attend the jury's in-person meetings in Reykjavík in February",
+        canAttendHint: 'The jury meets in person, and there is no way to take part remotely.',
         reason: { self: 'Tell us about yourself', other: 'Why do they belong on the jury?' },
         reasonHint: 'Experience, expertise, projects. A few lines are enough.',
         nominatorStep: 'About you',
@@ -86,7 +95,8 @@ export const en = {
         informed: 'They know about the nomination',
         submit: 'Send nomination',
         successTitle: 'Thanks for the nomination!',
-        successBody: 'We have it, and we go through every nomination before the jury is appointed.',
+        successBody:
+          'The SVEF board goes through every nomination and only contacts those who are selected for the jury. Nominations are deleted after the awards.',
       },
     },
   nav: {

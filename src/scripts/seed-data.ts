@@ -55,9 +55,31 @@ type LexicalBlockNode = {
   version: 1
 }
 
+type LexicalListItemNode = {
+  children: LexicalTextNode[]
+  direction: 'ltr'
+  format: ''
+  indent: 0
+  type: 'listitem'
+  value: number
+  version: 1
+}
+
+type LexicalListNode = {
+  children: LexicalListItemNode[]
+  direction: 'ltr'
+  format: ''
+  indent: 0
+  listType: 'bullet'
+  start: 1
+  tag: 'ul'
+  type: 'list'
+  version: 1
+}
+
 export type RichTextValue = {
   root: {
-    children: LexicalBlockNode[]
+    children: (LexicalBlockNode | LexicalListNode)[]
     direction: 'ltr'
     format: ''
     indent: 0
@@ -66,8 +88,11 @@ export type RichTextValue = {
   }
 }
 
-/** A paragraph, `{ h2 }` for a section heading, or `{ quote }` for a pull quote. */
-export type Block = string | { h2: string } | { quote: string }
+/**
+ * A paragraph, `{ h2 }` for a section heading, `{ quote }` for a pull quote, or `{ ul }`
+ * for a bulleted list.
+ */
+export type Block = string | { h2: string } | { quote: string } | { ul: string[] }
 
 const textNode = (text: string): LexicalTextNode => ({
   detail: 0,
@@ -79,27 +104,54 @@ const textNode = (text: string): LexicalTextNode => ({
   version: 1,
 })
 
-const blockText = (block: Block): string =>
+type TextBlock = Exclude<Block, { ul: string[] }>
+
+const blockText = (block: TextBlock): string =>
   typeof block === 'string' ? block : 'h2' in block ? block.h2 : block.quote
 
-const blockType = (block: Block) => {
+const blockType = (block: TextBlock) => {
   if (typeof block === 'string') return { type: 'paragraph' as const }
   if ('h2' in block) return { type: 'heading' as const, tag: 'h2' as const }
   return { type: 'quote' as const }
 }
 
+const listNode = (items: string[]): LexicalListNode => ({
+  children: items.map((item, i) => ({
+    children: [textNode(item)],
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    type: 'listitem',
+    value: i + 1,
+    version: 1,
+  })),
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  listType: 'bullet',
+  start: 1,
+  tag: 'ul',
+  type: 'list',
+  version: 1,
+})
+
+const blockNode = (block: Block): LexicalBlockNode | LexicalListNode =>
+  typeof block === 'object' && 'ul' in block
+    ? listNode(block.ul)
+    : {
+        children: [textNode(blockText(block))],
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        textFormat: 0,
+        version: 1,
+        ...blockType(block),
+      }
+
 /** Builds the Lexical editor state that Payload's richText fields store. */
 export const richText = (blocks: Block[]): RichTextValue => ({
   root: {
-    children: blocks.map((block) => ({
-      children: [textNode(blockText(block))],
-      direction: 'ltr' as const,
-      format: '' as const,
-      indent: 0 as const,
-      textFormat: 0 as const,
-      version: 1 as const,
-      ...blockType(block),
-    })),
+    children: blocks.map(blockNode),
     direction: 'ltr',
     format: '',
     indent: 0,
@@ -812,7 +864,46 @@ export const pageText = {
   jury: {
     title: 'Tilnefning í dómnefnd',
     lead:
-      'Í dómnefnd Íslensku vefverðlaunanna situr fólk úr vefbransanum. Þekkirðu einhvern sem á heima þar, eða viltu taka þátt sjálf/ur? Sendu okkur tilnefningu.',
+      'Dómnefnd Íslensku vefverðlaunanna er skipuð fólki úr vefiðnaðinum og valin upp á nýtt á hverju ári. Hér geturðu tilnefnt þig eða einhvern annan, og séð hvað felst í því að sitja í dómnefnd.',
+    body: richText([
+      { h2: 'Dómnefndin' },
+      'Í dómnefnd sitja 13–15 manns úr ólíkum áttum vefiðnaðarins, með ólíka sérþekkingu. Stjórn SVEF skipar nýja dómnefnd á hverju ári, bæði úr tilnefningum og eftir eigin leit.',
+      { h2: 'Hvað felst í þessu?' },
+      'Dómnefndin starfar frá byrjun febrúar og fram í byrjun mars 2027. Samtals eru þetta um það bil tveir dagar af fundum, auk tímans sem fer í að skoða innsendingar á eigin vegum.',
+      {
+        ul: [
+          'Fundirnir eru haldnir í Reykjavík og þú þarft að mæta á staðinn. Það er skilyrði: ekki er hægt að taka þátt í fjarfundi.',
+          'Dómnefndin kemur sér sjálf saman um nákvæma fundardaga og getur skipt þeim í fleiri og styttri fundi.',
+          'Fundað er á íslensku eða ensku, eftir því hverjir sitja í dómnefndinni.',
+        ],
+      },
+      { h2: 'Hvað gerir þú í dómnefnd?' },
+      {
+        ul: [
+          'Skoðar innsenda vefi á eigin vegum áður en fundirnir hefjast.',
+          'Ferð yfir vefina og dæmir þá með hinum í dómnefndinni, á staðnum.',
+          'Tekur þátt í að skrifa umsagnirnar sem lesnar eru upp á verðlaunahátíðinni.',
+        ],
+      },
+      { h2: 'Hagsmunatengsl' },
+      'Vefiðnaðurinn á Íslandi er lítill og því eðlilegt að fólk í dómnefnd tengist einhverjum af vefjunum sem sendir eru inn. Tengsl útiloka engan frá dómnefnd. Ef þú tengist vef situr þú hjá í öllum flokkum sem hann er sendur inn í. Láttu vita af tengslum sem fyrst.',
+      { h2: 'Trúnaður' },
+      'Allt sem tengist störfum dómnefndar er trúnaðarmál fram að verðlaunahátíðinni: innsendingarnar, umræðurnar, niðurstöðurnar, og líka það að þú sitjir í dómnefnd. Stjórnin gefur heldur ekki upp hverjir voru ekki valdir.',
+      { h2: 'Viðurkenning' },
+      'Það er heiður að sitja í dómnefnd Íslensku vefverðlaunanna, og dómnefndarfólk fær líka eitthvað fyrir sinn snúð. Dómnefndin er kynnt á verðlaunahátíðinni og nöfnin birt í safni verðlaunanna eftir það. Ef þú vilt síður að nafnið þitt birtist geturðu beðið um það og við verðum við því, en við getum ekki lofað algjörri leynd.',
+      { h2: 'Eftir tilnefninguna' },
+      'Hver sem er getur tilnefnt hvern sem er, og viðkomandi þarf ekki að vita af því. Tekið er við tilnefningum til kl. 23:59 þann 1. febrúar 2027, á sama tíma og frestur til að senda inn vefi rennur út, en stjórnin byrjar að hafa samband við fólk fyrir þann tíma. Stjórnin fer yfir allar tilnefningar og hefur aðeins samband við þau sem verða valin. Tilnefningum er eytt að verðlaununum loknum.',
+    ]),
+    timelineTitle: 'Tímalína',
+    timeline: [
+      { when: '1. febrúar, kl. 23:59', what: 'Frestur til að tilnefna í dómnefnd rennur út.' },
+      { when: '7. febrúar', what: 'Dómnefnd fær aðgang að innsendingum og skoðar þær á eigin vegum.' },
+      { when: '12. eða 13. febrúar', what: 'Fyrsti fundur dómnefndar í Reykjavík.' },
+      { when: '19. eða 20. febrúar', what: 'Annar fundur dómnefndar í Reykjavík.' },
+      { when: '26. eða 27. febrúar', what: 'Aukafundur, ef þörf krefur.' },
+      { when: '5. eða 6. mars', what: 'Umsagnir dómnefndar tilbúnar.' },
+      { when: '19. mars', what: 'Verðlaunahátíðin. Dómnefndin kynnt.' },
+    ],
     heading: 'Tilnefna í dómnefnd',
     intro:
       'Við förum yfir allar tilnefningar og höfum samband við þau sem verða fyrir valinu.',
@@ -891,7 +982,46 @@ export const pageTextEn = {
   jury: {
     title: 'Nominate a juror',
     lead:
-      'The Icelandic Web Awards jury is made up of people from the web industry. Know someone who belongs on it, or want to take part yourself? Send us a nomination.',
+      'The jury of the Icelandic Web Awards is made up of people from the web industry and chosen anew every year. Here you can nominate yourself or someone else, and see what being on the jury involves.',
+    body: richText([
+      { h2: 'The jury' },
+      'The jury is 13–15 people from across the web industry, with different kinds of expertise. The SVEF board appoints a new jury every year, from nominations and from its own search.',
+      { h2: "What you're signing up for" },
+      'The jury works from early February into early March 2027. In total it comes to roughly a couple of days of meetings, plus the time you spend reviewing submissions on your own.',
+      {
+        ul: [
+          'The meetings are held in Reykjavík and you need to be there in person. That is the requirement: there is no way to take part remotely.',
+          'The jury agrees on the exact meeting days among themselves, and may split them into more, shorter meetings.',
+          'Meetings are held in Icelandic or English, depending on who is on the jury.',
+        ],
+      },
+      { h2: 'What a juror does' },
+      {
+        ul: [
+          'Reviews the submitted websites independently before the meetings begin.',
+          'Goes through the websites and judges them with the rest of the jury, in person.',
+          "Helps write the jury's comments that are read out at the ceremony.",
+        ],
+      },
+      { h2: 'Conflicts of interest' },
+      "The Icelandic web industry is small, so it is normal for jurors to have ties to some of the websites submitted. Ties don't rule anyone out. If you have a tie to a website, you sit out every category it is entered in. Tell us about ties as early as you can.",
+      { h2: 'Confidentiality' },
+      "Everything to do with the jury's work is confidential until the ceremony: the submissions, the discussions, the results, and the fact that you are on the jury. The board doesn't say who wasn't selected, either.",
+      { h2: 'Recognition' },
+      "Being on the jury of the Icelandic Web Awards is an honor, and jurors also get something to make it worth their while. The jury is introduced at the ceremony and named in the awards archive afterwards. If you would rather not be named, you can ask and we will respect that, but we can't promise complete secrecy.",
+      { h2: 'After you nominate' },
+      "Anyone can nominate anyone, and the person doesn't need to know. Nominations are open until 23:59 on 1 February 2027, the same deadline as for submitting websites, but the board starts contacting people before then. The board goes through every nomination and only contacts those who are selected. Nominations are deleted after the awards.",
+    ]),
+    timelineTitle: 'Timeline',
+    timeline: [
+      { when: '1 February, 23:59', what: 'Jury nominations close.' },
+      { when: '7 February', what: 'The jury gets access to the submissions and reviews them independently.' },
+      { when: '12 or 13 February', what: 'First jury meeting, in Reykjavík.' },
+      { when: '19 or 20 February', what: 'Second jury meeting, in Reykjavík.' },
+      { when: '26 or 27 February', what: 'An extra meeting, if needed.' },
+      { when: '5 or 6 March', what: "The jury's comments are due." },
+      { when: '19 March', what: 'The ceremony. The jury is introduced.' },
+    ],
     heading: 'Nominate someone for the jury',
     intro:
       'We go through every nomination and get in touch with the people we choose.',

@@ -26,7 +26,12 @@ export type NewJuryNomination = {
   nomineeWorkplace?: string
   nomineeLink?: string
   expertise: JuryExpertise[]
+  /** What "other" means; kept only when `expertise` includes it. */
+  expertiseOther?: string
   reason: string
+  knownTies?: string
+  /** Self-nominations only: they can attend the meetings in person. */
+  canAttend?: boolean
   nominatorName?: string
   nominatorEmail?: string
   nomineeInformed?: boolean
@@ -50,7 +55,8 @@ export async function currentJuryEdition(
 
 /**
  * Stores a nomination in the current edition. A self-nomination keeps no nominator fields
- * and no "the nominee knows" flag, whatever was sent: the person is the nominee.
+ * and no "the nominee knows" flag, whatever was sent: the person is the nominee. Only a
+ * self-nomination records whether they can attend; for anyone else the board asks them.
  */
 export async function createJuryNomination(db: Db, input: NewJuryNomination): Promise<{ id: string }> {
   const ed = await currentJuryEdition(db)
@@ -66,7 +72,10 @@ export async function createJuryNomination(db: Db, input: NewJuryNomination): Pr
       nomineeWorkplace: input.nomineeWorkplace ?? null,
       nomineeLink: input.nomineeLink ?? null,
       expertise: [...new Set(input.expertise)],
+      expertiseOther: input.expertise.includes('other') ? (input.expertiseOther ?? null) : null,
       reason: input.reason,
+      knownTies: input.knownTies ?? null,
+      canAttend: self ? Boolean(input.canAttend) : null,
       nominatorName: self ? null : (input.nominatorName ?? null),
       nominatorEmail: self ? null : (input.nominatorEmail ?? null),
       nomineeInformed: self ? null : Boolean(input.nomineeInformed),

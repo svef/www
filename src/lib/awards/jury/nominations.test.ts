@@ -64,6 +64,9 @@ describe.skipIf(!url)('jury nominations', () => {
         nominatorName: null,
         nominatorEmail: null,
         nomineeInformed: null,
+        canAttend: false,
+        expertiseOther: null,
+        knownTies: null,
         status: 'new',
         note: null,
         events: [],
@@ -73,8 +76,26 @@ describe.skipIf(!url)('jury nominations', () => {
         nomineeEmail: null,
         nominatorName: 'Gunna',
         nomineeInformed: false,
+        // Only a self-nomination answers for attendance; the board asks anyone else.
+        canAttend: null,
         locale: 'en',
       })
+      const { id: detailedId } = await createJuryNomination(tx, {
+        ...self,
+        expertise: ['design' as const, 'other' as const],
+        expertiseOther: 'Leikjahönnun',
+        knownTies: 'Stofan',
+        canAttend: true,
+      })
+      expect(await getJuryNomination(tx, detailedId)).toMatchObject({
+        expertise: ['design', 'other'],
+        expertiseOther: 'Leikjahönnun',
+        knownTies: 'Stofan',
+        canAttend: true,
+      })
+      // "Other" text without "other" picked is dropped.
+      const { id: strayId } = await createJuryNomination(tx, { ...self, expertiseOther: 'stray' })
+      expect(await getJuryNomination(tx, strayId)).toMatchObject({ expertiseOther: null })
     })
   })
 

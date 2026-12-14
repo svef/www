@@ -48,6 +48,28 @@ export function toLines<K extends string>(
   return { lines: is, locale: 'is', lang: locale === 'is' ? undefined : 'is' }
 }
 
+/** One step of a schedule: when, and what happens. */
+export type ScheduleStep = { when: string; what: string }
+
+/**
+ * A localized array of schedule rows (`[{ when, what }]` per language): the locale's own
+ * complete rows, else Icelandic's, else none. A row missing either half is dropped.
+ */
+export function toSchedule(
+  field: AllLocales<readonly { when?: string | null; what?: string | null }[]>,
+  locale: Locale,
+): { steps: ScheduleStep[]; locale: Locale; lang: Locale | undefined } {
+  const rows = (l: Locale) =>
+    (field?.[l] ?? [])
+      .map((row) => ({ when: (row.when ?? '').trim(), what: (row.what ?? '').trim() }))
+      .filter((row) => row.when && row.what)
+  const own = rows(locale)
+  if (own.length > 0) return { steps: own, locale, lang: undefined }
+  const is = rows('is')
+  if (is.length === 0) return { steps: [], locale, lang: undefined }
+  return { steps: is, locale: 'is', lang: locale === 'is' ? undefined : 'is' }
+}
+
 /** Fill `{name}` placeholders an editor's text carries; an unknown one is left as written. */
 export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) =>

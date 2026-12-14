@@ -23,6 +23,7 @@ export const is = {
         invalid: 'Þetta netfang lítur ekki rétt út.',
         tooLong: 'Þetta er of langt.',
         invalidLink: 'Þetta lítur ekki út eins og vefslóð.',
+        mustConfirm: 'Hakaðu við til að staðfesta.',
         sendFailed:
           'Ekki tókst að senda skilaboðin. Reyndu aftur eftir smástund eða sendu okkur tölvupóst beint.',
         summary: 'Eitthvað vantar. Sjáðu reitina sem eru merktir hér fyrir neðan.',
@@ -82,6 +83,14 @@ export const is = {
         linkHint: 'Tengill sem segir okkur meira um störfin.',
         expertiseLegend: 'Sérsvið',
         expertiseHint: 'Veldu þau svið sem eiga við.',
+        expertiseOther: 'Hvaða sérsvið?',
+        ties: 'Tengsl við fyrirtæki eða vefi sem líklegt er að taki þátt',
+        tiesHint: {
+          self: 'Til dæmis vinnustaður, viðskiptavinir eða vefir sem þú hefur unnið að. Tengsl útiloka engan, en hjálpa okkur að setja dómnefndina saman.',
+          other: 'Til dæmis vinnustaður, viðskiptavinir eða vefir sem viðkomandi hefur unnið að, ef þú veist af þeim. Tengsl útiloka engan, en hjálpa okkur að setja dómnefndina saman.',
+        },
+        canAttend: 'Ég get mætt á fundi dómnefndar í Reykjavík í febrúar',
+        canAttendHint: 'Dómnefndin fundar á staðnum og ekki er hægt að taka þátt í fjarfundi.',
         reason: { self: 'Segðu okkur frá þér', other: 'Af hverju á viðkomandi heima í dómnefnd?' },
         reasonHint: 'Reynsla, sérþekking, verkefni. Nokkrar línur duga.',
         nominatorStep: 'Um þig',
@@ -91,7 +100,8 @@ export const is = {
         informed: 'Viðkomandi veit af tilnefningunni',
         submit: 'Senda tilnefningu',
         successTitle: 'Takk fyrir tilnefninguna!',
-        successBody: 'Við höfum fengið hana og förum yfir allar tilnefningar áður en dómnefndin er skipuð.',
+        successBody:
+          'Stjórn SVEF fer yfir allar tilnefningar og hefur aðeins samband við þau sem verða valin í dómnefnd. Tilnefningum er eytt að verðlaununum loknum.',
       },
     },
   nav: {

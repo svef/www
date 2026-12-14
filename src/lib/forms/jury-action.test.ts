@@ -27,7 +27,14 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-const self = { kind: 'self', nomineeName: 'Anna', nomineeEmail: 'anna@example.is', reason: 'Tíu ár í aðgengismálum', locale: 'is' }
+const self = {
+  kind: 'self',
+  nomineeName: 'Anna',
+  nomineeEmail: 'anna@example.is',
+  reason: 'Tíu ár í aðgengismálum',
+  canAttend: 'on',
+  locale: 'is',
+}
 const other = {
   kind: 'other',
   nomineeName: 'Jón',
@@ -61,6 +68,37 @@ describe('submitJuryNomination', () => {
     expect(result.errors).toEqual({ nominatorName: 'required', nominatorEmail: 'invalid' })
   })
 
+  it('needs a self-nominee to confirm they can attend the meetings in person', async () => {
+    const { canAttend: _, ...rest } = self
+    const result = await submitJuryNomination(EMPTY_STATE, form(rest))
+    expect(result.errors).toEqual({ canAttend: 'mustConfirm' })
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('needs to know what "other" means when it is picked as an area', async () => {
+    const result = await submitJuryNomination(EMPTY_STATE, form({ ...self, expertise: ['other'] }))
+    expect(result.errors).toEqual({ expertiseOther: 'required' })
+  })
+
+  it('stores what "other" means and any known ties', async () => {
+    const result = await submitJuryNomination(
+      EMPTY_STATE,
+      form({ ...self, expertise: ['design', 'other'], expertiseOther: 'Leikjahönnun', knownTies: 'Vinn hjá Stofunni' }),
+    )
+    expect(result).toEqual({ status: 'success' })
+    expect(create.mock.calls[0][1]).toMatchObject({
+      expertise: ['design', 'other'],
+      expertiseOther: 'Leikjahönnun',
+      knownTies: 'Vinn hjá Stofunni',
+      canAttend: true,
+    })
+  })
+
+  it('drops the "other" text when "other" is not picked', async () => {
+    await submitJuryNomination(EMPTY_STATE, form({ ...self, expertise: ['design'], expertiseOther: 'stray' }))
+    expect(create.mock.calls[0][1]).toMatchObject({ expertiseOther: undefined })
+  })
+
   it('rejects a link that is not a web address, and bounds lengths', async () => {
     const result = await submitJuryNomination(
       EMPTY_STATE,
@@ -91,6 +129,10 @@ describe('submitJuryNomination', () => {
       }),
     )
     expect(postToSlack).toHaveBeenCalledWith('jury', expect.any(String), expect.any(Array))
+  })
+
+  it('does not ask someone nominating another person to confirm attendance', async () => {
+    expect(await submitJuryNomination(EMPTY_STATE, form(other))).toEqual({ status: 'success' })
   })
 
   it('stores a nomination for someone else with who sent it', async () => {

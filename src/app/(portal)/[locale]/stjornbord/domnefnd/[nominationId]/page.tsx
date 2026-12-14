@@ -102,7 +102,13 @@ export default async function AdminJuryNominationPage({
             </div>
             <div className={styles.fact}>
               <dt>{c.expertise}</dt>
-              <dd>{n.expertise.length > 0 ? n.expertise.map((e) => topics[e]).join(', ') : c.none}</dd>
+              <dd>
+                {n.expertise.length > 0
+                  ? n.expertise
+                      .map((e) => (e === 'other' && n.expertiseOther ? `${topics[e]}: ${n.expertiseOther}` : topics[e]))
+                      .join(', ')
+                  : c.none}
+              </dd>
             </div>
             <div className={styles.fact}>
               <dt>{c.language}</dt>
@@ -128,12 +134,29 @@ export default async function AdminJuryNominationPage({
           </p>
         </section>
 
+        <section aria-labelledby="nomination-ties" className={styles.part}>
+          <h2 id="nomination-ties" className={styles.heading}>
+            {c.tiesTitle}
+          </h2>
+          <p className={`${styles.text} ${styles.pre}`} lang={n.knownTies ? n.locale : undefined}>
+            {n.knownTies || c.noTies}
+          </p>
+        </section>
+
         <section aria-labelledby="nomination-by" className={styles.part}>
           <h2 id="nomination-by" className={styles.heading}>
             {c.nominatorTitle}
           </h2>
           {n.kind === 'self' ? (
-            <p className={styles.text}>{c.selfNominated}</p>
+            <>
+              <p className={styles.text}>{c.selfNominated}</p>
+              <dl className={styles.facts}>
+                <div className={styles.fact}>
+                  <dt>{c.canAttend}</dt>
+                  <dd>{n.canAttend ? c.yes : c.no}</dd>
+                </div>
+              </dl>
+            </>
           ) : (
             <dl className={styles.facts}>
               <div className={styles.fact}>

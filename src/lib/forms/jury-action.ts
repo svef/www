@@ -30,6 +30,9 @@ export async function submitJuryNomination(
   const nominatorEmail = text(data, 'nominatorEmail')
   const nomineeInformed = data.get('nomineeInformed') === 'on'
   const expertise = data.getAll('expertise').filter(isJuryExpertise)
+  const expertiseOther = expertise.includes('other') ? text(data, 'expertiseOther') : undefined
+  const knownTies = text(data, 'knownTies')
+  const canAttend = data.get('canAttend') === 'on'
 
   const errors: FieldErrors = {}
   if (!isJuryNominationKind(kind)) errors.kind = 'required'
@@ -39,7 +42,11 @@ export async function submitJuryNomination(
   if (kind === 'self' && !nomineeEmail) errors.nomineeEmail = 'required'
   else if (nomineeEmail && !EMAIL.test(nomineeEmail)) errors.nomineeEmail = 'invalid'
   if (linkRaw && !nomineeLink) errors.nomineeLink = 'invalidLink'
+  if (expertise.includes('other') && !expertiseOther) errors.expertiseOther = 'required'
   if (!reason) errors.reason = 'required'
+  // The meetings are in person; someone who can't attend can't be on the jury. For another
+  // person's nomination the board asks the nominee instead.
+  if (kind === 'self' && !canAttend) errors.canAttend = 'mustConfirm'
   if (kind === 'other') {
     if (!nominatorName) errors.nominatorName = 'required'
     if (!nominatorEmail) errors.nominatorEmail = 'required'
@@ -49,7 +56,9 @@ export async function submitJuryNomination(
   checkLength(errors, 'nomineeEmail', nomineeEmail, LIMITS.email)
   checkLength(errors, 'nomineeWorkplace', nomineeWorkplace, LIMITS.shortText)
   checkLength(errors, 'nomineeLink', linkRaw, LIMITS.shortText)
+  checkLength(errors, 'expertiseOther', expertiseOther, LIMITS.shortText)
   checkLength(errors, 'reason', reason, LIMITS.longText)
+  checkLength(errors, 'knownTies', knownTies, LIMITS.longText)
   checkLength(errors, 'nominatorName', nominatorName, LIMITS.name)
   checkLength(errors, 'nominatorEmail', nominatorEmail, LIMITS.email)
 
@@ -68,7 +77,10 @@ export async function submitJuryNomination(
     nomineeWorkplace,
     nomineeLink,
     expertise,
+    expertiseOther,
     reason,
+    knownTies,
+    canAttend,
     // A self-nomination has no separate nominator; the service drops those fields.
     nominatorName,
     nominatorEmail,
@@ -82,6 +94,9 @@ export async function submitJuryNomination(
     { label: 'Starf', value: nomineeWorkplace },
     { label: 'Tengill', value: nomineeLink },
     { label: 'Sérsvið', value: expertise.length > 0 ? expertise.join(', ') : undefined },
+    { label: 'Annað sérsvið', value: expertiseOther },
+    { label: 'Hagsmunatengsl', value: knownTies },
+    { label: 'Getur mætt', value: self ? 'Já' : undefined },
     {
       label: 'Tilnefnt af',
       value: self ? 'Tilnefndi sig sjálf/ur' : `${nominatorName} <${nominatorEmail}>`,

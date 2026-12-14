@@ -669,6 +669,18 @@ export const juryNomination = pgTable(
     nominatorEmail: text('nominator_email'),
     /** The nominator says the nominee knows. Null for a self-nomination, where it means nothing. */
     nomineeInformed: boolean('nominee_informed'),
+    /** What "other" means, when `expertise` includes it. */
+    expertiseOther: text('expertise_other'),
+    /**
+     * Companies or websites the nominee is tied to that may enter, so the board can see likely
+     * conflicts of interest before choosing the jury.
+     */
+    knownTies: text('known_ties'),
+    /**
+     * A self-nominee confirms they can attend the jury meetings in person. Null when someone
+     * else nominated them: the board asks the nominee.
+     */
+    canAttend: boolean('can_attend'),
     /** The language of the page it was sent from, so a reply can be written in it. */
     locale: text('locale').notNull(),
     status: text('status').notNull().default('new'),
