@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { splitAtHeadings } from './20261215_005505_jury_sections'
+
+// The migration's splitter, tested here because Payload loads every file in src/migrations.
+import { splitAtHeadings } from '@/migrations/20261215_005505_jury_sections'
 
 const text = (t: string) => ({ type: 'text', text: t })
 const heading = (t: string) => ({ type: 'heading', tag: 'h2', children: [text(t)] })
