@@ -102,7 +102,7 @@ export const PAGES = [
   {
     path: '/domnefnd',
     name: 'jury nomination',
-    h1: { is: 'Tilnefning í dómnefnd', en: 'Nominate a juror' },
+    h1: { is: 'Dómnefndarstörf', en: 'Jury duty' },
   },
   // Awards accounts (svef/www#158). Their own spec (account.spec.ts) drives the flows.
   {

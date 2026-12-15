@@ -876,7 +876,7 @@ export const pageText = {
       'Við förum yfir allar tillögur og höfum samband ef erindið passar inn í dagskrána.',
   },
   jury: {
-    title: 'Tilnefning í dómnefnd',
+    title: 'Dómnefndarstörf',
     lead:
       'Dómnefnd Íslensku vefverðlaunanna er skipuð fólki úr vefiðnaðinum og valin upp á nýtt á hverju ári. Hér geturðu tilnefnt þig eða einhvern annan, og séð hvað felst í því að sitja í dómnefnd.',
     sections: sections([
@@ -994,7 +994,7 @@ export const pageTextEn = {
     intro: 'We read every proposal and will be in touch if the talk fits the programme.',
   },
   jury: {
-    title: 'Nominate a juror',
+    title: 'Jury duty',
     lead:
       'The jury of the Icelandic Web Awards is made up of people from the web industry and chosen anew every year. Here you can nominate yourself or someone else, and see what being on the jury involves.',
     sections: sections([
