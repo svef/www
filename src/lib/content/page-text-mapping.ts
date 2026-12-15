@@ -1,6 +1,7 @@
 import type { Locale } from '@/lib/i18n'
 import { pickLocalized, type AllLocales } from '@/lib/localized'
 import { isFeedbackSubject, type FeedbackSubject } from '@/lib/forms/options'
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 /**
  * Shaping the `page-text` global (and the CMS copy elsewhere) for a page.
@@ -68,6 +69,36 @@ export function toSchedule(
   const is = rows('is')
   if (is.length === 0) return { steps: [], locale, lang: undefined }
   return { steps: is, locale: 'is', lang: locale === 'is' ? undefined : 'is' }
+}
+
+/** Whether a rich-text node has any text in it: an editor opened and left empty has none. */
+export function hasText(node: unknown): boolean {
+  if (!node || typeof node !== 'object') return false
+  const n = node as { text?: unknown; children?: unknown[] }
+  if (typeof n.text === 'string' && n.text.trim() !== '') return true
+  return Array.isArray(n.children) && n.children.some(hasText)
+}
+
+export type TitledSection = { title: string; text: SerializedEditorState }
+
+/**
+ * A localized array of titled rich-text sections (`[{ title, text }]` per language): the
+ * locale's own complete sections, else Icelandic's, else none. A section missing its title
+ * or with no text is dropped.
+ */
+export function toSections(
+  field: AllLocales<readonly { title?: string | null; text?: SerializedEditorState | null }[]>,
+  locale: Locale,
+): { sections: TitledSection[]; lang: Locale | undefined } {
+  const rows = (l: Locale) =>
+    (field?.[l] ?? []).flatMap((row) => {
+      const title = (row.title ?? '').trim()
+      return title && row.text && hasText(row.text.root) ? [{ title, text: row.text }] : []
+    })
+  const own = rows(locale)
+  if (own.length > 0) return { sections: own, lang: undefined }
+  const is = rows('is')
+  return { sections: is, lang: is.length > 0 && locale !== 'is' ? 'is' : undefined }
 }
 
 /** Fill `{name}` placeholders an editor's text carries; an unknown one is left as written. */

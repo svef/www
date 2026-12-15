@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fill, fillCopy, toCopy, toFeedbackSubjects, toLines, toSchedule } from './page-text-mapping'
+import { fill, fillCopy, toCopy, toFeedbackSubjects, toLines, toSchedule, toSections } from './page-text-mapping'
 import { toPageText } from './page-text'
 
 describe('toCopy', () => {
@@ -38,6 +38,27 @@ describe('toSchedule', () => {
     })
     expect(toSchedule({ is, en: [] }, 'en')).toEqual({ steps: is, locale: 'is', lang: 'is' })
     expect(toSchedule(null, 'is')).toEqual({ steps: [], locale: 'is', lang: undefined })
+  })
+})
+
+describe('toSections', () => {
+  const state = (text: string) =>
+    ({ root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text }] }] } }) as never
+
+  it('takes the locale’s complete sections, else Icelandic’s, else none', () => {
+    const is = [{ title: 'Trúnaður', text: state('Allt er trúnaðarmál.') }]
+    const en = [
+      { title: 'Confidentiality', text: state('Everything is confidential.') },
+      { title: ' ', text: state('No title') },
+      { title: 'Empty', text: state('  ') },
+    ]
+    expect(toSections({ is, en }, 'en')).toEqual({
+      sections: [{ title: 'Confidentiality', text: en[0].text }],
+      lang: undefined,
+    })
+    expect(toSections({ is, en: [] }, 'en')).toEqual({ sections: is, lang: 'is' })
+    expect(toSections({ is }, 'is')).toEqual({ sections: is, lang: undefined })
+    expect(toSections(null, 'en')).toEqual({ sections: [], lang: undefined })
   })
 })
 

@@ -11,6 +11,7 @@ import * as migration_20261210_150000_media_alt_optional from './20261210_150000
 import * as migration_20261210_155925_hero_links_board_socials from './20261210_155925_hero_links_board_socials'
 import * as migration_20261211_135436_cutover_drop_retired from './20261211_135436_cutover_drop_retired'
 import * as migration_20261214_002129_jury_page_body from './20261214_002129_jury_page_body'
+import * as migration_20261215_005505_jury_sections from './20261215_005505_jury_sections'
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261214_002129_jury_page_body.up,
     down: migration_20261214_002129_jury_page_body.down,
     name: '20261214_002129_jury_page_body',
+  },
+  {
+    up: migration_20261215_005505_jury_sections.up,
+    down: migration_20261215_005505_jury_sections.down,
+    name: '20261215_005505_jury_sections',
   },
 ]

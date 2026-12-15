@@ -232,13 +232,26 @@ export const PageText: GlobalConfig = {
       title('the jury nomination page'),
       lead('the jury nomination page'),
       {
+        name: 'sections',
+        type: 'array',
+        localized: true,
+        labels: { singular: 'Section', plural: 'What the jury involves' },
+        admin: {
+          description:
+            'What being on the jury involves, shown above the schedule as rows: a title on the left, its text on the right. Keep the judging criteria and scoring out of it.',
+        },
+        fields: [
+          { name: 'title', type: 'text', required: true },
+          { name: 'text', type: 'richText', required: true },
+        ],
+      },
+      // Superseded by `sections`, which a migration filled from it. Hidden here and no
+      // longer read; it stays only while the code on `main` still reads it, then goes.
+      {
         name: 'body',
         type: 'richText',
         localized: true,
-        admin: {
-          description:
-            'What being on the jury involves, shown above the form: sections with headings. Keep the judging criteria and scoring out of it.',
-        },
+        admin: { hidden: true },
       },
       {
         name: 'timelineTitle',

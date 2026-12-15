@@ -8,9 +8,11 @@ import {
   toFeedbackSubjects,
   toLines,
   toSchedule,
+  toSections,
   type Copy,
   type FeedbackSubjectRow,
   type ScheduleStep,
+  type TitledSection,
 } from './page-text-mapping'
 
 export type { Copy, FeedbackSubjectRow } from './page-text-mapping'
@@ -67,7 +69,7 @@ type PageTextAllLocales = {
   jury?: {
     title?: Text
     lead?: Text
-    body?: AllLocales<SerializedEditorState>
+    sections?: AllLocales<{ title?: string | null; text?: SerializedEditorState | null }[]>
     timelineTitle?: Text
     timeline?: AllLocales<{ when?: string | null; what?: string | null }[]>
     heading?: Text
@@ -109,8 +111,8 @@ export type PageText = {
   feedback: PageHeadCopy & { heading: Copy | null; subjects: FeedbackSubjectRow[] }
   talk: PageHeadCopy & { heading: Copy | null; intro: Copy | null }
   jury: PageHeadCopy & {
-    /** What being on the jury involves; null when empty in both languages. */
-    body: { data: SerializedEditorState; lang: Locale | undefined } | null
+    /** What being on the jury involves, as titled sections; none when empty in both languages. */
+    sections: { sections: TitledSection[]; lang: Locale | undefined }
     timelineTitle: Copy | null
     timeline: { steps: ScheduleStep[]; lang: Locale | undefined }
     heading: Copy | null
@@ -168,35 +170,13 @@ export function toPageText(doc: PageTextAllLocales | null | undefined, locale: L
     },
     jury: {
       ...head(doc?.jury),
-      body: richText(doc?.jury?.body, locale),
+      sections: toSections(doc?.jury?.sections, locale),
       timelineTitle: c(doc?.jury?.timelineTitle),
       timeline: toSchedule(doc?.jury?.timeline, locale),
       heading: c(doc?.jury?.heading),
       intro: c(doc?.jury?.intro),
     },
   }
-}
-
-/**
- * A localized rich-text field: the locale's own, else Icelandic's, else null. An editor
- * state with no text in it (a field opened and left empty) counts as empty.
- */
-function richText(field: AllLocales<SerializedEditorState>, locale: Locale) {
-  const filled = (l: Locale) => {
-    const data = field?.[l]
-    return data && hasText(data.root) ? data : null
-  }
-  const own = filled(locale)
-  if (own) return { data: own, lang: undefined }
-  const is = filled('is')
-  return is ? { data: is, lang: locale === 'is' ? undefined : ('is' as const) } : null
-}
-
-function hasText(node: unknown): boolean {
-  if (!node || typeof node !== 'object') return false
-  const n = node as { text?: unknown; children?: unknown[] }
-  if (typeof n.text === 'string' && n.text.trim() !== '') return true
-  return Array.isArray(n.children) && n.children.some(hasText)
 }
 
 /** The `page-text` global for a locale, cached per request. */

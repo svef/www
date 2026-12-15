@@ -160,6 +160,20 @@ export const richText = (blocks: Block[]): RichTextValue => ({
   },
 })
 
+/**
+ * Titled sections from blocks written as one flow: each `{ h2 }` starts a section and
+ * titles it, the blocks after it until the next are its text.
+ */
+export const sections = (blocks: Block[]): { title: string; text: RichTextValue }[] => {
+  const out: { title: string; blocks: Block[] }[] = []
+  for (const block of blocks) {
+    if (typeof block === 'object' && 'h2' in block) out.push({ title: block.h2, blocks: [] })
+    else if (out.length > 0) out[out.length - 1].blocks.push(block)
+    else throw new Error('sections(): text before the first heading has no section')
+  }
+  return out.map(({ title, blocks: b }) => ({ title, text: richText(b) }))
+}
+
 // ---------------------------------------------------------------------------
 // Collections
 // ---------------------------------------------------------------------------
@@ -865,7 +879,7 @@ export const pageText = {
     title: 'Tilnefning í dómnefnd',
     lead:
       'Dómnefnd Íslensku vefverðlaunanna er skipuð fólki úr vefiðnaðinum og valin upp á nýtt á hverju ári. Hér geturðu tilnefnt þig eða einhvern annan, og séð hvað felst í því að sitja í dómnefnd.',
-    body: richText([
+    sections: sections([
       { h2: 'Dómnefndin' },
       'Í dómnefnd sitja 13–15 manns úr ólíkum áttum vefiðnaðarins, með ólíka sérþekkingu. Stjórn SVEF skipar nýja dómnefnd á hverju ári, bæði úr tilnefningum og eftir eigin leit.',
       { h2: 'Hvað felst í þessu?' },
@@ -983,7 +997,7 @@ export const pageTextEn = {
     title: 'Nominate a juror',
     lead:
       'The jury of the Icelandic Web Awards is made up of people from the web industry and chosen anew every year. Here you can nominate yourself or someone else, and see what being on the jury involves.',
-    body: richText([
+    sections: sections([
       { h2: 'The jury' },
       'The jury is 13–15 people from across the web industry, with different kinds of expertise. The SVEF board appoints a new jury every year, from nominations and from its own search.',
       { h2: "What you're signing up for" },

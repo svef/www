@@ -1,38 +1,150 @@
 @use '../../../../styles/breakpoints' as bp;
 
-// What being on the jury involves: a reading column of the editor's sections.
-.body {
+// ---- What the jury involves -------------------------------------------------
+// Ruled rows, a title beside its text: the About page's brand kit (the export's
+// `.bk-block`). One column below `md`.
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: clamp(20px, 4vw, 64px);
+  border-top: 1px solid var(--line);
+  padding: clamp(24px, 3vw, 40px) 0 clamp(36px, 4vw, 60px);
+
+  &:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  @include bp.below(bp.$md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rowTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-title);
+  font-weight: var(--weight-title);
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  line-height: 1.1;
+
+  @include bp.below(bp.$md) {
+    margin-bottom: 12px;
+  }
+}
+
+.rowText {
   max-width: 62ch;
 }
 
-// The schedule: when on the left, what happens on the right, ruled like the submissions
-// page's key dates. One column on small screens.
+// ---- The schedule -----------------------------------------------------------
+// A pink stair head, then the submissions page's category cells (the export's `.cat2`):
+// a small number in the cell's accent, the stepped mark in the corner, the date large and
+// what happens under it.
+
 .schedule {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-  max-width: 80ch;
+  padding-top: clamp(112px, 14vw, 220px);
 }
 
-.step {
+.stair {
+  height: clamp(320px, 36vw, 520px);
+}
+
+.scheduleTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-title);
+  font-weight: var(--weight-title);
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 0.95;
+}
+
+.cellsWrap {
+  padding-inline: max(24px, env(safe-area-inset-left, 0px))
+    max(24px, env(safe-area-inset-right, 0px));
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+// Cells draw their right and bottom hairlines and the list the top and left, so a short
+// last row leaves no filled gap.
+.cells {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
-  gap: 6px 24px;
-  padding-block: 18px;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+
+  @include bp.below(bp.$md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   @include bp.below(bp.$sm) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+// The accents cycle as the category cells' do; violet text is too dark on the canvas, so
+// the violet cell's number takes the light violet and its mark keeps the brand violet.
+.cell {
+  --c: var(--accent-pink);
+  --c-text: var(--c);
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(20px, 2.4vw, 36px);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+
+  &:nth-child(4n + 2) {
+    --c: var(--accent-yellow);
+  }
+
+  &:nth-child(4n + 3) {
+    --c: var(--color-violet);
+    --c-text: var(--color-violet-light);
+  }
+
+  &:nth-child(4n + 4) {
+    --c: var(--accent-red);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(40px, 4vw, 64px);
+    height: clamp(16px, 1.6vw, 24px);
+    background: var(--c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 40% 100%, 40% 45%, 0 45%);
+  }
+}
+
+.num {
+  color: var(--c-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: var(--stretch-row);
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .when {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-stretch: var(--stretch-title);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
 }
 
 .what {
   color: var(--muted);
+  line-height: 1.45;
 }

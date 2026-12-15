@@ -13,6 +13,7 @@ import {
   press,
   relativeSlot,
   richText,
+  sections,
 } from './seed-data'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -164,5 +165,12 @@ describe('seed fixtures', () => {
       { type: 'listitem', value: 1, children: [{ text: 'Eitt' }] },
       { type: 'listitem', value: 2, children: [{ text: 'Tvö' }] },
     ])
+  })
+
+  it('splits blocks into titled sections at each heading', () => {
+    const value = sections([{ h2: 'Eitt' }, 'Fyrsta.', { ul: ['a'] }, { h2: 'Tvö' }, 'Annað.'])
+    expect(value.map((v) => v.title)).toEqual(['Eitt', 'Tvö'])
+    expect(value[0]?.text.root.children.map((n) => n.type)).toEqual(['paragraph', 'list'])
+    expect(() => sections(['Fyrirsagnarlaust'])).toThrow()
   })
 })
