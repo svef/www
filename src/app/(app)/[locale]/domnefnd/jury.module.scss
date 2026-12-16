@@ -146,5 +146,23 @@
 
 .what {
   color: var(--muted);
+  font-size: clamp(1.05rem, 1.2vw, 1.2rem);
   line-height: 1.45;
+}
+
+// ---- Larger text ------------------------------------------------------------
+// The page is read closely before anyone signs up, so its running text and its form are
+// set a step above the site's defaults. Two classes, to outrank RichText's `.prose` size.
+
+.rows .rowText {
+  font-size: clamp(1.15rem, 1.4vw, 1.3rem);
+}
+
+.form {
+  --form-lede: clamp(1.15rem, 1.4vw, 1.3rem);
+  --form-label: 1.2rem;
+  --form-hint: 1.05rem;
+  --form-input: 1.15rem;
+  --form-chip: clamp(1.1rem, 1.35vw, 1.3rem);
+  --form-error: 1rem;
 }

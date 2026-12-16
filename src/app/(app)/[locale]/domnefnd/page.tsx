@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         </section>
       )}
       <PageSection last>
-        <div className={styles.page}>
+        <div className={`${styles.page} ${juryStyles.form}`}>
           <JuryNominationForm
             locale={locale}
             copy={forms}
