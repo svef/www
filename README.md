@@ -137,12 +137,18 @@ Setup, once, in Cloudflare:
 2. Transformations enabled for the svef.is zone (Images, Transformations), with `assets.svef.is`
    listed under Sources.
 3. An R2 API token with object read and write on this bucket only.
-4. A CORS policy on the bucket allowing every origin the admin is opened at:
+4. A CORS policy on the bucket allowing every origin the admin is opened at. The site is
+   served at `www.svef.is` (`svef.is` redirects there), so `www` must be listed:
 
 ```json
 [
   {
-    "AllowedOrigins": ["https://svef.is", "https://dev.svef.is", "http://localhost:3000"],
+    "AllowedOrigins": [
+      "https://www.svef.is",
+      "https://svef.is",
+      "https://dev.svef.is",
+      "http://localhost:3000"
+    ],
     "AllowedMethods": ["PUT", "GET", "HEAD"],
     "AllowedHeaders": ["*"],
     "ExposeHeaders": ["ETag"],
@@ -174,12 +180,15 @@ The R2 API token needs object read and write on this bucket only.
 
 **CORS rule the bucket needs** (R2 dashboard, bucket, Settings, CORS policy), since the browser
 PUTs from the site's origin. List every origin that serves the form (production, previews you
-test on):
+test on). Production is `www.svef.is`, since `svef.is` redirects there: without it every upload
+on the live site is refused before a byte is sent, the entrant sees "could not be uploaded", and
+the daily sweep later marks the attempt rejected. `npm run awards:bucket` applies this same rule
+when pointed at R2:
 
 ```json
 [
   {
-    "AllowedOrigins": ["https://svef.is", "https://dev.svef.is"],
+    "AllowedOrigins": ["https://www.svef.is", "https://svef.is", "https://dev.svef.is"],
     "AllowedMethods": ["PUT", "GET", "HEAD"],
     "AllowedHeaders": ["*"],
     "ExposeHeaders": ["ETag"],
